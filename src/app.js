@@ -1,5 +1,5 @@
 import {
-  elements,
+  captureElements,
   day,
   clock,
   minutes,
@@ -24,7 +24,7 @@ try {
 }
 
 const label = (e) => e.group + " · " + e.name;
-for (const e of elements) $("element").add(new Option(label(e), e.id));
+for (const e of captureElements(state)) $("element").add(new Option(label(e), e.id));
 $("view").value = day();
 $("view").onchange = render;
 
@@ -58,15 +58,16 @@ function commit(change, date) {
   }
 }
 
+const nameForTask = (t) => t.action + (t.example ? " · Example" : "");
+
 function render() {
   for (const id of ["todo", "calendar"]) $(id).replaceChildren();
-  const name = (t) => t.action + (t.example ? " · Example" : "");
   for (const t of [...state.tasks].reverse()) {
     const b = state.blocks.find((b) => b.taskId === t.id);
     const box = row(
       "todo",
-      name(t),
-      elements.find((e) => e.id === t.elementId).name +
+      nameForTask(t),
+      (state.elements.find((e) => e?.id === t.elementId)?.name || "Unknown element") +
         " · " +
         b.date +
         " · " +
@@ -82,7 +83,7 @@ function render() {
   for (const { task, start } of schedule(state, $("view").value)) {
     const box = row(
       "calendar",
-      name(task),
+      nameForTask(task),
       "Until " + clock(start + task.duration) + (task.done ? " · Done" : ""),
     );
     const time = document.createElement("input");
@@ -102,30 +103,23 @@ function renderSnapshot() {
   const { zones, next } = snapshot(state);
   $("next").replaceChildren();
   if (next) {
-    row("next", "Next action · " + next.task.action + (next.task.example ? " · Example" : ""),
-      next.date + " · " + clock(next.start));
+    const status = next.ongoing ? "In progress" : "Next action";
+    const when = (next.today ? "" : next.date + " · ") + clock(next.start);
+    row("next", status + " · " + nameForTask(next.task), when);
   } else {
-    $("next").textContent = "No upcoming action. Schedule your next action above.";
+    $("next").textContent = "No upcoming action";
   }
 
   $("para").replaceChildren();
-  for (const { group, members, completed, linked } of zones) {
+  for (const { group, count } of zones) {
     const card = document.createElement("article");
     const title = document.createElement("h3");
-    title.textContent = group + " · " + members.length;
-    const names = document.createElement("small");
-    names.textContent = members.map((e) => e.name).join(", ") || "No items yet";
-    card.append(title, names);
-    if (linked) {
-      const count = document.createElement("strong");
-      count.textContent = completed + " / " + linked;
-      const bar = document.createElement("progress");
-      bar.max = linked;
-      bar.value = completed;
-      bar.setAttribute("aria-label", group + " tasks completed");
-      card.append(count, " tasks done", bar);
-    } else {
-      card.append("No linked tasks");
+    title.textContent = group + " · " + count;
+    card.append(title);
+    if (!count) {
+      const empty = document.createElement("small");
+      empty.textContent = "No items yet";
+      card.append(empty);
     }
     $("para").append(card);
   }
@@ -179,7 +173,8 @@ $("capture").onsubmit = async (event) => {
       const provider = mode === "offline" ? offline : propose;
       draft = await provider({ raw, state, now: new Date().toISOString() });
       if (current !== revision) return;
-      if (snapshot !== state) draft = null;
+      if (snapshot !== state || !captureElements(state).some((e) => e.id === draft?.elementId))
+        draft = null;
     } catch {
       if (current !== revision) return;
     }

@@ -159,19 +159,6 @@ article {
 h3 {
   margin: 0;
 }
-article small {
-  margin-bottom: 12px;
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-progress {
-  display: block;
-  width: 100%;
-  height: 10px;
-  accent-color: #196453;
-}
 @media (max-width: 540px) {
   #para {
     grid-template-columns: repeat(2, minmax(0, 1fr));

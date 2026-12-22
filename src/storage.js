@@ -1,4 +1,4 @@
-import { day } from "./domain.js";
+import { day, elements } from "./domain.js";
 const key = "sophia.v1";
 export function save(state, storage = localStorage) {
   storage.setItem(key, JSON.stringify(state));
@@ -6,13 +6,18 @@ export function save(state, storage = localStorage) {
 }
 export function load(storage = localStorage) {
   const value = storage.getItem(key);
-  if (value) return JSON.parse(value);
+  if (value) {
+    const state = JSON.parse(value);
+    if (Array.isArray(state.elements)) return state;
+    return save({ ...state, elements: structuredClone(elements) }, storage);
+  }
   const tasks = [
     { id: "lecture", elementId: "study", action: "Attend design class" },
     { id: "sport", elementId: "club", action: "Join volleyball practice" },
   ].map((t) => ({ ...t, duration: 60, done: false, example: true }));
   return save(
     {
+      elements: structuredClone(elements),
       tasks,
       blocks: tasks.map((t, i) => ({
         taskId: t.id,
