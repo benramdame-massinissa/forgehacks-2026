@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sophia · Daily planner</title>
+  <link rel="stylesheet" href="style.css" />
+  <header><strong>✳ Sophia</strong> Daily planner</header>
+  <main>
+    <section class="hero">
+      <h1>What’s on your mind?</h1>
+      <form id="capture">
+        <input
+          id="raw"
+          aria-label="Capture"
+          required
+          maxlength="250"
+          placeholder="Draft my portfolio intro 25 min"
+        /><button>Propose</button>
+      </form>
+      <form id="review" hidden>
+        <h2>Review proposal</h2>
+        <label>Next action<input id="action" required /></label>
+        <div class="fields">
+          <label>PARA element<select id="element"></select></label>
+          <label
+            >Minutes<input
+              id="duration"
+              type="number"
+              min="5"
+              max="180"
+              required
+          /></label>
+          <label>Date<input id="date" type="date" required /></label>
+          <label>Start<input id="start" type="time" required /></label>
+        </div>
+        <p id="hint"></p>
+        <button>Validate</button>
+        <button type="button" id="cancel">Cancel</button>
+      </form>
+    </section>
+    <p role="alert" id="message"></p>
+    <div class="columns">
+      <section>
+        <h2>Todo</h2>
+        <div id="todo"></div>
+      </section>
+      <section>
+        <h2>Day calendar</h2>
+        <input aria-label="Calendar day" type="date" id="view" />
+        <div id="calendar"></div>
+      </section>
+      <section>
+        <h2>PARA progress</h2>
+        <div id="para"></div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="app.js"></script>
+</html>

@@ -1,0 +1,38 @@
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path="/usr/bin/chromium")
+    for width in [1280, 375]:
+        page = browser.new_page(viewport={"width": width, "height": 850})
+        page.goto("http://127.0.0.1:8080")
+        page.fill("#raw", "Prepare class report 30 min")
+        page.click("#capture button")
+        page.wait_for_selector("#review")
+        assert page.locator("#todo .row").count() == 2
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.fill("#action", "Draft portfolio")
+        page.select_option("#element", "studio")
+        page.fill("#duration", "20")
+        page.fill("#date", page.input_value("#view"))
+        page.fill("#start", "09:15")
+        page.click("#review button")
+        page.wait_for_selector("#message:not(:empty)")
+        assert page.locator("#todo .row").count() == 2
+        page.fill("#start", "11:00")
+        page.click("#review button")
+        page.get_by_label("Reschedule Draft portfolio").fill("12:30")
+        page.get_by_label("Complete Draft portfolio").check()
+        page.reload()
+        page.wait_for_selector("#todo .row")
+        assert page.get_by_label("Complete Draft portfolio").is_checked()
+        assert page.get_by_label("Reschedule Draft portfolio").input_value() == "12:30"
+        assert "12:50" in page.inner_text("#calendar")
+        assert "12:30" in page.inner_text("#todo")
+        assert "Prepare class report" not in page.inner_text("body")
+        assert page.inner_text("#para strong:first-of-type >> nth=0") == "1 / 1"
+        for view in ["todo", "calendar"]:
+            assert page.locator(f"#{view} .row").count() == 3
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        print(width, "passed")
+        page.close()
+    browser.close()
