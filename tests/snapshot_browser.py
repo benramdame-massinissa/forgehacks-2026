@@ -17,7 +17,7 @@ def exercise(browser, width):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
     check_snapshot()
-    assert "No upcoming tasks" in page.inner_text("#next")
+    assert "No upcoming action" in page.inner_text("#next")
     page.select_option("#mode", "offline")
     page.fill("#raw", "Draft plan 20 min")
     page.press("#raw", "Enter")
@@ -33,7 +33,7 @@ def exercise(browser, width):
     assert "18:30" in page.inner_text("#next")
     assert page.locator("#todo .row").count() == page.locator("#calendar .row").count() == 3
     page.get_by_label("Complete Draft plan").check()
-    assert "No upcoming tasks" in page.inner_text("#next")
+    assert "No upcoming action" in page.inner_text("#next")
     assert "1 / 1" in page.inner_text("#para")
     # Simulate an empty archive in this page only. The shipped catalog has one item.
     page.evaluate("""async () => {

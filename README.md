@@ -25,7 +25,7 @@ Review the fields and click **Validate** once. Change the start in Day calendar,
 
 The read-only cards count elements in the existing fixed catalog (one project, two areas, one resource and one archive). Only tasks and blocks are persisted in this version. Adding a task changes its zone’s completed / linked total while the element count stays the same. A zone without tasks shows “No linked tasks” and no progress bar.
 
-Next action shows the earliest incomplete task scheduled strictly after the current local minute across all days. Equal starts use ascending task ID in JavaScript string order, independent of storage order. The snapshot refreshes on changes, minute boundaries and return to the tab.
+Next action prioritizes an incomplete block in progress (start inclusive, end exclusive), then the earliest future incomplete block across all days. Finished time slots are skipped even when unchecked. Equal starts use ascending task ID in JavaScript string order, independent of storage order. The snapshot refreshes on changes, minute boundaries and return to the tab.
 
 ## Contract and persistence
 

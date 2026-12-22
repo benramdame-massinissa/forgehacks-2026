@@ -87,7 +87,8 @@ export function progress(state, id) {
 // The catalog is fixed in v1. Tasks reference its IDs and never add elements.
 export function snapshot(state, now = new Date(), catalog = elements) {
   const zones = ["Projects", "Areas", "Resources", "Archives"].map((group) => {
-    const members = catalog.filter((e) => e.group === group);
+    const members = catalog.filter((e) =>
+      (e.archived ? "Archives" : e.group) === group);
     let completed = 0;
     let linked = 0;
     for (const e of members) {
@@ -103,7 +104,7 @@ export function snapshot(state, now = new Date(), catalog = elements) {
   const pending = new Map(state.tasks.filter((t) => !t.done).map((t) => [t.id, t]));
   const first = state.blocks
     .filter((b) => pending.has(b.taskId) &&
-      (b.date > today || (b.date === today && b.start > minute)))
+      (b.date > today || (b.date === today && b.start + pending.get(b.taskId).duration > minute)))
     .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start ||
       (a.taskId < b.taskId ? -1 : a.taskId > b.taskId ? 1 : 0))[0];
   return { zones, next: first ? { ...first, task: pending.get(first.taskId) } : null };

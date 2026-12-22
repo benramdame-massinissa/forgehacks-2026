@@ -105,7 +105,7 @@ function renderSnapshot() {
     row("next", "Next action · " + next.task.action + (next.task.example ? " · Example" : ""),
       next.date + " · " + clock(next.start));
   } else {
-    $("next").textContent = "No upcoming tasks. Schedule your next action above.";
+    $("next").textContent = "No upcoming action. Schedule your next action above.";
   }
 
   $("para").replaceChildren();
