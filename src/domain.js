@@ -1,0 +1,85 @@
+export const elements = [
+  { id: "studio", group: "Projects", name: "Personal project" },
+  { id: "study", group: "Areas", name: "Classes" },
+  { id: "club", group: "Areas", name: "Activities" },
+  { id: "library", group: "Resources", name: "Reading list" },
+  { id: "past", group: "Archives", name: "Past work" },
+];
+
+export function day(date = new Date(), offset = 0) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + offset);
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(pad).join("-");
+}
+const pad = (n) => String(n).padStart(2, "0");
+export const clock = (n) => pad(Math.floor(n / 60)) + ":" + pad(n % 60);
+export function minutes(time) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return NaN;
+  return Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+}
+export const durationOK = (n) => Number.isInteger(n) && n >= 5 && n <= 180;
+export function schedule(state, date, except) {
+  return state.blocks
+    .filter((b) => b.date === date && b.taskId !== except)
+    .map((b) => ({ ...b, task: state.tasks.find((t) => t.id === b.taskId) }))
+    .sort((a, b) => a.start - b.start);
+}
+export function fits(blocks, start, length) {
+  return (
+    Number.isInteger(start) &&
+    start >= 480 &&
+    start + length <= 1200 &&
+    blocks.every(
+      (b) => start + length <= b.start || start >= b.start + b.task.duration,
+    )
+  );
+}
+export function validate(state, p, id) {
+  if (
+    !p.action.trim() ||
+    !elements.some((e) => e.id === p.elementId) ||
+    !durationOK(p.duration)
+  )
+    throw Error("Enter an action, a category and 5–180 whole minutes.");
+  if (
+    !p.slot ||
+    !/^\d{4}-\d\d-\d\d$/.test(p.slot.date) ||
+    !fits(schedule(state, p.slot.date), p.slot.start, p.duration)
+  )
+    throw Error("Choose a free time between 08:00 and 20:00.");
+  if (state.tasks.some((t) => t.id === id)) throw Error("Task already exists.");
+  const task = {
+    id,
+    action: p.action.trim(),
+    elementId: p.elementId,
+    duration: p.duration,
+    done: false,
+  };
+  return {
+    tasks: [...state.tasks, task],
+    blocks: [
+      ...state.blocks,
+      { taskId: id, date: p.slot.date, start: p.slot.start },
+    ],
+  };
+}
+export function move(state, id, start) {
+  const block = state.blocks.find((b) => b.taskId === id);
+  const task = state.tasks.find((t) => t.id === id);
+  if (!fits(schedule(state, block.date, id), start, task.duration))
+    throw Error("Choose a free time between 08:00 and 20:00.");
+  return {
+    ...state,
+    blocks: state.blocks.map((b) => (b === block ? { ...b, start } : b)),
+  };
+}
+export function toggle(state, id) {
+  return {
+    ...state,
+    tasks: state.tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
+  };
+}
+export function progress(state, id) {
+  const linked = state.tasks.filter((t) => t.elementId === id);
+  return [linked.filter((t) => t.done).length, linked.length];
+}
