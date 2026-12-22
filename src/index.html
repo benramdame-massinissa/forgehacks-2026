@@ -8,6 +8,11 @@
   <main>
     <section class="hero">
       <h1>What’s on your mind?</h1>
+      <label>Proposal mode<select id="mode">
+        <option value="ai">AI · Send capture to OpenAI</option>
+        <option value="manual">Manual · No network</option>
+        <option value="offline">Offline demo · Rules only</option>
+      </select></label>
       <form id="capture">
         <input
           id="raw"
@@ -18,10 +23,10 @@
         /><button>Propose</button>
       </form>
       <form id="review" hidden>
-        <h2>Review proposal</h2>
+        <h2 id="review-title">Review proposal</h2>
         <label>Next action<input id="action" required /></label>
         <div class="fields">
-          <label>PARA element<select id="element"></select></label>
+          <label>PARA element<select id="element" required><option value="">Choose an element</option></select></label>
           <label
             >Minutes<input
               id="duration"

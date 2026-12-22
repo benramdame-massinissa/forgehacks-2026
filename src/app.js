@@ -9,7 +9,8 @@ import {
   toggle,
   progress,
 } from "./domain.js";
-import { propose, firstSlot } from "./proposal.js";
+import { propose } from "./server-proposal.js";
+import { propose as offline, firstSlot } from "./proposal.js";
 import { load, save } from "./storage.js";
 
 const $ = (id) => document.getElementById(id);
@@ -118,27 +119,40 @@ for (const id of ["date", "start"])
   $(id).oninput = () => {
     $("hint").textContent = "Manual time · 08:00–20:00";
   };
-$("cancel").onclick = $("raw").oninput = () => {
+let revision = 0;
+$("mode").onchange = $("cancel").onclick = $("raw").oninput = () => {
+  revision++;
   $("review").hidden = true;
   message.textContent = "";
 };
 $("capture").onsubmit = async (event) => {
   event.preventDefault();
+  const raw = $("raw").value;
+  const mode = $("mode").value;
+  const current = ++revision;
+  const snapshot = state;
+  $("review").hidden = true;
   message.textContent = "";
-  try {
-    const p = await propose({
-      raw: $("raw").value,
-      state,
-      now: new Date().toISOString(),
-    });
-    $("action").value = p.action;
-    $("element").value = p.elementId;
-    $("duration").value = p.duration;
-    suggest(p.slot);
-    $("review").hidden = false;
-  } catch (error) {
-    message.textContent = error.message;
+  let draft;
+  if (mode !== "manual") {
+    message.textContent = "Preparing proposal…";
+    try {
+      const provider = mode === "offline" ? offline : propose;
+      draft = await provider({ raw, state, now: new Date().toISOString() });
+      if (current !== revision) return;
+      if (snapshot !== state) draft = null;
+    } catch {
+      if (current !== revision) return;
+    }
+    message.textContent = draft ? "" :
+      "No usable proposal or free slot. Complete the details manually.";
   }
+  $("review-title").textContent = draft ? "Review proposal" : "Manual entry";
+  $("action").value = draft?.action ?? raw;
+  $("element").value = draft?.elementId ?? "";
+  $("duration").value = draft?.duration ?? "";
+  suggest(draft?.slot);
+  $("review").hidden = false;
 };
 $("review").onsubmit = (event) => {
   event.preventDefault();
@@ -149,7 +163,10 @@ $("review").onsubmit = (event) => {
     duration: Number($("duration").value),
     slot,
   };
-  if (commit(() => validate(state, proposal, crypto.randomUUID()), slot.date)) {
+  if (commit(() => {
+    state = load();
+    return validate(state, proposal, crypto.randomUUID());
+  }, slot.date)) {
     $("review").hidden = true;
     $("raw").value = "";
   }
