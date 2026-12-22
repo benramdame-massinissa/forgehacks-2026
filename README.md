@@ -21,6 +21,12 @@ Two example blocks reserve class and volleyball time on first use. Choose a mode
 
 Review the fields and click **Validate** once. Change the start in Day calendar, check the task in Todo and reload. Personal project shows completed tasks over all linked tasks.
 
+## PARA snapshot
+
+The read-only cards count elements in the existing fixed catalog (one project, two areas, one resource and one archive). Only tasks and blocks are persisted in this version. Adding a task changes its zone’s completed / linked total while the element count stays the same. A zone without tasks shows “No linked tasks” and no progress bar.
+
+Next action shows the earliest incomplete task scheduled strictly after the current local minute across all days. Equal starts use ascending task ID in JavaScript string order, independent of storage order. The snapshot refreshes on changes, minute boundaries and return to the tab.
+
 ## Contract and persistence
 
 Both providers use `propose({raw, state, now})` with an ISO timestamp. A draft contains a known stable `elementId`, an editable `action`, whole-minute `duration` from 5 to 180 and a `slot` with local date and start minute or null. AI capture and action lengths are capped at 250 characters. The server makes one attempt with an eight-second deadline and no retries. The browser allows ten seconds for the entire request.
@@ -35,3 +41,4 @@ Run `node --test` for US-1 regression and mocked HTTP tests. For browser tests i
 
 1. Run `python tests/provider_browser.py` for a self-contained mock server and Chromium checks at 1280 and 375 pixels.
 2. With both variables unset, run `node start.js` and then `python tests/browser.py` in another terminal. This exercises the original browser flow through the no-key fallback. Use an unconfigured server to avoid paid requests.
+3. With the same unconfigured server running, run `python tests/snapshot_browser.py` for desktop and mobile snapshot checks, including a page-only empty archive fixture.

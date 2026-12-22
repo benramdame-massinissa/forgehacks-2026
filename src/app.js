@@ -7,7 +7,7 @@ import {
   schedule,
   move,
   toggle,
-  progress,
+  snapshot,
 } from "./domain.js";
 import { propose } from "./server-proposal.js";
 import { propose as offline, firstSlot } from "./proposal.js";
@@ -59,7 +59,7 @@ function commit(change, date) {
 }
 
 function render() {
-  for (const id of ["todo", "calendar", "para"]) $(id).replaceChildren();
+  for (const id of ["todo", "calendar"]) $(id).replaceChildren();
   const name = (t) => t.action + (t.example ? " · Example" : "");
   for (const t of [...state.tasks].reverse()) {
     const b = state.blocks.find((b) => b.taskId === t.id);
@@ -95,15 +95,54 @@ function render() {
   }
   if (!$("calendar").children.length)
     $("calendar").textContent = "No blocks scheduled.";
-  for (const e of elements) {
-    const [done, total] = progress(state, e.id);
-    const box = row("para", e.name, e.group);
-    const count = document.createElement("strong");
-    count.textContent = done + " / " + total;
-    box.append(count);
+  renderSnapshot();
+}
+
+function renderSnapshot() {
+  const { zones, next } = snapshot(state);
+  $("next").replaceChildren();
+  if (next) {
+    row("next", "Next action · " + next.task.action + (next.task.example ? " · Example" : ""),
+      next.date + " · " + clock(next.start));
+  } else {
+    $("next").textContent = "No upcoming tasks. Schedule your next action above.";
+  }
+
+  $("para").replaceChildren();
+  for (const { group, members, completed, linked } of zones) {
+    const card = document.createElement("article");
+    const title = document.createElement("h3");
+    title.textContent = group + " · " + members.length;
+    const names = document.createElement("small");
+    names.textContent = members.map((e) => e.name).join(", ") || "No items yet";
+    card.append(title, names);
+    if (linked) {
+      const count = document.createElement("strong");
+      count.textContent = completed + " / " + linked;
+      const bar = document.createElement("progress");
+      bar.max = linked;
+      bar.value = completed;
+      bar.setAttribute("aria-label", group + " tasks completed");
+      card.append(count, " tasks done", bar);
+    } else {
+      card.append("No linked tasks");
+    }
+    $("para").append(card);
   }
 }
 render();
+
+// Refresh only the read-only section when a scheduled start passes.
+function refreshAtMinute() {
+  setTimeout(() => {
+    renderSnapshot();
+    refreshAtMinute();
+  }, 60000 - Date.now() % 60000);
+}
+refreshAtMinute();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) renderSnapshot();
+});
 
 function suggest(slot) {
   $("date").value = slot?.date ?? "";
