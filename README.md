@@ -1,21 +1,37 @@
 # Sophia · Daily planner
 
-US-1 turns a rough idea into a scheduled next action. Run with Node 22+ for tests and Python 3 for local serving.
+## Run locally
 
-```sh
-node --test
-python -m http.server 8080 -d src --bind 127.0.0.1
-```
+Use Node 22.18+ and run `node start.js` from the repository root. Open http://127.0.0.1:8080. This single process serves the page and `POST /api/propose` on loopback. No npm dependencies or credentials are required for manual entry or the offline demo.
 
-Open http://127.0.0.1:8080 in a modern browser. For the optional browser test, install Python Playwright and system Chromium at /usr/bin/chromium, keep the server running and run `python tests/browser.py` in another terminal.
+For AI proposals, provide **both** server environment variables before starting Node.
+
+- `OPENAI_API_KEY` holds a private API key.
+- `OPENAI_MODEL` selects a [Responses API model supporting Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
+
+Alternatively, copy `.env.example` to a private local `.env`, fill in the two empty values and run `node --env-file=.env start.js`. Keep credentials out of the browser and version control. AI requests can incur charges. **US-2 verification — live path not tested.** All automated provider calls used mocks or missing configuration.
 
 ## Try it
 
-Two example blocks reserve class and volleyball time on first use. Enter “Draft my portfolio intro 25 min” and select Propose. Correct any field inline, then Validate once. Change the start in Day calendar, check the task in Todo and reload. Personal project shows completed tasks over all linked tasks.
+Two example blocks reserve class and volleyball time on first use. Choose a mode, enter “Draft my portfolio intro 25 min” and select Propose.
 
-## Design
+- **AI** sends the capture to OpenAI through Sophia. The server supplies the fixed PARA choices. Only the local server receives the browser's wall time and occupied intervals for today and tomorrow. Task titles, notes and calendar data stay out of the model request.
+- **Manual** starts with your capture as the editable action. Choose a PARA element and minutes, then adjust the suggested time if needed.
+- **Offline demo** uses local keyword rules and defaults to 30 minutes. It makes no AI calls.
 
-- HTML, CSS and app.js render Todo, one calendar day and PARA from a single state. domain.js links tasks to stable element IDs. Blocks contain only task ID, local date and start minute. Completion keeps the time reserved. Progress is derived on each render.
-- storage.js saves both collections together in localStorage for one browser origin. Clearing site data removes them. Use a single tab. There is no account or synchronization.
-- proposal.js implements deterministic keyword rules, **no AI**. Recognized verbs are preserved. Other topics get an outline action. Minute estimates default to 30 and are bounded to 5–180 whole minutes. Suggestions scan from the next minute within 08:00–20:00 local time, then tomorrow, then require manual selection. Changing duration recalculates the suggestion. Manual dates can include past times. Validation and time edits check collisions again.
-- The asynchronous provider contract is `propose({raw, state, now}) → Promise<{elementId, action, duration, slot}>`. Raw text, a snapshot of tasks and blocks, and an ISO timestamp enter. A known element ID, action string, integer minutes and either null or `{date: "YYYY-MM-DD", start: minutesSinceMidnight}` return. For US-2 a browser adapter can send text to a backend that reads a model key from its server environment, validate the returned fields and reuse firstSlot locally with browser time and state. This preserves the contract, keeps credentials off the client and leaves validation and persistence unchanged. No endpoint or key is needed here.
+Review the fields and click **Validate** once. Change the start in Day calendar, check the task in Todo and reload. Personal project shows completed tasks over all linked tasks.
+
+## Contract and persistence
+
+Both providers use `propose({raw, state, now})` with an ISO timestamp. A draft contains a known stable `elementId`, an editable `action`, whole-minute `duration` from 5 to 180 and a `slot` with local date and start minute or null. AI capture and action lengths are capped at 250 characters. The server makes one attempt with an eight-second deadline and no retries. The browser allows ten seconds for the entire request.
+
+The model cannot choose a slot. The server scans from the next minute within 08:00–20:00 local time, then tomorrow. The browser checks the result independently. Missing configuration, invalid output, timeouts, conflicting suggestions or no AI opening leave the raw capture visible in Manual entry. Changing duration recalculates availability. Manual dates can include past times.
+
+Proposing saves nothing. Validate reloads the latest localStorage state and checks the element ID, duration and availability before saving a linked task and block together. Rescheduling checks overlaps. Completed tasks keep their blocks. Progress is derived from tasks. Use one browser tab because localStorage has no transactional cross-tab locking. Clearing site data removes the planner.
+
+## No-key tests
+
+Run `node --test` for US-1 regression and mocked HTTP tests. For browser tests install Python Playwright and system Chromium at /usr/bin/chromium.
+
+1. Run `python tests/provider_browser.py` for a self-contained mock server and Chromium checks at 1280 and 375 pixels.
+2. With both variables unset, run `node start.js` and then `python tests/browser.py` in another terminal. This exercises the original browser flow through the no-key fallback. Use an unconfigured server to avoid paid requests.

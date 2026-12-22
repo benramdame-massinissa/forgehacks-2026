@@ -124,3 +124,7 @@ input:checked + div {
     padding: 16px;
   }
 }
+
+#mode {
+  margin-bottom: 16px;
+}
