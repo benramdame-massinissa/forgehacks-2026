@@ -56,9 +56,20 @@ Open the note count on any element to see recent notes, or search PARA by title,
 
 Choose **New note** or **Edit**. Both title and body require nonblank text. The toolbar inserts plain-text formatting. Start lines with `# ` for a heading or `- ` for a bullet, and surround text with `**bold**` or `==highlight==`. Preview interprets these simple, non-nested markers. HTML stays text. Ctrl/Cmd+B marks selected text and Ctrl/Cmd+S saves. Save keeps spaces and line breaks as entered in the browser fields. Cancel, Escape and in-app navigation ask before discarding changes. Reload and tab close request the browser’s native warning, which browsers may suppress. Drafts are in memory until saved.
 
-The first save adds a `notes` array to `sophia.v1`. Each record has an independent ID, stable `elementId`, title, body and creation/update times in epoch milliseconds. Notes move with renamed and reclassified elements. Archived notebooks are readable and searchable. Restore the element to write or delete again. Legacy archives without an active group remain read-only. Confirming **Delete** permanently removes only that note. Notes never enter capture requests or leave browser storage through the notebook.
+The first save adds a `notes` array to `sophia.v1`. Each record has an independent ID, stable `elementId`, title, body and creation/update times in epoch milliseconds. Notes move with renamed and reclassified elements. Archived notebooks are readable and searchable. Restore the element to write or delete again. Legacy archives without an active group remain read-only. Confirming **Delete** permanently removes only that note. Saving notes stays local. The optional plan request below can share one selected note and the active catalog.
 
 Writes reload the planner and compare the original note before applying changes. A stale save leaves the draft available to copy. Local storage has no atomic cross-tab transaction, so avoid simultaneous writes from multiple tabs.
+
+### Plan from note · US-16
+
+Open a saved note in any active notebook, including custom elements, and choose **Plan from note**. Check the exact title, body and expandable active PARA catalog before choosing a mode.
+
+- **Generate with OpenAI** makes one request through the local server using the configuration above. It sends only that title (up to 250 characters), body (up to 6,000) and active IDs, names and groups (capture catalog limits apply). No note ID, other notes, goal, tasks or calendar leave the browser in this request. Note and catalog text are untrusted data. The server requests strict structured output with storage disabled. A missing configuration, timeout or invalid reply requires a manual retry or another mode.
+- **Offline preview — rules, not live AI** makes no request. It looks for English verb-led lines and list items, uses the source element and estimates 30 minutes unless a minute count is present. Both modes use the same bounds and checks, including active destinations and exact supporting excerpts. Shorten oversized notes yourself or use Todo. No actions found? Add an explicit action line to the note or create a task manually.
+
+Review up to five suggestions. An excerpt helps check meaning but cannot guarantee the model understood it. The browser proposes distinct free times today or tomorrow. **Find free time** checks saved blocks for the edited duration. Other drafts do not reserve time. Edit the scheduled date, start, minutes, destination, title, optional priority and independent deadline. Reject discards one suggestion. Close discards remaining drafts. Only **Approve** writes one task and block together, after checking the latest source, active destination and calendar. Copy edits before reopening a stale note. No automatic filing or bulk changes.
+
+Approved tasks retain `sourceNoteId`, `sourceRevision` and `sourceAction` (the normalized original suggestion) locally, even if the note is later deleted. Repeating the same suggestion for that revision is suppressed across reloads while the task exists. Rephrased actions and newer revisions can produce new suggestions. The cross-tab limitation above applies. Live generation remains unverified. Run `python3 tests/collaborative_browser.py` against the unconfigured local server for the 1280 and 375 pixel checks, or run the full suite below.
 
 ## Home snapshot
 
