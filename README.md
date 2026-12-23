@@ -1,5 +1,13 @@
 # Sophia · Daily planner
 
+A student can leave class with a useful idea in their notes, a separate to-do list and no time set aside on the calendar. Sophia connects those steps so the student can see what they actually finished.
+
+**Capture → PARA filing → saved note → student-approved actions → task + calendar block → Focus → Review**
+
+Each approved action creates one linked task and reserves time for it. Focus records the time spent and the outcome for review.
+
+**Hackathon scope.** The PARA method, the “second brain” concept and Massi and Jabran’s early product ideas all predate the hackathon. The initial commit (`5c30606`) contained only a README describing the project. During the hackathon, the team implemented the planner and its tests in this repository across US-1 through US-18. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
+
 ## Run locally
 
 Use Node 22.18+ and run `node start.js` from the repository root. Open http://127.0.0.1:8080. This single process serves the page and `POST /api/propose` on loopback. No npm dependencies or credentials are required for manual entry or the offline demo.
@@ -10,6 +18,26 @@ For AI proposals, provide **both** server environment variables before starting 
 - `OPENAI_MODEL` selects a [Responses API model supporting Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
 
 Alternatively, copy `.env.example` to a private local `.env`, fill in the two empty values and run `node --env-file=.env start.js`. Keep credentials out of the browser and version control. AI requests can incur charges. **Live OpenAI behavior remains unverified, including US-14.** All automated provider calls used mocks or missing configuration.
+
+## Offline jury walkthrough · US-19
+
+**Allow about 150 seconds.** The estimates below are for rehearsal. The walkthrough has not been timed. Start the server without either OpenAI variable and open Home in a fresh browser profile. Keep the two example tasks. Copy the note below before presenting. The walkthrough uses local rules and browser storage throughout. Skip **Ask AI** and **Generate with OpenAI**.
+
+```text
+Keep these references for the ecology thesis.
+- Review the North Sea field guide
+```
+
+1. **Goal · 20 seconds.** “I’m working toward a 12-week outcome.” Enter **Finish my ecology thesis** and **Choose a coastal site**. Keep the suggested opening and choose **Confirm**.
+2. **Capture · 30 seconds.** In **P.A.R.A**, open the notes count beside **Classes**. Choose **＋ New note**, title it **Tidal pools · Reading list**, paste the two lines above and **Save note**.
+3. **Filing · 25 seconds.** Choose **File note**. “Sophia suggests Reading list. I decide where the note lives.” Show **Confirm move**, then **Undo move** before closing the receipt. Choose **Close**. The note is back in Classes.
+4. **Plan · 30 seconds.** Choose **Plan from note → Preview offline**. “The bullet becomes a proposed action. I can still edit it.” Point out the scheduled day, start and 30 minutes. Choose **Approve** once, then **Close** and **← PARA** to leave both dialogs.
+5. **Verify · 20 seconds.** In **Todo**, find **Review the North Sea field guide**. Open **Calendar** and select the proposed day in the date picker if needed. Show the matching agenda entry. Late in the day the next opening may be tomorrow.
+6. **Focus and review · 25 seconds.** Return to **Todo** and start **Focus** on that action (triangle on phones). End the demonstration session with **Completed — mark task done**. On **Home**, show **Today's focus review** and expand **This week’s focus review**. “The log records actual elapsed time. The 30 minutes were the plan.”
+
+For another run, use a new profile. Repeating an approved suggestion from the same note revision is suppressed. Keep the bullet on its own line. If you miss the undo receipt, open the moved note in Reading list and file it back to Classes manually.
+
+**Automated rehearsal.** With the unconfigured server running, run `python3 tests/jury_browser.py` from the repository root (Python Playwright and Chromium at `/usr/bin/chromium`). It starts fresh browser contexts at 1280 and 375 pixels in Europe/Brussels, checks the note, task, calendar and focus links, and fails on page errors or POST requests. The full `sh tests/check.sh` includes this rehearsal and starts its own server, so stop the manual server first.
 
 ## Try it
 
