@@ -5,7 +5,7 @@ import {
   elapsedSeconds,
   startFocus,
   finishFocus,
-  activeGroups, createElement, updateElement, setArchived, progress,
+  activeGroups, createElement, updateElement, setArchived,
   captureElements,
   confirmGoal,
   goalElements,
@@ -425,6 +425,7 @@ function openEditor(element) {
   $("edit-group").value = element?.group ?? "Projects";
   $("archive-element").hidden = !element;
   $("add-element").disabled = true;
+  $("catalog-tools").hidden = true;
   $("para").inert = true;
   editor.hidden = false;
   $("edit-name").focus();
@@ -434,6 +435,7 @@ function closeEditor(id) {
   editor.hidden = true;
   editing = null;
   $("add-element").disabled = false;
+  $("catalog-tools").hidden = false;
   $("para").inert = false;
   const target = Array.from($("para").querySelectorAll("button")).find((b) => b.value === id);
   (target ?? $("add-element")).focus();
@@ -452,6 +454,7 @@ editor.onsubmit = (event) => {
   const name = $("edit-name").value;
   const group = $("edit-group").value;
   if (commit(() => change(state, id, name, group), null, $("edit-error"))) {
+    clearFilters();
     closeEditor(id);
     $("catalog-status").textContent = name.trim() + " saved in " + group + ".";
   } else $("edit-name").focus();
@@ -475,13 +478,70 @@ const groupHints = {
   Archives: "Inactive elements and their task history",
 };
 
+function linkedWork(element, tasks, expanded) {
+  const details = document.createElement("details");
+  details.dataset.element = element.id;
+  details.open = expanded.has(element.id);
+  const summary = document.createElement("summary");
+  const done = tasks.filter((task) => task.done).length;
+  summary.textContent = done + " of " + tasks.length + (tasks.length === 1 ? " task done" : " tasks done");
+  const list = document.createElement("ul");
+  for (const task of tasks) {
+    const item = document.createElement("li");
+    const title = document.createElement("strong");
+    title.textContent = nameForTask(task);
+    const block = state.blocks.find((b) => b.taskId === task.id);
+    const context = document.createElement(block ? "a" : "span");
+    const status = task.done ? "Done" : "Open";
+    if (block) {
+      context.href = "#/calendar";
+      context.textContent = status + " · " + block.date + " · " + clock(block.start);
+      context.setAttribute("aria-label", context.textContent + " · View " + task.action + " in Calendar");
+      context.onclick = () => selectDate(block.date);
+    } else {
+      context.textContent = status + " · Unscheduled";
+    }
+    item.append(title, context);
+    list.append(item);
+  }
+  details.append(summary, list);
+  return details;
+}
+
+const search = $("find-element");
+const linkedOnly = $("linked-only");
+search.oninput = renderCatalog;
+linkedOnly.onchange = renderCatalog;
+
+function clearFilters() {
+  if (search.value || linkedOnly.checked) {
+    search.value = "";
+    linkedOnly.checked = false;
+    renderCatalog();
+  }
+}
+
 function renderCatalog() {
+  const expanded = new Set(Array.from($("para").querySelectorAll("details[open]"),
+    (details) => details.dataset.element));
+  const links = new Map();
+  for (const task of state.tasks) {
+    if (!links.has(task.elementId)) links.set(task.elementId, []);
+    links.get(task.elementId).push(task);
+  }
+  const query = search.value.trim().toLowerCase();
+  const filtered = query || linkedOnly.checked;
+  let matches = 0;
   $("para").replaceChildren();
   const active = captureElements(state).length;
   $("catalog-total").textContent = active + " active · " + zoneElements(state, "Archives").length + " archived";
   for (const group of [...activeGroups, "Archives"]) {
     const archived = group === "Archives";
-    const items = zoneElements(state, group);
+    const items = zoneElements(state, group).filter((e) =>
+      (!query || String(e.name).toLowerCase().includes(query)) &&
+      (!linkedOnly.checked || links.has(e.id)));
+    matches += items.length;
+    if (filtered && !items.length) continue;
     const card = document.createElement("article");
     const title = document.createElement("h3");
     const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -500,13 +560,16 @@ function renderCatalog() {
       const row = document.createElement("section");
       const name = document.createElement("div");
       name.textContent = element.name;
-      const meta = document.createElement("span");
-      const [done, total] = progress(state, element.id);
+      const tasks = links.get(element.id) ?? [];
       const legacy = !activeGroups.includes(element.group);
-      const origin = legacy ? "Legacy · No original group" : element.group;
-      meta.textContent = (archived ? origin + " · " : "") +
-        (total ? done + " of " + total + (total === 1 ? " task done" : " tasks done") : "No tasks");
-      row.append(name, meta);
+      row.append(name);
+      if (archived || !tasks.length) {
+        const meta = document.createElement("span");
+        const origin = legacy ? "Legacy · No original group" : element.group;
+        meta.textContent = archived ? origin : "No tasks";
+        row.append(meta);
+      }
+      if (tasks.length) row.append(linkedWork(element, tasks, expanded));
       if (!legacy) {
         const button = document.createElement("button");
         button.value = element.id;
@@ -524,6 +587,10 @@ function renderCatalog() {
     }
     $("para").append(card);
   }
+  $("matches").textContent = !filtered ? "" : matches
+    ? matches + (matches === 1 ? " match" : " matches")
+    : "No matches. Clear the search or turn off With tasks.";
+
 }
 render();
 window.addEventListener("storage", (event) => {

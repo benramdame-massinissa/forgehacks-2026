@@ -584,3 +584,62 @@ button:disabled {
   padding: 10px 0;
   font-weight: 600;
 }
+
+#catalog-tools:not([hidden]), .filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#catalog-tools {
+  justify-content: space-between;
+  margin: 0 0 18px;
+}
+.find { position: relative; min-width: 0; width: min(390px, 60%); }
+.find svg {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  fill: none;
+  stroke: #536961;
+  stroke-width: 2;
+  width: 20px;
+  margin: 0;
+}
+.find input {
+  margin: 0;
+  padding-left: 42px;
+  background: #fffefa;
+  height: 44px;
+}
+.filter { font-size: 14px; cursor: pointer; min-height: 44px; }
+.filter input { margin: 0; }
+#matches:empty { margin: 0; }
+#para details {
+  grid-column: 1 / -1;
+  font: 14px/1.5 system-ui;
+}
+#para summary {
+  cursor: pointer;
+  width: fit-content;
+  max-width: calc(100% - 94px);
+  color: #355f52;
+  padding: 5px 0;
+}
+#para summary:hover { text-decoration: underline; }
+#para section:has(details) button { grid-row: 1; align-self: center; }
+#para ul {
+  padding: 0 14px;
+  margin: 8px 0 0;
+  border-radius: 12px;
+  background: #f0f3eb;
+  list-style: none;
+}
+#para li { padding: 10px 0; }
+#para li + li { border-top: 1px solid #d6ddd4; }
+#para li strong { display: block; font-weight: 600; }
+#para li a {
+  display: inline-block;
+  color: #285d50;
+  text-underline-offset: 3px;
+  padding: 6px 0;
+}

@@ -27,7 +27,7 @@ Review the fields and click **Validate** once. Change the start in **Calendar**,
 
 ## PARA workspace
 
-Choose **New element** in PARA, enter a name (1–80 characters after trimming), and select Projects, Areas or Resources. **Manage** lets you rename, move or archive an element. Enter saves and Escape cancels. Cards show group counts and task completion. **Restore** returns an archived element to its last active group. There is no deletion.
+Choose **New element** in PARA, enter a name (1–80 characters after trimming), and select Projects, Areas or Resources. **Manage** lets you rename, move or archive an element. Enter saves and Escape cancels. Search by element name or turn on **With tasks** to narrow the cards. Group counts follow the filter. Expand a completion count to see linked actions, including archived history, and open their scheduled day in Calendar. **Restore** returns an archived element to its last active group. There is no deletion.
 
 Elements stay in `sophia.v1.elements`. New planners and older records without a catalog start with the original five entries. An empty catalog stays empty. Archiving sets the existing archive flag and preserves the ID and group. Existing tasks remain readable, reschedulable and completable. Goal and block links stay intact. Legacy “Past work” has no recorded active group, so it remains read-only in Archives. Unknown groups are preserved and appear only when flagged archived. Missing references display “Unknown element” in Todo.
 
