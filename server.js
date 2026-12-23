@@ -94,7 +94,7 @@ function calendar(input) {
   return { now, state };
 }
 
-const files = new Set(["/index.html", "/style.css", "/app.js", "/domain.js",
+const files = new Set(["/index.html", "/style.css", "/app.js", "/guide.js", "/domain.js",
   "/proposal.js", "/server-proposal.js", "/storage.js", "/tasks.js", "/calendar.js", "/notes.js", "/notebook.js", "/note-plan.js", "/plan-panel.js"]);
 
 export function planner(options) {

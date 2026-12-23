@@ -63,8 +63,42 @@
         </a>
       </div>
       <div id="goal">
+        <div id="invitation" hidden>
+          <div><span class="eyebrow">Sophia · Field guide</span>
+            <h2 id="welcome"></h2><p id="invitation-copy"></p></div>
+          <button id="begin"></button>
+        </div>
+        <div id="guide" hidden>
+          <div class="guide-bar">
+            <span class="eyebrow" id="guide-count"></span>
+            <button class="quiet" id="pause">Pause guide</button>
+          </div>
+          <div id="chapters" role="group" aria-label="Browse guide"></div>
+          <div class="reading">
+            <button class="quiet" id="lesson-day"></button>
+            <h2 id="lesson-title" tabindex="-1"></h2>
+            <p id="lesson-body"></p>
+            <p id="sample" hidden><strong>Portfolio</strong> needs a cover. <mark>Sketch two layouts.</mark></p>
+            <p id="practice"></p>
+            <div class="guide-actions">
+              <button id="try"></button>
+              <a id="focus-link" href="#/tasks" hidden>Focus from Todo</a>
+              <button class="quiet" id="learned"></button>
+            </div>
+          </div>
+          <details id="save-guide">
+            <summary>Save guide to PARA</summary>
+            <p>Create a new Resource called “Sophia guide” with seven editable lesson notes. No tasks or blocks will be added.</p>
+            <button id="create-guide">Create Resource &amp; 7 notes</button>
+          </details>
+          <a id="saved-guide" href="#/para" hidden></a>
+        </div>
+        <div role="alert" id="guide-error"></div>
+        <div id="setup">
         <form id="onboarding" hidden autocomplete="off">
-          <h2>Set your 12-week goal</h2>
+          <span class="eyebrow">Your next 12 weeks</span>
+          <h2>What would make you proud?</h2>
+          <small>Choose a result you can see. Then name the smallest step you can take this week.</small>
           <div class="fields">
             <label>What will you achieve?<input id="objective" required placeholder="Finish my portfolio" /></label>
             <label>First action<input id="first-action" required placeholder="Choose three projects" /></label>
@@ -76,14 +110,28 @@
             <label>Start (08:00–20:00)<input id="first-start" type="time" required /></label>
           </div>
           <small id="element-note"></small>
+          <small>Confirm to save your goal and schedule one task in this time block.</small>
           <button>Confirm</button>
           <button id="skip" type="button">Skip for now</button>
           <button id="opening" type="button" hidden></button>
         </form>
         <a id="reopen" href="#/home" hidden>Set your 12-week goal</a>
+        </div>
         <div id="goal-summary" hidden>
           <span class="eyebrow">12-week goal</span>
           <h2></h2>
+          <p id="cycle"></p>
+          <div class="guide-actions">
+            <button id="edit-goal" class="quiet">Edit goal</button>
+            <a href="#/tasks">Plan next action</a>
+            <button id="review-week" class="quiet">Review week</button>
+          </div>
+          <form id="revision" hidden>
+            <label>Revised outcome<input required id="revised"></label>
+            <small>Only the wording changes. Your deadline, tasks and history stay the same.</small>
+            <button>Confirm update</button>
+            <button class="quiet" type="button" id="cancel-edit">Cancel</button>
+          </form>
           <p id="first-step"></p>
           <div id="first-focus"></div>
         </div>
