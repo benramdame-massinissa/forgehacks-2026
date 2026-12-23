@@ -6,7 +6,7 @@ def exercise(browser, url, width):
     page = browser.new_page(viewport={"width": width, "height": 850})
     page.set_default_timeout(5000)
     page.goto(url)
-    page.get_by_role("link", name="Tasks").click()
+    page.locator("nav").get_by_role("link", name="Todo").click()
     page.get_by_role("heading", name="Tasks", exact=True).wait_for()
     page.wait_for_selector("#todo .row")
     before = page.evaluate("JSON.stringify(localStorage)")
@@ -76,7 +76,7 @@ def exercise(browser, url, width):
     page.select_option("#element", "club")
     page.fill("#duration", "15")
     page.click("#review button")
-    page.get_by_role("link", name="Calendar").click()
+    page.locator("nav").get_by_role("link", name="Calendar").click()
     page.get_by_role("heading", name="Calendar", exact=True).wait_for()
     assert "Call coach" in page.inner_text("#calendar")
     assert page.locator("#todo .row").count() == 5

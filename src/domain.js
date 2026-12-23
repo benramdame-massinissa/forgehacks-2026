@@ -104,10 +104,47 @@ function catalog(state) {
     e?.id && (e.archived || groups.includes(e.group)));
 }
 
+export const activeGroups = groups.slice(0, 3);
+
 export function captureElements(state) {
-  // Keep the original Past work classification available on legacy planners.
-  return catalog(state).filter((e) =>
-    !e.archived && (e.group !== "Archives" || e.id === "past"));
+  return catalog(state).filter((e) => !e.archived && activeGroups.includes(e.group));
+}
+
+function details(name, group) {
+  if (typeof name !== "string" || !name.trim() || name.trim().length > 80)
+    throw Error("Enter a name between 1 and 80 characters.");
+  if (!activeGroups.includes(group)) throw Error("Choose an active group.");
+  return { name: name.trim(), group };
+}
+
+function matches(state, id) {
+  if (typeof id !== "string" || !id.trim() || id !== id.trim())
+    throw Error("Invalid element ID.");
+  return state.elements.filter((e) => e?.id === id);
+}
+
+export function createElement(state, id, name, group) {
+  if (matches(state, id).length) throw Error("Element already exists.");
+  return { ...state, elements: [...state.elements, { id, ...details(name, group) }] };
+}
+
+function changeElement(state, id, archived, patch) {
+  const found = matches(state, id);
+  const element = found[0];
+  if (found.length !== 1 || !activeGroups.includes(element.group) ||
+      Boolean(element.archived) !== archived)
+    throw Error("Element unavailable. Close the editor and choose again.");
+  return { ...state, elements: state.elements.map((e) =>
+    e === element ? { ...e, ...patch } : e) };
+}
+
+export function updateElement(state, id, name, group) {
+  return changeElement(state, id, false, details(name, group));
+}
+
+export function setArchived(state, id, archived) {
+  if (typeof archived !== "boolean") throw Error("Invalid archive status.");
+  return changeElement(state, id, !archived, { archived });
 }
 
 export function zoneElements(state, group) {
@@ -138,7 +175,7 @@ export function snapshot(state, now = new Date()) {
 }
 
 export function goalElements(state) {
-  return captureElements(state).filter((e) => e.group !== "Archives");
+  return captureElements(state);
 }
 
 export function confirmGoal(state, objective, proposal, id, now = new Date()) {

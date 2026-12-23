@@ -7,7 +7,7 @@ def exercise(browser, width):
     page.goto("http://127.0.0.1:8080")
 
     def check(name, focused=True):
-        expect(page.locator("nav [aria-current=page]")).to_have_text(name)
+        expect(page.locator("nav [aria-current=page]")).to_have_text({"Tasks": "Todo", "PARA": "P.A.R.A"}.get(name, name))
         heading = page.get_by_role("heading", level=1)
         expect(heading).to_have_text(name)
         if focused:
@@ -15,11 +15,11 @@ def exercise(browser, width):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         if name == "Home":
             expect(page.locator("main > :visible")).to_have_id("home")
-            expect(page.locator("#home > h1, #home > #goal, #home > #next")).to_have_count(3)
+            expect(page.locator("#home h1, #home > #goal, #home #next")).to_have_count(3)
             expect(page.locator("#next")).to_be_visible()
 
     def go(name):
-        page.get_by_role("link", name=name).press("Enter")
+        page.locator("nav").get_by_role("link", name={"Tasks": "Todo", "PARA": "P.A.R.A"}.get(name, name)).press("Enter")
         check(name)
 
     def stored():
@@ -27,6 +27,18 @@ def exercise(browser, width):
 
     check("Home", False)
     initial = stored()
+    expect(page.locator("nav a svg")).to_have_count(4)
+    for route, label, count in [
+        ("tasks", "Tasks", "2 open tasks"),
+        ("calendar", "Calendar", "2 blocks today"),
+        ("para", "PARA", "4 active elements"),
+    ]:
+        shortcut = page.locator("#hub-" + route)
+        expect(shortcut).to_contain_text(count)
+        shortcut.press("Enter")
+        check(label)
+        go("Home")
+    assert stored() == initial
     go("Tasks")
     page.select_option("#mode", "manual")
     page.fill("#raw", "Send draft")
@@ -56,6 +68,11 @@ def exercise(browser, width):
     go("Home")
     go("Calendar")
     assert page.input_value("#view") == "2099-08-03"
+    go("Home")
+    expect(page.locator("#hub-tasks")).to_contain_text("3 open tasks")
+    page.click("#hub-calendar")
+    check("Calendar")
+    assert page.input_value("#view") == initial["blocks"][0]["date"]
     page.reload()
     check("Calendar", False)
     go("Tasks")

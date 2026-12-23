@@ -60,13 +60,13 @@ test("legacy migration preserves all links, choices and later catalog changes", 
   };
   const migrated = load(storage);
   assert.deepEqual(JSON.parse(storage.data), { ...legacy, elements });
-  assert.deepEqual(captureElements(migrated), elements);
+  assert.deepEqual(captureElements(migrated), elements.slice(0, 4));
   migrated.elements[0].archived = true;
   migrated.elements.push({ id: "other", group: "Unknown" });
   const draft = { action: "Write", duration: 10, slot: { date: day(now), start: 600 } };
-  for (const elementId of ["studio", "other", "missing"])
+  for (const elementId of ["studio", "other", "missing", "past"])
     assert.throws(() => validate(migrated, { ...draft, elementId }, "new"), /category/);
-  const updated = validate(migrated, { ...draft, elementId: "past" }, "new");
+  const updated = validate(migrated, { ...draft, elementId: "study" }, "new");
   assert.deepEqual(updated.elements, migrated.elements);
   assert.deepEqual(updated.tasks[0], legacy.tasks[0]);
   assert.deepEqual(updated.blocks[0], legacy.blocks[0]);

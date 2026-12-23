@@ -4,17 +4,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sophia · Daily planner</title>
   <link rel="stylesheet" href="style.css" />
-  <header><strong>✳ Sophia</strong>
+  <header>
+    <strong>Sophia</strong>
+    <svg width="0" height="0" aria-hidden="true">
+      <defs>
+        <path id="house" d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/>
+        <path id="check" d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10 M8 11l4 4L21 5"/>
+        <path id="date-icon" d="M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M8 15h3"/>
+        <path id="grid" d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/>
+      </defs>
+    </svg>
     <nav aria-label="Planner">
-      <a href="#/home">Home</a>
-      <a href="#/tasks">Tasks</a>
-      <a href="#/calendar">Calendar</a>
-      <a href="#/para">PARA</a>
+      <a href="#/home"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#house"/></svg>Home</a>
+      <a href="#/tasks"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#check"/></svg>Todo</a>
+      <a href="#/calendar"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#date-icon"/></svg>Calendar</a>
+      <a href="#/para"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#grid"/></svg>P.A.R.A</a>
     </nav>
   </header>
   <main>
     <section id="home">
-      <h1 tabindex="-1">Home</h1>
+      <div class="today">
+        <div class="today-head">
+          <h1 tabindex="-1">Home</h1>
+          <button id="quick-capture">＋ Quick capture</button>
+        </div>
+        <time id="today-date"></time>
+        <div id="goal-next"></div>
+        <div class="today-action">
+          <div id="next"></div>
+          <div id="next-focus"></div>
+        </div>
+      </div>
       <div id="focus-panel" hidden>
         <h2 tabindex="-1" id="focus-title"></h2>
         <p role="timer" id="focus-time"></p>
@@ -25,6 +45,23 @@
         </div>
       </div>
       <div role="alert" id="focus-message"></div>
+      <div class="destinations">
+        <a href="#/tasks" id="hub-tasks">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#check"/></svg>
+          <strong>Todo</strong>
+          <span></span>
+        </a>
+        <a href="#/calendar" id="hub-calendar">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#date-icon"/></svg>
+          <strong>Calendar</strong>
+          <span></span>
+        </a>
+        <a href="#/para" id="hub-para">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#grid"/></svg>
+          <strong>P.A.R.A</strong>
+          <span></span>
+        </a>
+      </div>
       <div id="goal">
         <form id="onboarding" hidden autocomplete="off">
           <h2>Set your 12-week goal</h2>
@@ -45,14 +82,14 @@
         </form>
         <a id="reopen" href="#/home" hidden>Set your 12-week goal</a>
         <div id="goal-summary" hidden>
+          <span class="eyebrow">12-week goal</span>
           <h2></h2>
           <p id="first-step"></p>
           <div id="first-focus"></div>
         </div>
         <div role="alert" id="goal-message"></div>
       </div>
-      <div id="next"></div>
-      <div id="next-focus"></div>
+
       <div id="focus-review">
         <h2>Today's focus review</h2>
         <p id="focus-total"></p>
@@ -123,7 +160,43 @@
       <div id="calendar"></div>
     </section>
     <section id="catalog" hidden>
-      <h1 tabindex="-1">PARA</h1>
+      <div class="catalog-head">
+        <div>
+          <h1 tabindex="-1">PARA</h1>
+          <p id="catalog-total"></p>
+        </div>
+        <button id="add-element">＋ New element</button>
+      </div>
+      <form id="editor" hidden aria-labelledby="edit-title">
+        <h2 id="edit-title"></h2>
+        <div class="edit-fields">
+          <label>Name<input id="edit-name" maxlength="80" aria-required="true" aria-describedby="edit-error" placeholder="Element name"></label>
+          <label>Group<select id="edit-group"></select></label>
+        </div>
+        <p id="edit-error" role="alert"></p>
+        <div class="edit-actions">
+          <button id="save-element">Save</button>
+          <button type="button" id="close-editor">Cancel</button>
+          <button type="button" id="archive-element">Archive</button>
+        </div>
+      </form>
+      <p id="catalog-status" role="status"></p>
+      <svg hidden width="0" height="0" aria-hidden="true">
+        <defs>
+          <path id="Projects" d="M3 19V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v11H3Z M3 10h18"/>
+          <path id="Areas" d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/>
+          <path id="Resources" d="M4 5v14 M9 5v14 M14 6l5 13 M3 19h18"/>
+          <path id="Archives" d="M3 4h18v5H3z M5 9v11h14V9 M10 13h4"/>
+        </defs>
+      </svg>
+      <div id="catalog-tools">
+        <label class="find">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input id="find-element" type="search" aria-label="Find an element" placeholder="Find an element">
+        </label>
+        <label class="filter"><input type="checkbox" id="linked-only">With tasks</label>
+      </div>
+      <p id="matches" role="status"></p>
       <div id="para"></div>
     </section>
   </main>

@@ -13,7 +13,7 @@ Alternatively, copy `.env.example` to a private local `.env`, fill in the two em
 
 ## Try it
 
-Home shows only the next action and navigation. Use the links or browser Back and Forward to switch sections. Drafts and edits stay in memory while navigating. Reload keeps saved data and the selected section, and discards unvalidated drafts.
+Home brings together the local date, next scheduled action, 12-week goal and focus reviews. **Quick capture** focuses the Tasks capture field, preserving any draft. It sends nothing and creates nothing. The three shortcuts show unfinished tasks, today’s scheduled blocks and active PARA elements. The Calendar shortcut returns to today. The four top links (Home, Todo, Calendar and P.A.R.A) stay visible and remember the selected calendar day. Use the links or browser Back and Forward to switch sections. Drafts and edits stay in memory while navigating. Reload keeps saved data and the selected section, and discards unvalidated drafts.
 
 **Calendar** shows a Monday–Sunday week. Move between weeks and select a day to view or reschedule its blocks. There is no month view.
 
@@ -25,11 +25,15 @@ Open **Tasks**. Two example blocks reserve class and volleyball time on first us
 
 Review the fields and click **Validate** once. Change the start in **Calendar**, check the task in **Tasks** under Todo and reload. The checked task keeps its calendar block. The number of projects stays the same.
 
-## PARA snapshot
+## PARA workspace
 
-The four read-only cards in **PARA** list and count catalog elements stored in `sophia.v1.elements`. New planners and older records without a catalog start with the original five choices. Migration keeps task and block IDs unchanged. An empty catalog stays empty. Capturing a task never adds an element.
+Choose **New element** in PARA, enter a name (1–80 characters after trimming), and select Projects, Areas or Resources. **Manage** lets you rename, move or archive an element. Enter saves and Escape cancels. Search by element name or turn on **With tasks** to narrow the cards. Group counts follow the filter. Expand a completion count to see linked actions, including archived history, and open their scheduled day in Calendar. **Restore** returns an archived element to its last active group. There is no deletion.
 
-Each element counts in its own group unless flagged `archived`, in which case it counts only in Archives. Unknown groups without that flag are preserved but excluded from the four counts and capture choices. Missing task references display “Unknown element” in Todo. Archived entries remain available to existing tasks. The original “Past work” category remains selectable for compatibility unless explicitly flagged archived. The provider still uses its original classifications. Unavailable suggestions fall back to manual review.
+Elements stay in `sophia.v1.elements`. New planners and older records without a catalog start with the original five entries. An empty catalog stays empty. Archiving sets the existing archive flag and preserves the ID and group. Existing tasks remain readable, reschedulable and completable. Goal and block links stay intact. Legacy “Past work” has no recorded active group, so it remains read-only in Archives. Unknown groups are preserved and appear only when flagged archived. Missing references display “Unknown element” in Todo.
+
+Capture review and onboarding offer active elements only. Choose custom elements manually, including when correcting a suggestion. The AI and offline classifiers still use the original catalog and cannot learn local names or new groups. Unavailable suggestions fall back to manual entry. Catalog edits stay local.
+
+## Home snapshot
 
 Next action prioritizes an incomplete block in progress (start inclusive, end exclusive), then the earliest future incomplete block across all days. Ongoing work is labeled “In progress”. Today shows local start time alone. Other days include the local date. Finished time slots are skipped even when unchecked. Equal starts use ascending task ID in JavaScript string order, independent of storage order. The snapshot refreshes on changes, minute boundaries and return to the tab.
 
@@ -53,7 +57,7 @@ The local `sophia.v1` record gains `focus.active` and an append-only `focus.sess
 
 ## No-key tests
 
-Run `sh tests/check.sh` from the repository root with port 8080 free for all Node and Chromium suites, including navigation and focus (`python3 tests/focus_browser.py`, `python3 tests/review_browser.py`, `python3 tests/weekly_browser.py`) at 1280 and 375 pixels. The script starts its own unconfigured server.
+Run `sh tests/check.sh` from the repository root with port 8080 free for all Node and Chromium suites, including PARA management (`python3 tests/para_browser.py`), navigation and focus (`python3 tests/focus_browser.py`, `python3 tests/review_browser.py`, `python3 tests/weekly_browser.py`) at 1280 and 375 pixels. The script starts its own unconfigured server.
 
 Run `node --test` for US-1 regression and mocked HTTP tests. For browser tests install Python 3, Playwright for `python3` and system Chromium at `/usr/bin/chromium`.
 

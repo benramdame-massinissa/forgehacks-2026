@@ -42,9 +42,9 @@ def exercise(browser, width):
     assert stored() == initial
     time.fill("10:30")
     expect(selected).to_contain_text("10:30–11:30")
-    page.get_by_role("link", name="Tasks").click()
+    page.locator("nav").get_by_role("link", name="Todo").click()
     page.get_by_label("Complete Attend design class").check()
-    page.get_by_role("link", name="Calendar").click()
+    page.locator("nav").get_by_role("link", name="Calendar").click()
     page.reload()
     expect(time).to_have_value("10:30")
     expect(selected).to_contain_text("Done")

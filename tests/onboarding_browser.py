@@ -14,7 +14,7 @@ def exercise(browser, width):
         return page.evaluate("JSON.parse(localStorage['sophia.v1'])")
 
     def go(name):
-        page.get_by_role("link", name=name, exact=True).click()
+        page.locator("nav").get_by_role("link", name={"Tasks": "Todo", "PARA": "P.A.R.A"}.get(name, name), exact=True).click()
         expect(page.get_by_role("heading", level=1)).to_have_text(name)
 
     form = page.locator("#onboarding")

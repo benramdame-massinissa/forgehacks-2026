@@ -15,20 +15,20 @@ def exercise(browser, width):
     def reload_with(state):
         page.evaluate("s => localStorage.setItem('sophia.v1', JSON.stringify(s))", state)
         page.reload()
-        page.get_by_role("link", name="PARA").click()
+        page.locator("nav").get_by_role("link", name="P.A.R.A").click()
         page.get_by_role("heading", name="PARA", exact=True).wait_for()
         page.wait_for_selector("#para article")
 
     def check_snapshot(counts):
-        page.get_by_role("link", name="PARA").click()
+        page.locator("nav").get_by_role("link", name="P.A.R.A").click()
         page.get_by_role("heading", name="PARA", exact=True).wait_for()
         page.wait_for_selector("#para article")
         groups = ["Projects", "Areas", "Resources", "Archives"]
         assert section.locator("article h3").all_text_contents() == [
-            f"{group} · {n}"
+            f"{group} {n}"
             for group, n in zip(groups, counts)
         ]
-        assert section.locator("button,input,select,a,textarea,form,progress").count() == 0
+        assert section.locator("#add-element").is_visible()
         assert section.locator("small").all_text_contents() == ["No items yet"] * counts.count(0)
         for group, card in zip(groups, section.locator("article").all()):
             assert card.locator("div").all_text_contents() == [
@@ -52,7 +52,7 @@ def exercise(browser, width):
     catalog.append({"id": "new", "group": "Projects", "name": "New project"})
     reload_with({**legacy, "elements": catalog})
     check_snapshot([2, 1, 0, 2])
-    page.get_by_role("link", name="Tasks").click()
+    page.locator("nav").get_by_role("link", name="Todo").click()
     page.get_by_role("heading", name="Tasks", exact=True).wait_for()
     assert "Classes" in page.inner_text("#todo")
     page.select_option("#mode", "offline")
@@ -81,19 +81,19 @@ def exercise(browser, width):
     page.clock.set_fixed_time("2026-07-01T22:35:00Z")
     reload_with(state)
     check_snapshot([2, 1, 0, 2])
-    page.get_by_role("link", name="Tasks").click()
+    page.locator("nav").get_by_role("link", name="Todo").click()
     page.get_by_role("heading", name="Tasks", exact=True).wait_for()
     assert "Unknown element" in page.inner_text("#todo")
     page.get_by_role("link", name="Home").click()
     page.get_by_role("heading", name="Home", exact=True).wait_for()
     assert page.inner_text("#next").splitlines() == ["In progress · Draft plan", "18:30"]
-    page.get_by_role("link", name="Tasks").click()
+    page.locator("nav").get_by_role("link", name="Todo").click()
     page.get_by_role("heading", name="Tasks", exact=True).wait_for()
     page.get_by_label("Complete Draft plan").check()
     page.get_by_role("link", name="Home").click()
     page.get_by_role("heading", name="Home", exact=True).wait_for()
     assert page.inner_text("#next").splitlines() == ["Next action · Call coach", "2026-07-02 · 08:00"]
-    page.get_by_role("link", name="Tasks").click()
+    page.locator("nav").get_by_role("link", name="Todo").click()
     page.get_by_role("heading", name="Tasks", exact=True).wait_for()
     page.get_by_label("Complete Call coach").check()
     page.get_by_role("link", name="Home").click()
