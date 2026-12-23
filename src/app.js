@@ -5,6 +5,9 @@ import {
   day,
   clock,
   minutes,
+  fits,
+  durationOK,
+  schedule,
   validate,
   weekOf,
   move,
@@ -12,8 +15,8 @@ import {
   snapshot,
   zoneElements,
 } from "./domain.js";
-import { propose } from "./server-proposal.js";
-import { propose as offline, firstSlot } from "./proposal.js";
+import { prepareReview } from "./server-proposal.js";
+import { firstSlot } from "./proposal.js";
 import { load, save } from "./storage.js";
 
 const $ = (id) => document.getElementById(id);
@@ -140,11 +143,8 @@ function renderGoal() {
     suggestFirst();
   }
   if (confirmed) {
-    const { objective, endDate, firstTaskId } = state.goal;
+    const { objective, endDate } = state.goal;
     $("goal-summary").querySelector("h2").textContent = objective + " · By " + endDate;
-    const first = state.tasks.find((t) => t.id === firstTaskId && !t.done);
-    $("first-step").hidden = !first;
-    $("first-step").textContent = first ? "First action · " + first.action : "";
   }
 }
 
@@ -239,14 +239,31 @@ function renderCalendar() {
     $("calendar").textContent = "No blocks scheduled.";
 }
 
+function actionTime(block) {
+  return (block.today ? "" : block.date + " · ") + clock(block.start);
+}
+
 function renderSnapshot() {
-  const { zones, next } = snapshot(state);
+  const now = new Date();
+  const { zones, next } = snapshot(state, now);
+  const first = state.onboarding === "confirmed" &&
+    state.tasks.find((t) => t.id === state.goal.firstTaskId && !t.done);
+  const combined = first && next && first.id === next.taskId;
+  const status = next?.ongoing ? "In progress" : "Next action";
+  $("first-step").hidden = !first;
+  $("first-step").textContent = first ? "First action · " +
+    (combined ? status + " · " : "") + nameForTask(first) +
+    (combined ? " · " + actionTime(next) : "") : "";
+
+  const following = combined ? snapshot({
+    ...state, blocks: state.blocks.filter((b) => b.taskId !== first.id),
+  }, now).next : next;
   $("next").replaceChildren();
-  if (next) {
-    const status = next.ongoing ? "In progress" : "Next action";
-    const when = (next.today ? "" : next.date + " · ") + clock(next.start);
-    row("next", status + " · " + nameForTask(next.task), when);
-  } else {
+  $("next").hidden = Boolean(combined && !following);
+  if (following) {
+    row("next", (combined ? "Then" : status) + " · " + nameForTask(following.task),
+      actionTime(following));
+  } else if (!combined) {
     $("next").textContent = "No upcoming action";
   }
 
@@ -304,9 +321,25 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) renderSnapshot();
 });
 
+const explanations = {
+  "ai-unconfigured": "AI is not configured.",
+  "provider-failed": "Could not get a usable proposal.",
+  "no-slot": "No free slot was found today or tomorrow.",
+};
+
+let needsSlot = false;
+function updateValidation() {
+  const date = $("date").value;
+  const duration = Number($("duration").value);
+  const start = minutes($("start").value);
+  $("review").querySelector("button").disabled = !date || !Number.isInteger(start) ||
+    (needsSlot && (!durationOK(duration) || !fits(schedule(state, date), start, duration)));
+}
+
 function suggest(slot) {
   $("date").value = slot?.date ?? "";
   $("start").value = slot ? clock(slot.start) : "";
+  updateValidation();
   $("hint").textContent = !slot
     ? "No suggestion. Check duration or choose a free date and time."
     : (slot.date === day() ? "Today" : "Tomorrow") +
@@ -316,6 +349,7 @@ $("duration").oninput = () =>
   suggest(firstSlot(state, Number($("duration").value), new Date()));
 for (const id of ["date", "start"])
   $(id).oninput = () => {
+    updateValidation();
     $("hint").textContent = "Manual time · 08:00–20:00";
   };
 let revision = 0;
@@ -332,21 +366,20 @@ $("capture").onsubmit = async (event) => {
   const snapshot = state;
   $("review").hidden = true;
   message.textContent = "";
-  let draft;
-  if (mode !== "manual") {
-    message.textContent = "Preparing proposal…";
-    try {
-      const provider = mode === "offline" ? offline : propose;
-      draft = await provider({ raw, state, now: new Date().toISOString() });
-      if (current !== revision) return;
-      if (snapshot !== state || !captureElements(state).some((e) => e.id === draft?.elementId))
-        draft = null;
-    } catch {
-      if (current !== revision) return;
-    }
-    message.textContent = draft ? "" :
-      "No usable proposal or free slot. Complete the details manually.";
+  if (mode !== "manual") message.textContent = "Preparing proposal…";
+  let { draft, reasons } = await prepareReview(mode, {
+    raw, state, now: new Date().toISOString(),
+  });
+  if (current !== revision) return;
+  if (draft && (snapshot !== state ||
+      !captureElements(state).some((e) => e.id === draft.elementId))) {
+    draft = null;
+    reasons = ["provider-failed"];
   }
+  needsSlot = reasons.includes("no-slot");
+  message.textContent = reasons.length ?
+    reasons.map((reason) => explanations[reason]).join(" ") +
+    " Complete the details manually." : "";
   $("review-title").textContent = draft ? "Review proposal" : "Manual entry";
   $("action").value = draft?.action ?? raw;
   $("element").value = draft?.elementId ?? "";

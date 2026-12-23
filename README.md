@@ -15,6 +15,8 @@ Alternatively, copy `.env.example` to a private local `.env`, fill in the two em
 
 Home shows only the next action and navigation. Use the links or browser Back and Forward to switch sections. Drafts and edits stay in memory while navigating. Reload keeps saved data and the selected section, and discards unvalidated drafts.
 
+**Calendar** shows a Monday–Sunday week. Move between weeks and select a day to view or reschedule its blocks. There is no month view.
+
 Open **Tasks**. Two example blocks reserve class and volleyball time on first use. Choose a mode, enter “Draft my portfolio intro 25 min” and select Propose.
 
 - **AI** sends the capture to OpenAI through Sophia. The server supplies the fixed PARA choices. Only the local server receives the browser's wall time and occupied intervals for today and tomorrow. Task titles, notes and calendar data stay out of the model request.
@@ -35,7 +37,7 @@ Next action prioritizes an incomplete block in progress (start inclusive, end ex
 
 Both providers use `propose({raw, state, now})` with an ISO timestamp. A draft contains a known stable `elementId`, an editable `action`, whole-minute `duration` from 5 to 180 and a `slot` with local date and start minute or null. AI capture and action lengths are capped at 250 characters. The server makes one attempt with an eight-second deadline and no retries. The browser allows ten seconds for the entire request.
 
-The model cannot choose a slot. The server scans from the next minute within 08:00–20:00 local time, then tomorrow. The browser checks the result independently. Missing configuration, invalid output, timeouts, conflicting suggestions or no AI opening leave the raw capture visible in Manual entry. Changing duration recalculates availability. Manual dates can include past times.
+The model cannot choose a slot. The server scans from the next minute within 08:00–20:00 local time, then tomorrow. The browser checks the result independently. Manual entry keeps your original capture when AI is unconfigured, a proposal fails or no slot fits. With no proposed duration, Sophia reports no opening only if even five minutes cannot fit. Choose an element and enter minutes to recalculate availability. If no opening appears, choose a free date and start time before validating. Manual dates can include past times.
 
 Proposing saves nothing. Validate reloads the latest localStorage state and checks the element ID, duration and availability before saving a linked task and block together. Rescheduling checks overlaps. Completed tasks keep their blocks. Progress is derived from tasks. Use one browser tab because localStorage has no transactional cross-tab locking. Clearing site data removes the planner.
 

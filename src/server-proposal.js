@@ -1,5 +1,5 @@
 import { elements, durationOK, day, clock, schedule } from "./domain.js";
-import { firstSlot } from "./proposal.js";
+import { firstSlot, propose as offline } from "./proposal.js";
 
 export function exact(value, fields) {
   return value && typeof value === "object" && !Array.isArray(value) &&
@@ -17,6 +17,13 @@ export function checkedDraft(value) {
   return { ...value, action: value.action.trim() };
 }
 
+class ProposalFailure extends Error {
+  constructor(reasons) {
+    super(reasons.join(", "));
+    this.reasons = reasons;
+  }
+}
+
 export async function propose({ raw, state, now }) {
   const local = new Date(now);
   // Preserve wall time even when the server runs in another time zone.
@@ -31,15 +38,33 @@ export async function propose({ raw, state, now }) {
     body: JSON.stringify({ raw, time, busy }),
     signal: AbortSignal.timeout(10000),
   });
-  if (!response.ok) throw Error("Provider unavailable");
+  if (!response.ok) {
+    const reason = response.headers.get("X-Proposal-Reason");
+    throw new ProposalFailure([reason === "ai-unconfigured" ? reason : "provider-failed"]);
+  }
   const result = await response.json();
   if (!exact(result, ["elementId", "action", "duration", "slot"]))
     throw Error("Invalid response");
   const { slot, ...fields } = result;
   const draft = checkedDraft(fields);
   const expected = firstSlot(state, draft.duration, local);
+  if (!expected && slot === null) throw new ProposalFailure(["no-slot"]);
   if (!expected || !exact(slot, ["date", "start"]) ||
       slot.date !== expected.date || slot.start !== expected.start)
     throw Error("No matching slot");
   return { ...draft, slot };
+}
+
+// Without a usable duration, only report a full calendar if even the minimum fails.
+export async function prepareReview(mode, input) {
+  if (mode === "manual") return { draft: null, reasons: [] };
+  try {
+    const draft = await (mode === "offline" ? offline : propose)(input);
+    return draft.slot ? { draft, reasons: [] } : { draft: null, reasons: ["no-slot"] };
+  } catch (error) {
+    const reasons = error instanceof ProposalFailure ? error.reasons : ["provider-failed"];
+    if (!reasons.includes("no-slot") && !firstSlot(input.state, 5, new Date(input.now)))
+      reasons.push("no-slot");
+    return { draft: null, reasons };
+  }
 }
