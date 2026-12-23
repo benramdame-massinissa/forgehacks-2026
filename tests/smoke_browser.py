@@ -29,6 +29,7 @@ def exercise(browser, width, url, configured):
     validate = page.get_by_role("button", name="Validate")
     for busy in [False, True]:
         seed(full if busy else [])
+        page.click("#assistant summary")
         page.fill("#raw", "Class report")
         page.click("#capture button")
         page.wait_for_selector("#review")

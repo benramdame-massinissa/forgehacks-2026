@@ -40,6 +40,7 @@ def exercise(browser, width):
         go("Home")
     assert stored() == initial
     go("Tasks")
+    page.click("#assistant summary")
     page.select_option("#mode", "manual")
     page.fill("#raw", "Send draft")
     go("Calendar")

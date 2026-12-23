@@ -1,3 +1,4 @@
+import { taskWorkspace } from "./tasks.js";
 import {
   dailyFocusReview,
   weeklyFocusReview,
@@ -18,7 +19,6 @@ import {
   validate,
   weekOf,
   move,
-  toggle,
   snapshot,
   zoneElements,
 } from "./domain.js";
@@ -281,31 +281,14 @@ function renderFocusReview() {
   }));
 }
 
+const workspace = taskWorkspace(() => state, commit, startButton);
+
 function render() {
   renderFocus();
   refreshChoices();
   renderGoal();
   renderCatalog();
-  $("todo").replaceChildren();
-  for (const t of [...state.tasks].reverse()) {
-    const b = state.blocks.find((b) => b.taskId === t.id);
-    const box = row(
-      "todo",
-      nameForTask(t),
-      (state.elements.find((e) => e?.id === t.elementId)?.name || "Unknown element") +
-        " · " +
-        b.date +
-        " · " +
-        clock(b.start),
-    );
-    const check = document.createElement("input");
-    check.type = "checkbox";
-    check.checked = t.done;
-    check.setAttribute("aria-label", "Complete " + t.action);
-    check.onchange = () => commit(() => toggle(state, t.id));
-    box.prepend(check);
-    if (!t.done) startButton(box, t);
-  }
+  workspace.render();
   renderCalendar();
   renderSnapshot();
   renderFocusReview();
@@ -617,11 +600,13 @@ function navigate(focus) {
     if (link.hash === route) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+  if (route !== "#/tasks") $("task-dialog").close();
   const heading = sections.get(route).querySelector("h1");
   document.title = heading.textContent + " · Sophia";
   updateTimer();
   if (quickCapture && route === "#/tasks") {
     quickCapture = false;
+    $("assistant").open = true;
     $("raw").focus();
   } else if (focus && route === "#/home" && state.focus.active) $("focus-title").focus();
   else if (focus) heading.focus({ preventScroll: true });
@@ -633,6 +618,7 @@ window.addEventListener("hashchange", () => navigate(true));
 // Refresh only the read-only sections when a scheduled start passes.
 function refreshAtMinute() {
   setTimeout(() => {
+    workspace.refreshDay();
     renderSnapshot();
     renderFocusReview();
     refreshAtMinute();
@@ -642,6 +628,7 @@ refreshAtMinute();
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     updateTimer();
+    workspace.refreshDay();
     renderSnapshot();
     renderFocusReview();
   }

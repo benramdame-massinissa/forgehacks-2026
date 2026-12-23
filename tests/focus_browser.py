@@ -38,7 +38,7 @@ def exercise(browser, width):
     assert read() == active
     fits()
     page.click('nav a[href="#/tasks"]')
-    expect(page.locator("#todo button:disabled")).to_have_count(2)
+    expect(page.locator("#todo .start-task:disabled")).to_have_count(2)
     fits()
     page.click("#back-focus")
     expect(page.locator("#focus-title")).to_be_focused()
@@ -59,8 +59,8 @@ def exercise(browser, width):
     assert page.evaluate("writes") == 1 and read() == done
 
     page.click('nav a[href="#/tasks"]')
-    page.evaluate("() => { window.repeatStart = document.querySelector('#todo button').onclick; }")
-    page.click("#todo button")
+    page.evaluate("() => { window.repeatStart = document.querySelector('#todo .start-task').onclick; }")
+    page.click("#todo .start-task")
     expect(page.locator("#focus-title")).to_contain_text("volleyball")
     page.evaluate("repeatStart()")
     page.evaluate("repeatFinish()")

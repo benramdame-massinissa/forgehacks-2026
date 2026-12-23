@@ -55,6 +55,7 @@ def exercise(browser, width):
     page.locator("nav").get_by_role("link", name="Todo").click()
     page.get_by_role("heading", name="Tasks", exact=True).wait_for()
     assert "Classes" in page.inner_text("#todo")
+    page.click("#assistant summary")
     page.select_option("#mode", "offline")
     page.fill("#raw", "Draft plan 20 min")
     page.press("#raw", "Enter")

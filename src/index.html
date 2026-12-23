@@ -103,8 +103,20 @@
       </div>
     </section>
     <div id="tasks" hidden>
-      <section class="hero">
-        <h1 tabindex="-1">Tasks</h1>
+      <div class="task-head">
+        <div>
+          <div id="task-day"></div>
+          <h1 tabindex="-1">Tasks</h1>
+        </div>
+        <div class="day-progress">
+          <span id="task-ring" aria-hidden="true">✓</span>
+          <span id="today-total"></span>
+        </div>
+        <button id="add-task" aria-haspopup="dialog" aria-keyshortcuts="Alt+N">＋ Add task <kbd>Alt N</kbd></button>
+      </div>
+      <details id="assistant">
+        <summary>✧ &nbsp; Guided capture <span>AI, offline or manual</span></summary>
+        <div class="hero">
         <label>Proposal mode<select id="mode">
           <option value="ai">AI · Send capture to OpenAI</option>
           <option value="manual">Manual · No network</option>
@@ -139,13 +151,63 @@
           <button>Validate</button>
           <button type="button" id="cancel">Cancel</button>
         </form>
-      </section>
+        </div>
+      </details>
       <p role="alert" id="message"></p>
-      <section>
-        <h2>Todo</h2>
+      <section class="agenda" aria-label="Task list">
+        <div class="task-tools">
+          <label class="find">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+            <input id="task-search" type="search" placeholder="Search tasks or PARA" aria-label="Search tasks or PARA" aria-keyshortcuts="Alt+Shift+F">
+          </label>
+          <select id="task-element" aria-label="Filter by PARA element"></select>
+          <select id="task-sort" aria-label="Sort within groups">
+            <option value="time">Scheduled time</option>
+            <option value="short">Shortest first</option>
+            <option value="long">Longest first</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </div>
+        <div class="task-bar">
+          <div id="task-status" role="group" aria-label="Task status">
+            <button value="all" aria-pressed="true">All</button>
+            <button value="open" aria-pressed="false">Open</button>
+            <button value="done" aria-pressed="false">Done</button>
+          </div>
+          <span id="task-count" role="status"></span>
+          <button id="reset-tasks" hidden>Reset</button>
+        </div>
         <a id="back-focus" href="#/home" hidden>Return to active focus</a>
         <div id="todo"></div>
       </section>
+    <dialog id="task-dialog" aria-labelledby="task-heading">
+      <form id="task-form">
+        <div class="editor-head">
+          <h2 id="task-heading"></h2>
+          <button type="button" id="close-task" aria-label="Close editor">×</button>
+        </div>
+        <label>Title<input id="task-title" required autofocus placeholder="What needs doing?"></label>
+        <label>PARA element<select id="task-choice" required></select></label>
+        <div id="task-duration">
+          <label>Minutes<input id="task-length" required type="number" min="5" max="180"></label>
+          <button type="button" value="15">15m</button>
+          <button type="button" value="30">30m</button>
+          <button type="button" value="60">1h</button>
+        </div>
+        <fieldset>
+          <legend>Calendar slot</legend>
+          <label>Date<input id="task-date" type="date" required></label>
+          <label>Start<input id="task-start" type="time" required></label>
+          <span id="slot-note" role="status"></span>
+          <button id="free-slot" type="button"></button>
+        </fieldset>
+        <div id="task-error" role="alert"></div>
+        <div class="editor-foot">
+          <button type="button" id="discard-task">Cancel</button>
+          <button id="save-task"></button>
+        </div>
+      </form>
+    </dialog>
     </div>
     <section id="day" hidden>
       <h1 tabindex="-1">Calendar</h1>

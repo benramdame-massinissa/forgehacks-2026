@@ -13,11 +13,21 @@ Alternatively, copy `.env.example` to a private local `.env`, fill in the two em
 
 ## Try it
 
-Home brings together the local date, next scheduled action, 12-week goal and focus reviews. **Quick capture** focuses the Tasks capture field, preserving any draft. It sends nothing and creates nothing. The three shortcuts show unfinished tasks, today’s scheduled blocks and active PARA elements. The Calendar shortcut returns to today. The four top links (Home, Todo, Calendar and P.A.R.A) stay visible and remember the selected calendar day. Use the links or browser Back and Forward to switch sections. Drafts and edits stay in memory while navigating. Reload keeps saved data and the selected section, and discards unvalidated drafts.
+Home brings together the local date, next scheduled action, 12-week goal and focus reviews. **Quick capture** focuses the Tasks capture field, preserving any draft. It sends nothing and creates nothing. The three shortcuts show unfinished tasks, today’s scheduled blocks and active PARA elements. The Calendar shortcut returns to today. The four top links (Home, Todo, Calendar and P.A.R.A) stay visible and remember the selected calendar day. Use the links or browser Back and Forward to switch sections. Guided capture drafts and proposal edits stay in memory while navigating. Leaving Tasks closes the quick editor. Reload keeps saved data and the selected section, and discards unvalidated drafts.
 
 **Calendar** shows a Monday–Sunday week. Move between weeks and select a day to view or reschedule its blocks. There is no month view.
 
-Open **Tasks**. Two example blocks reserve class and volleyball time on first use. Choose a mode, enter “Draft my portfolio intro 25 min” and select Propose.
+### Tasks
+
+Open **Todo** and choose **Add task** (Alt+N). Enter a title, select an active PARA element and check the suggested calendar slot. Two example blocks reserve class and volleyball time on first use. The initial suggestion looks for 30 free minutes today or tomorrow. Change the duration (5–180 whole minutes), date or start as needed. Only submitting the form creates a task and block. Escape cancels. Quick entry runs locally.
+
+Select a title to edit or reschedule. Changing duration keeps the chosen start. If the time is unavailable, choose another or apply the offered opening before saving. Archived links can stay on existing tasks. New assignments require an active element. Complete or reopen with the checkbox. Both actions keep the slot reserved and leave the goal and focus journal intact.
+
+Overdue means scheduled before the current local day. Earlier slots today stay in Today. Upcoming covers later days. Done starts collapsed in the unfiltered list. Search titles and PARA (Alt+Shift+F), filter by element or status and sort within groups by time, duration or title. Status counts follow search and element filters. The result total includes collapsed matches. The header tracks the entire day. Reset restores the default view.
+
+### Guided capture
+
+Expand **Guided capture** on Tasks. Choose a mode, enter “Draft my portfolio intro 25 min” and select Propose.
 
 - **AI** sends the capture to OpenAI through Sophia. The server supplies the fixed PARA choices. Only the local server receives the browser's wall time and occupied intervals for today and tomorrow. Task titles, notes and calendar data stay out of the model request.
 - **Manual** starts with your capture as the editable action. Choose a PARA element and minutes, then adjust the suggested time if needed.
@@ -57,7 +67,7 @@ The local `sophia.v1` record gains `focus.active` and an append-only `focus.sess
 
 ## No-key tests
 
-Run `sh tests/check.sh` from the repository root with port 8080 free for all Node and Chromium suites, including PARA management (`python3 tests/para_browser.py`), navigation and focus (`python3 tests/focus_browser.py`, `python3 tests/review_browser.py`, `python3 tests/weekly_browser.py`) at 1280 and 375 pixels. The script starts its own unconfigured server.
+Run `sh tests/check.sh` from the repository root with port 8080 free for all Node and Chromium suites, including Tasks (`python3 tests/tasks_browser.py` also checks 768 and 1024 pixels), PARA management (`python3 tests/para_browser.py`), navigation and focus (`python3 tests/focus_browser.py`, `python3 tests/review_browser.py`, `python3 tests/weekly_browser.py`) at 1280 and 375 pixels. The script starts its own unconfigured server.
 
 Run `node --test` for US-1 regression and mocked HTTP tests. For browser tests install Python 3, Playwright for `python3` and system Chromium at `/usr/bin/chromium`.
 
