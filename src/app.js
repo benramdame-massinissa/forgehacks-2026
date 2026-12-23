@@ -6,7 +6,7 @@ import {
   clock,
   minutes,
   validate,
-  schedule,
+  weekOf,
   move,
   toggle,
   snapshot,
@@ -29,7 +29,47 @@ try {
 const label = (e) => e.group + " · " + e.name;
 for (const e of captureElements(state)) $("element").add(new Option(label(e), e.id));
 $("view").value = day();
-$("view").onchange = render;
+const dateLabel = new Intl.DateTimeFormat("en", {
+  weekday: "short", month: "short", day: "numeric",
+});
+
+function selectDate(date) {
+  $("view").value = date || day();
+  $("calendar-message").textContent = "";
+  renderCalendar();
+}
+
+$("view").onchange = () => selectDate($("view").value);
+for (const [id, offset] of [["previous-week", -7], ["next-week", 7]]) {
+  $(id).onclick = () => selectDate(day(new Date($("view").value + "T12:00"), offset));
+}
+
+function dayButton({ date, blocks }, selected, today) {
+  const button = document.createElement("button");
+  button.setAttribute("aria-pressed", String(date === selected));
+  button.textContent = dateLabel.format(new Date(date + "T12:00"));
+  if (date === today) {
+    button.setAttribute("aria-current", "date");
+    button.append(" · Today");
+  }
+  if (!blocks.length) {
+    const empty = document.createElement("small");
+    empty.textContent = "No blocks";
+    button.append(empty);
+  }
+  for (const { task, start } of blocks) {
+    const item = document.createElement("span");
+    const time = document.createElement("small");
+    time.textContent = clock(start) + "–" + clock(start + task.duration);
+    item.append(time, nameForTask(task) + (task.done ? " · Done" : ""));
+    button.append(item);
+  }
+  button.onclick = () => {
+    selectDate(date);
+    $("week").querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+  };
+  return button;
+}
 
 function row(container, title, detail) {
   const box = document.createElement("div");
@@ -150,7 +190,7 @@ $("onboarding").onsubmit = (event) => {
 
 function render() {
   renderGoal();
-  for (const id of ["todo", "calendar"]) $(id).replaceChildren();
+  $("todo").replaceChildren();
   for (const t of [...state.tasks].reverse()) {
     const b = state.blocks.find((b) => b.taskId === t.id);
     const box = row(
@@ -169,7 +209,19 @@ function render() {
     check.onchange = () => commit(() => toggle(state, t.id));
     box.prepend(check);
   }
-  for (const { task, start } of schedule(state, $("view").value)) {
+  renderCalendar();
+  renderSnapshot();
+}
+
+function renderCalendar() {
+  const selected = $("view").value || day();
+  $("view").value = selected;
+  const today = day();
+  const week = weekOf(state, selected);
+  $("week").replaceChildren(...week.map((entry) => dayButton(entry, selected, today)));
+  $("selected-day").textContent = "Schedule for " + selected;
+  $("calendar").replaceChildren();
+  for (const { task, start } of week.find((entry) => entry.date === selected).blocks) {
     const box = row(
       "calendar",
       nameForTask(task),
@@ -185,7 +237,6 @@ function render() {
   }
   if (!$("calendar").children.length)
     $("calendar").textContent = "No blocks scheduled.";
-  renderSnapshot();
 }
 
 function renderSnapshot() {
