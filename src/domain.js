@@ -177,11 +177,44 @@ export function normalizeFocus(focus) {
     ids.add(s.id);
     return true;
   };
-  if (Array.isArray(focus?.sessions) && focus.sessions.every(finished) &&
-      (focus.active === null || (valid(focus.active) && !ids.has(focus.active.id) &&
-        !("endedAt" in focus.active || "outcome" in focus.active || "actualSeconds" in focus.active))))
-    return focus;
-  return { active: null, sessions: [] };
+  const sessions = Array.isArray(focus?.sessions) ? focus.sessions.filter(finished) : [];
+  const active = focus?.active;
+  if (valid(active) && !ids.has(active.id) &&
+      !("endedAt" in active || "outcome" in active || "actualSeconds" in active))
+    return { active, sessions };
+  return { active: null, sessions };
+}
+
+export function dailyFocusReview(state, now) {
+  const today = day(now);
+  const titles = new Map((Array.isArray(state?.tasks) ? state.tasks : [])
+    .map(task => [task?.id, task?.action]));
+  const counts = { completed: 0, deferred: 0, abandoned: 0 };
+  let totalSeconds = 0;
+  const rows = [];
+  for (const { id, taskId, outcome, endedAt, actualSeconds } of normalizeFocus(state?.focus).sessions) {
+    const end = new Date(endedAt);
+    if (day(end) !== today) continue;
+    const title = titles.get(taskId);
+    counts[outcome]++;
+    totalSeconds += actualSeconds;
+    rows.push({ id, outcome, actualSeconds, endedAt,
+      time: clock(end.getHours() * 60 + end.getMinutes()),
+      title: typeof title === "string" && title.trim() ? title : "Task unavailable" });
+  }
+  rows.sort((a, b) => Date.parse(b.endedAt) - Date.parse(a.endedAt) || (a.id < b.id ? -1 : 1));
+  return { rows, counts, totalSeconds };
+}
+
+export function focusDuration(seconds) {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  const rest = seconds % 60;
+  const parts = [];
+  if (hours) parts.push(hours + "h");
+  if (hours || minutes) parts.push((hours ? pad(minutes) : minutes) + "m");
+  if (rest || !seconds) parts.push(rest + "s");
+  return parts.join(" ");
 }
 
 export function startFocus(state, taskId, now = new Date(), id = crypto.randomUUID()) {

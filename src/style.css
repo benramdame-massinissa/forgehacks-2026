@@ -317,3 +317,25 @@ button:disabled {
   color: #48635e;
   cursor: default;
 }
+#focus-review {
+  margin-top: 24px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+#focus-total, #focus-history span {
+  color: #48635e;
+  font-size: 15px;
+}
+#focus-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#focus-history li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 8px 0;
+  border-top: 1px solid #dce5df;
+}
