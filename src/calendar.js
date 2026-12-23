@@ -1,4 +1,5 @@
-import { clock, day, fits, schedule, weekOf } from "./domain.js";
+import { badges } from "./tasks.js";
+import { validDeadline, clock, day, fits, schedule, weekOf } from "./domain.js";
 
 const noon = date => new Date(date + "T12:00");
 const format = (date, options) => noon(date).toLocaleDateString("en", options);
@@ -74,13 +75,17 @@ export function calendarWorkspace(read, open) {
     const title = (task.done ? "✓ " : "") + task.action + (task.example ? " · Example" : "");
     const time = clock(start) + "–" + clock(start + task.duration);
     const meta = [group, name, task.done && "Done"].filter(Boolean).join(" · ");
-    const card = button("cal-event " + kind, [title, full(date), time, meta].join(", "),
+    const flags = badges(task, date);
+    const description = [title, full(date), time, meta, ...Array.from(flags.children, el => el.textContent)];
+    const card = button("cal-event " + kind, description.join(", "),
       () => open(task, read().blocks.find(b => b.taskId === task.id), filter.value, saved));
+    if (flags.childElementCount) card.title = description.join(", ");
     card.dataset.blockTask = task.id;
     card.dataset.group = group;
     card.append(node("span", "cal-time", kind === "chip" ? clock(start) : time),
       node("strong", "", title));
     if (kind !== "chip") card.append(node("span", "cal-meta", meta));
+    if (kind === "agenda-event" && flags.childElementCount) card.append(flags);
     if (kind === "timed") {
       card.style.top = (start - 480) / 720 * 100 + "%";
       card.style.height = task.duration / 720 * 100 + "%";
@@ -190,6 +195,18 @@ export function calendarWorkspace(read, open) {
     $("cal-summary").textContent = blocks.length ? blocks.length + (blocks.length === 1 ? " block" : " blocks") +
       " · " + (total >= 60 ? Math.floor(total / 60) + "h " : "") + (total % 60 ? total % 60 + "m " : "") +
       "scheduled · " + blocks.filter(b => b.task.done).length + " done" : "No blocks this " + mode;
+    const late = blocks.filter(b => !b.task.done && validDeadline(b.task.deadline) && b.date > b.task.deadline);
+    if (late.length) {
+      const first = late[0];
+      const jump = button("deadline-link", "Show first block scheduled after deadline", () => {
+        select(first.date);
+        const card = [...$("calendar").children].find(el => el.dataset.blockTask === first.task.id);
+        card?.focus();
+        card?.scrollIntoView({ block: "center" });
+      });
+      jump.textContent = late.length + " scheduled after deadline →";
+      $("cal-summary").append(jump);
+    }
     $("period").textContent = mode === "week"
       ? new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" })
         .formatRange(noon(entries[0].date), noon(entries[6].date))

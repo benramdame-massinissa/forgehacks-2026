@@ -574,11 +574,16 @@ document.addEventListener("visibilitychange", () => {
 });
 
 const explanations = {
+  empty: "Create or restore a PARA element before saving.",
+  changed: "Your planner changed while preparing this suggestion.",
+  unavailable: "Cannot refresh planner. Check browser storage.",
   "ai-unconfigured": "AI is not configured.",
   "provider-failed": "Could not get a usable proposal.",
   "no-slot": "No free slot was found today or tomorrow.",
 };
 
+let reviewCatalog;
+const catalogSnapshot = () => JSON.stringify(captureElements(state).map(e => [e.id, e.name, e.group]));
 let needsSlot = false;
 function updateValidation() {
   const date = $("date").value;
@@ -615,19 +620,27 @@ $("capture").onsubmit = async (event) => {
   const raw = $("raw").value;
   const mode = $("mode").value;
   const current = ++revision;
-  const snapshot = state;
   $("review").hidden = true;
   message.textContent = "";
   if (mode !== "manual") message.textContent = "Preparing proposal…";
-  let { draft, reasons } = await prepareReview(mode, {
-    raw, state, now: new Date().toISOString(),
-  });
-  if (current !== revision) return;
-  if (draft && (snapshot !== state ||
-      !captureElements(state).some((e) => e.id === draft.elementId))) {
-    draft = null;
-    reasons = ["provider-failed"];
+  let draft = null, reasons = [];
+  try {
+    const snapshot = load(localStorage, false);
+    const result = await prepareReview(mode, {
+      raw, state: snapshot, now: new Date().toISOString(),
+    });
+    if (current !== revision) return;
+    state = load(localStorage, false);
+    refreshChoices();
+    if (!captureElements(state).length) reasons = ["empty"];
+    else if (JSON.stringify(snapshot) !== JSON.stringify(state)) reasons = ["changed"];
+    else ({ draft, reasons } = result);
+  } catch {
+    reasons = ["unavailable"];
   }
+  if (current !== revision) return;
+  reviewCatalog = draft ? catalogSnapshot() : null;
+  $("due").value = $("priority").value = "";
   needsSlot = reasons.includes("no-slot");
   message.textContent = reasons.length ?
     reasons.map((reason) => explanations[reason]).join(" ") +
@@ -645,10 +658,19 @@ $("review").onsubmit = (event) => {
   const proposal = {
     elementId: $("element").value,
     action: $("action").value,
+    deadline: $("due").value,
+    priority: $("priority").value,
     duration: Number($("duration").value),
     slot,
   };
   if (commit(() => {
+    if (reviewCatalog && reviewCatalog !== catalogSnapshot()) {
+      reviewCatalog = null;
+      $("review-title").textContent = "Manual entry";
+      $("element").value = "";
+      $("action").value = $("raw").value;
+      throw Error("PARA changed. Check active elements and complete the details manually.");
+    }
     return validate(state, proposal, crypto.randomUUID());
   }, slot.date)) {
     $("review").hidden = true;

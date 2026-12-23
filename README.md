@@ -9,7 +9,7 @@ For AI proposals, provide **both** server environment variables before starting 
 - `OPENAI_API_KEY` holds a private API key.
 - `OPENAI_MODEL` selects a [Responses API model supporting Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
 
-Alternatively, copy `.env.example` to a private local `.env`, fill in the two empty values and run `node --env-file=.env start.js`. Keep credentials out of the browser and version control. AI requests can incur charges. **US-2 verification — live path not tested.** All automated provider calls used mocks or missing configuration.
+Alternatively, copy `.env.example` to a private local `.env`, fill in the two empty values and run `node --env-file=.env start.js`. Keep credentials out of the browser and version control. AI requests can incur charges. **Live OpenAI behavior remains unverified, including US-14.** All automated provider calls used mocks or missing configuration.
 
 ## Try it
 
@@ -20,7 +20,7 @@ Home brings together the local date, next scheduled action, 12-week goal and foc
 - Select a date to read its agenda. On phones the week strip controls one full-width timeline and month dots lead to the selected date’s agenda. On larger screens, open **+ more** to see a busy day.
 - Choose **Add block**, click an empty month cell or press the selected month date again. In the time grid, click the upper or lower half of an hour for an hour or half-hour start. Keyboard users can Tab into the timeline, use arrow keys and press Enter. Adjust the proposed time to any minute in the editor.
 - Open a card to reschedule or change its task. Only **Add task** or **Save changes** commits. Escape cancels. Conflicts and times outside 08:00–20:00 are rejected. Archived links can be retained on existing tasks. New tasks use active elements only. Mark tasks done in Todo.
-- Calendar uses the same local tasks and blocks as Todo. There are no separate deadlines, drag-and-drop changes, recurring events or external synchronization.
+- Calendar uses the same local tasks and blocks as Todo. The selected day’s agenda shows priority and deadline badges. Compact grid blocks carry these details in accessible names and tooltips. A warning above the grid jumps to the first open block scheduled after its deadline in the filtered period. Deadlines never add or move blocks. There is no drag-and-drop, recurrence, external sync or notification service.
 
 ### Tasks
 
@@ -28,15 +28,17 @@ Open **Todo** and choose **Add task** (Alt+N). Enter a title, select an active P
 
 Select a title to edit or reschedule. Changing duration keeps the chosen start. If the time is unavailable, choose another or apply the offered opening before saving. Archived links can stay on existing tasks. New assignments require an active element. Complete or reopen with the checkbox. Both actions keep the slot reserved and leave the goal and focus journal intact.
 
-Overdue means scheduled before the current local day. Earlier slots today stay in Today. Upcoming covers later days. Done starts collapsed in the unfiltered list. Search titles and PARA (Alt+Shift+F), filter by element or status and sort within groups by time, duration or title. Status counts follow search and element filters. The result total includes collapsed matches. The header tracks the entire day. Reset restores the default view.
+**Deadline** and **Priority** are optional in Add task, the shared Todo and Calendar editor and guided review. A deadline is a local calendar date (YYYY-MM-DD). Priority can be low, medium or high. Clear the date or select None to remove a value. Both fields stay absent on legacy and untouched tasks. Due today lasts through the entire local day. Past due appears only on unfinished tasks after that day. Scheduling later than the deadline shows an advisory and still allows saving a valid slot.
+
+The Overdue group means scheduled before the current local day. Earlier slots today stay in Today. Upcoming covers later days. Done starts collapsed in the unfiltered list. Search titles and PARA (Alt+Shift+F), filter by element or status and sort within groups by time, duration, title, deadline or priority. Deadline first puts missing dates last. Priority first keeps scheduled dates chronological and orders each date from high to none, then by deadline and start time. Status counts follow search and element filters. The result total includes collapsed matches. The header tracks the entire day. Reset restores the default view.
 
 ### Guided capture
 
 Expand **Guided capture** on Tasks. Choose a mode, enter “Draft my portfolio intro 25 min” and select Propose.
 
-- **AI** sends the capture to OpenAI through Sophia. The server supplies the fixed PARA choices. Only the local server receives the browser's wall time and occupied intervals for today and tomorrow. Task titles, notes and calendar data stay out of the model request.
+- **AI** sends the capture to OpenAI through Sophia. The browser sends the current active PARA IDs, names and groups with the capture. The server validates these fields and sends them as untrusted JSON data with an ID-only selection enum. It rejects duplicate IDs, extra fields and invalid groups. Up to 100 active elements are supported for AI, with names of 1–80 characters and IDs of 1–80 ASCII letters, digits, underscores or hyphens. An invalid or oversized catalog falls back to manual entry. Only the local server receives the browser's wall time and occupied intervals for today and tomorrow. Sophia adds no task titles, notes, goals, focus history, deadlines or calendar data to the model request.
 - **Manual** starts with your capture as the editable action. Choose a PARA element and minutes, then adjust the suggested time if needed.
-- **Offline demo** uses local keyword rules and defaults to 30 minutes. It makes no AI calls.
+- **Offline demo** matches the longest active element name in the capture, then tries keyword rules for unchanged defaults and finally the first active element. It defaults to 30 minutes. It makes no AI calls.
 
 Review the fields and click **Validate** once. Change the start in **Calendar**, check the task in **Tasks** under Todo and reload. The checked task keeps its calendar block. The number of projects stays the same.
 
@@ -46,7 +48,7 @@ Choose **New element** in PARA, enter a name (1–80 characters after trimming),
 
 Elements stay in `sophia.v1.elements`. New planners and older records without a catalog start with the original five entries. An empty catalog stays empty. Archiving sets the existing archive flag and preserves the ID and group. Existing tasks remain readable, reschedulable and completable. Goal and block links stay intact. Legacy “Past work” has no recorded active group, so it remains read-only in Archives. Unknown groups are preserved and appear only when flagged archived. Missing references display “Unknown element” in Todo.
 
-Capture review and onboarding offer active elements only. Choose custom elements manually, including when correcting a suggestion. The AI and offline classifiers still use the original catalog and cannot learn local names or new groups. Unavailable suggestions fall back to manual entry. Catalog edits stay local.
+Capture review and onboarding offer active elements only. Both AI and offline suggestions use current custom elements, including renames and group changes. An empty catalog skips the request and prompts you to create or restore an element. Sophia reloads browser storage before and after a proposal and checks the active catalog again at confirmation. Unknown IDs and stale proposals fall back to manual entry with the raw capture intact.
 
 ## Home snapshot
 
@@ -72,7 +74,7 @@ The local `sophia.v1` record gains `focus.active` and an append-only `focus.sess
 
 ## No-key tests
 
-Run `sh tests/check.sh` from the repository root with port 8080 free for all Node and Chromium suites, including Calendar and Tasks (`python3 tests/calendar_browser.py` and `python3 tests/tasks_browser.py` also check 768 and 1024 pixels), PARA management (`python3 tests/para_browser.py`), navigation and focus (`python3 tests/focus_browser.py`, `python3 tests/review_browser.py`, `python3 tests/weekly_browser.py`) at 1280 and 375 pixels. The script starts its own unconfigured server.
+Run `sh tests/check.sh` from the repository root with port 8080 free for all Node and Chromium suites, including Calendar and Tasks (`python3 tests/calendar_browser.py` and `python3 tests/tasks_browser.py` also check 768 and 1024 pixels), PARA management (`python3 tests/para_browser.py`), navigation and focus (`python3 tests/focus_browser.py`, `python3 tests/review_browser.py`, `python3 tests/weekly_browser.py`) at 1280 and 375 pixels. The script starts its own unconfigured server. The connected planning suite (`python3 tests/planning_browser.py`) starts a separate mock provider and checks 375, 768, 1024 and 1280 pixels. Set `SOPHIA_SHOTS` to an existing directory outside the repository to save synthetic desktop and mobile captures.
 
 Run `node --test` for US-1 regression and mocked HTTP tests. For browser tests install Python 3, Playwright for `python3` and system Chromium at `/usr/bin/chromium`.
 

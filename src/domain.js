@@ -46,7 +46,28 @@ export function fits(blocks, start, length) {
     )
   );
 }
+export const priorities = ["low", "medium", "high"];
+
+export function validDeadline(date) {
+  return typeof date === "string" && /^(?!0000)\d{4}-\d\d-\d\d$/.test(date) &&
+    day(new Date(date + "T12:00")) === date;
+}
+
+// Omitted fields survive partial edits. An empty control explicitly clears a value.
+function planning(task, p) {
+  for (const key of ["priority", "deadline"]) {
+    if (!Object.hasOwn(p, key)) continue;
+    if (p[key] === "") delete task[key];
+    else task[key] = p[key];
+  }
+  return task;
+}
+
 function checkTask(state, p, existing) {
+  if (Object.hasOwn(p, "deadline") && p.deadline !== "" && !validDeadline(p.deadline))
+    throw Error("Choose a valid deadline.");
+  if (Object.hasOwn(p, "priority") && p.priority !== "" && !priorities.includes(p.priority))
+    throw Error("Choose a valid priority.");
   const retained = existing && p.elementId === existing.elementId;
   if (
     !p.action.trim() ||
@@ -71,7 +92,7 @@ export function editTask(state, id, p) {
   const { action, duration, elementId, slot } = p;
   return {
     ...state,
-    tasks: state.tasks.map(t => t === task ? { ...t, action: action.trim(), duration, elementId } : t),
+    tasks: state.tasks.map(t => t === task ? planning({ ...t, action: action.trim(), duration, elementId }, p) : t),
     blocks: state.blocks.map(b => b === block ? { ...b, date: slot.date, start: slot.start } : b),
   };
 }
@@ -88,7 +109,7 @@ export function validate(state, p, id) {
   };
   return {
     ...state,
-    tasks: [...state.tasks, task],
+    tasks: [...state.tasks, planning(task, p)],
     blocks: [
       ...state.blocks,
       { taskId: id, date: p.slot.date, start: p.slot.start },
