@@ -41,9 +41,15 @@ The model cannot choose a slot. The server scans from the next minute within 08:
 
 Proposing saves nothing. Validate reloads the latest localStorage state and checks the element ID, duration and availability before saving a linked task and block together. Rescheduling checks overlaps. Completed tasks keep their blocks. Progress is derived from tasks. Use one browser tab because localStorage has no transactional cross-tab locking. Clearing site data removes the planner.
 
+## Focus
+
+Choose **Start focus** beside the next Home action or a pending task in Tasks. Return to Home to see elapsed and planned time. Reloading keeps the start time. When the planned time ends, the timer shows the overrun until you choose an outcome. **Completed — mark task done** also checks off the task. **Deferred** and **Abandoned** leave the plan unchanged. All three keep scheduled blocks intact.
+
+The local `sophia.v1` record gains `focus.active` and an append-only `focus.sessions` journal. Missing or malformed focus data defaults to an idle session and empty history in memory until the next save. Time comes from the device clock and negative elapsed time counts as zero. Use one tab at a time.
+
 ## No-key tests
 
-Run `sh tests/check.sh` from the repository root with port 8080 free for all Node and Chromium suites, including navigation at 1280 and 375 pixels. The script starts its own unconfigured server.
+Run `sh tests/check.sh` from the repository root with port 8080 free for all Node and Chromium suites, including navigation and focus (`python3 tests/focus_browser.py`) at 1280 and 375 pixels. The script starts its own unconfigured server.
 
 Run `node --test` for US-1 regression and mocked HTTP tests. For browser tests install Python 3, Playwright for `python3` and system Chromium at `/usr/bin/chromium`.
 

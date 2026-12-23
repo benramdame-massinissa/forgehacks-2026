@@ -15,6 +15,16 @@
   <main>
     <section id="home">
       <h1 tabindex="-1">Home</h1>
+      <div id="focus-panel" hidden>
+        <h2 tabindex="-1" id="focus-title"></h2>
+        <p role="timer" id="focus-time"></p>
+        <div class="outcomes">
+          <button data-outcome="completed">Completed — mark task done</button>
+          <button data-outcome="deferred">Deferred</button>
+          <button data-outcome="abandoned">Abandoned</button>
+        </div>
+      </div>
+      <div role="alert" id="focus-message"></div>
       <div id="goal">
         <form id="onboarding" hidden autocomplete="off">
           <h2>Set your 12-week goal</h2>
@@ -37,10 +47,12 @@
         <div id="goal-summary" hidden>
           <h2></h2>
           <p id="first-step"></p>
+          <div id="first-focus"></div>
         </div>
         <div role="alert" id="goal-message"></div>
       </div>
       <div id="next"></div>
+      <div id="next-focus"></div>
     </section>
     <div id="tasks" hidden>
       <section class="hero">
@@ -83,6 +95,7 @@
       <p role="alert" id="message"></p>
       <section>
         <h2>Todo</h2>
+        <a id="back-focus" href="#/home" hidden>Return to active focus</a>
         <div id="todo"></div>
       </section>
     </div>

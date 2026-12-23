@@ -22,6 +22,7 @@ export function schedule(state, date, except) {
   return state.blocks
     .filter((b) => b.date === date && b.taskId !== except)
     .map((b) => ({ ...b, task: state.tasks.find((t) => t.id === b.taskId) }))
+    .filter(b => b.task) // A legacy session can outlive its task and leave an orphan block.
     .sort((a, b) => a.start - b.start ||
       (a.taskId < b.taskId ? -1 : a.taskId > b.taskId ? 1 : 0));
 }
@@ -155,4 +156,52 @@ export function confirmGoal(state, objective, proposal, id, now = new Date()) {
     onboarding: "confirmed",
     goal: { objective: objective.trim(), endDate: day(now, 84), firstTaskId: id },
   };
+}
+
+const outcomes = ["completed", "deferred", "abandoned"];
+
+export function elapsedSeconds(session, now = new Date()) {
+  return Math.max(0, Math.floor((now - Date.parse(session.startedAt)) / 1000));
+}
+
+export function normalizeFocus(focus) {
+  const iso = value => typeof value === "string" &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
+  const valid = s => typeof s?.id === "string" && s.id.length > 0 &&
+    typeof s.taskId === "string" && s.taskId.length > 0 &&
+    iso(s.startedAt) && durationOK(s.plannedMinutes);
+  const ids = new Set();
+  const finished = s => {
+    if (!valid(s) || ids.has(s.id) || !iso(s.endedAt) || !outcomes.includes(s.outcome) ||
+        s.actualSeconds !== elapsedSeconds(s, Date.parse(s.endedAt))) return false;
+    ids.add(s.id);
+    return true;
+  };
+  if (Array.isArray(focus?.sessions) && focus.sessions.every(finished) &&
+      (focus.active === null || (valid(focus.active) && !ids.has(focus.active.id) &&
+        !("endedAt" in focus.active || "outcome" in focus.active || "actualSeconds" in focus.active))))
+    return focus;
+  return { active: null, sessions: [] };
+}
+
+export function startFocus(state, taskId, now = new Date(), id = crypto.randomUUID()) {
+  const { active, sessions } = state.focus;
+  if (active || sessions.some(s => s.id === id)) throw Error("Focus already started.");
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task || task.done || !durationOK(task.duration))
+    throw Error("Choose a pending task to start focus.");
+  const session = { id, taskId, startedAt: now.toISOString(), plannedMinutes: task.duration };
+  return { ...state, focus: { active: session, sessions } };
+}
+
+export function finishFocus(state, id, outcome, now = new Date()) {
+  const { active, sessions } = state.focus;
+  if (!active || active.id !== id) throw Error("This session is no longer active.");
+  if (!outcomes.includes(outcome)) throw Error("Choose a focus outcome.");
+  const entry = { ...active, endedAt: now.toISOString(),
+    actualSeconds: elapsedSeconds(active, now), outcome };
+  const tasks = outcome === "completed"
+    ? state.tasks.map(t => t.id === active.taskId && !t.done ? { ...t, done: true } : t)
+    : state.tasks;
+  return { ...state, tasks, focus: { active: null, sessions: [...sessions, entry] } };
 }

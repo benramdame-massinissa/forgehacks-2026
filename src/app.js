@@ -1,4 +1,7 @@
 import {
+  elapsedSeconds,
+  startFocus,
+  finishFocus,
   captureElements,
   confirmGoal,
   goalElements,
@@ -89,6 +92,7 @@ function row(container, title, detail) {
 
 function commit(change, date, feedback = message) {
   try {
+    state = load(localStorage, false);
     state = save(change());
     if (date) $("view").value = date;
     feedback.textContent = "";
@@ -158,8 +162,7 @@ $("reopen").onclick = (event) => {
 $("skip").onclick = () => {
   reopened = false;
   commit(() => {
-    const latest = load();
-    return latest.onboarding === "confirmed" ? latest : { ...latest, onboarding: "dismissed" };
+    return state.onboarding === "confirmed" ? state : { ...state, onboarding: "dismissed" };
   }, null, $("goal-message"));
 };
 $("onboarding").onsubmit = (event) => {
@@ -173,7 +176,6 @@ $("onboarding").onsubmit = (event) => {
   };
   $("opening").hidden = true;
   const saved = commit(() => {
-    state = load();
     return confirmGoal(state, $("objective").value, proposal, crypto.randomUUID());
   }, proposal.slot.date, $("goal-message"));
   if (!saved && !$("onboarding").hidden) {
@@ -188,7 +190,49 @@ $("onboarding").onsubmit = (event) => {
   }
 };
 
+function startButton(container, task) {
+  const button = document.createElement("button");
+  button.textContent = "Start focus";
+  button.disabled = Boolean(state.focus.active);
+  button.onclick = () => {
+    const feedback = $("tasks").hidden ? $("focus-message") : message;
+    if (commit(() => startFocus(state, task.id), null, feedback)) {
+      if ($("home").hidden) location.hash = "#/home";
+      else $("focus-title").focus();
+    }
+  };
+  container.append(button);
+}
+
+function updateTimer() {
+  const active = state.focus.active;
+  if (!active || $("home").hidden) return;
+  const seconds = elapsedSeconds(active);
+  const format = n => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+  const extra = seconds - active.plannedMinutes * 60;
+  $("focus-time").textContent = format(seconds) + " elapsed · " +
+    active.plannedMinutes + " min planned" + (extra >= 0 ? " · Overrun +" + format(extra) : "");
+}
+
+function renderFocus() {
+  const active = state.focus.active;
+  $("focus-panel").hidden = $("back-focus").hidden = !active;
+  if (!active) return;
+  const task = state.tasks.find(t => t.id === active.taskId);
+  $("focus-title").textContent = "Focusing on " + (task?.action || "Unavailable task");
+  updateTimer();
+  for (const button of $("focus-panel").querySelectorAll("button")) {
+    button.onclick = () => {
+      if (commit(() => finishFocus(state, active.id, button.dataset.outcome), null, $("focus-message")))
+        $("home").querySelector("h1").focus();
+    };
+  }
+}
+
+setInterval(updateTimer, 1000);
+
 function render() {
+  renderFocus();
   renderGoal();
   $("todo").replaceChildren();
   for (const t of [...state.tasks].reverse()) {
@@ -208,6 +252,7 @@ function render() {
     check.setAttribute("aria-label", "Complete " + t.action);
     check.onchange = () => commit(() => toggle(state, t.id));
     box.prepend(check);
+    if (!t.done) startButton(box, t);
   }
   renderCalendar();
   renderSnapshot();
@@ -254,6 +299,10 @@ function renderSnapshot() {
   $("first-step").textContent = first ? "First action · " +
     (combined ? status + " · " : "") + nameForTask(first) +
     (combined ? " · " + actionTime(next) : "") : "";
+
+  $("first-focus").replaceChildren();
+  $("next-focus").replaceChildren();
+  if (next) startButton($(combined ? "first-focus" : "next-focus"), next.task);
 
   const following = combined ? snapshot({
     ...state, blocks: state.blocks.filter((b) => b.taskId !== first.id),
@@ -304,7 +353,9 @@ function navigate(focus) {
   }
   const heading = sections.get(route).querySelector("h1");
   document.title = heading.textContent + " · Sophia";
-  if (focus) heading.focus({ preventScroll: true });
+  updateTimer();
+  if (focus && route === "#/home" && state.focus.active) $("focus-title").focus();
+  else if (focus) heading.focus({ preventScroll: true });
 }
 navigate(false);
 window.addEventListener("hashchange", () => navigate(true));
@@ -318,7 +369,10 @@ function refreshAtMinute() {
 }
 refreshAtMinute();
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) renderSnapshot();
+  if (!document.hidden) {
+    updateTimer();
+    renderSnapshot();
+  }
 });
 
 const explanations = {
@@ -397,7 +451,6 @@ $("review").onsubmit = (event) => {
     slot,
   };
   if (commit(() => {
-    state = load();
     return validate(state, proposal, crypto.randomUUID());
   }, slot.date)) {
     $("review").hidden = true;
