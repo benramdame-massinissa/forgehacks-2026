@@ -7,6 +7,7 @@ with sync_playwright() as playwright:
         page.goto("http://127.0.0.1:8080")
         page.locator("nav").get_by_role("link", name="Todo").click()
         page.get_by_role("heading", name="Tasks", exact=True).wait_for()
+        page.click("#assistant summary")
         page.fill("#raw", "Prepare class report 30 min")
         page.click("#capture button")
         page.wait_for_selector("#review")
@@ -39,6 +40,7 @@ with sync_playwright() as playwright:
         assert "12:50" in page.inner_text("#calendar")
         page.locator("nav").get_by_role("link", name="Todo").click()
         page.get_by_role("heading", name="Tasks", exact=True).wait_for()
+        page.click("#todo summary")
         assert "12:30" in page.inner_text("#todo")
         assert "Prepare class report" not in page.inner_text("body")
         assert page.evaluate("""async () => {

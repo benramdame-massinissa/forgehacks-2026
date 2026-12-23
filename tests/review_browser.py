@@ -41,7 +41,7 @@ def exercise(browser, width):
     expect(rows).to_have_count(2)
     assert page.evaluate("[writes, localStorage['sophia.v1']]") == [0, raw]
     page.click('nav a[href="#/tasks"]')
-    page.locator("#todo button").first.click()
+    page.locator("#todo .start-task").first.click()
     page.click('[data-outcome="abandoned"]')
     expect(rows).to_have_count(3)
     expect(total).to_contain_text("1 abandoned")

@@ -46,19 +46,38 @@ export function fits(blocks, start, length) {
     )
   );
 }
-export function validate(state, p, id) {
+function checkTask(state, p, existing) {
+  const retained = existing && p.elementId === existing.elementId;
   if (
     !p.action.trim() ||
-    !captureElements(state).some((e) => e.id === p.elementId) ||
+    (!retained && !captureElements(state).some(e => e.id === p.elementId)) ||
     !durationOK(p.duration)
   )
     throw Error("Enter an action, a category and 5–180 whole minutes.");
   if (
     !p.slot ||
     !/^\d{4}-\d\d-\d\d$/.test(p.slot.date) ||
-    !fits(schedule(state, p.slot.date), p.slot.start, p.duration)
+    day(new Date(p.slot.date + "T12:00")) !== p.slot.date ||
+    !fits(schedule(state, p.slot.date, existing?.id), p.slot.start, p.duration)
   )
     throw Error("Choose a free time between 08:00 and 20:00.");
+}
+
+export function editTask(state, id, p) {
+  const task = state.tasks.find(t => t.id === id);
+  const block = state.blocks.find(b => b.taskId === id);
+  if (!task || !block) throw Error("This scheduled task is no longer available.");
+  checkTask(state, p, task);
+  const { action, duration, elementId, slot } = p;
+  return {
+    ...state,
+    tasks: state.tasks.map(t => t === task ? { ...t, action: action.trim(), duration, elementId } : t),
+    blocks: state.blocks.map(b => b === block ? { ...b, date: slot.date, start: slot.start } : b),
+  };
+}
+
+export function validate(state, p, id) {
+  checkTask(state, p);
   if (state.tasks.some((t) => t.id === id)) throw Error("Task already exists.");
   const task = {
     id,

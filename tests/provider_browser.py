@@ -9,6 +9,7 @@ def exercise(browser, url, width):
     page.locator("nav").get_by_role("link", name="Todo").click()
     page.get_by_role("heading", name="Tasks", exact=True).wait_for()
     page.wait_for_selector("#todo .row")
+    page.click("#assistant summary")
     before = page.evaluate("JSON.stringify(localStorage)")
 
     def capture(raw):
@@ -69,6 +70,7 @@ def exercise(browser, url, width):
         return progress(JSON.parse(localStorage.getItem("sophia.v1")), "studio");
     }""") == [1, 1]
     before = page.evaluate("JSON.stringify(localStorage)")
+    page.click("#assistant summary")
     page.select_option("#mode", "manual")
     page.route("**/api/propose", lambda route: route.abort())
     capture("Call coach")

@@ -1,0 +1,275 @@
+import { captureElements, clock, day, durationOK, editTask, fits, minutes, schedule, toggle, validate } from "./domain.js";
+import { firstSlot } from "./proposal.js";
+
+const $ = id => document.getElementById(id);
+const label = e => e ? e.group + " · " + e.name + (e.archived ? " (archived)" : "") : "Unknown element";
+const format = date => new Date(date + "T12:00").toLocaleDateString("en", {
+  month: "short", day: "numeric", year: date.slice(0, 4) === day().slice(0, 4) ? undefined : "numeric",
+});
+function node(tag, name, text) {
+  const item = document.createElement(tag);
+  item.className = name;
+  item.textContent = text;
+  return item;
+}
+
+export function taskWorkspace(read, commit, startButton) {
+  const dialog = $("task-dialog");
+  const search = $("task-search");
+  const filter = $("task-element");
+  const sort = $("task-sort");
+  const list = $("todo");
+  const statuses = [...$("task-status").children];
+  let status = "all";
+  let editing, originalBlock, suggestion;
+  let today;
+
+  function proposal() {
+    return {
+      action: $("task-title").value,
+      elementId: $("task-choice").value,
+      duration: Number($("task-length").value),
+      slot: { date: $("task-date").value, start: minutes($("task-start").value) },
+    };
+  }
+
+  function preview() {
+    const { slot, duration } = proposal();
+    const state = read();
+    const ok = durationOK(duration);
+    const blocks = schedule(state, slot.date, editing?.id);
+    const available = slot.date && ok && fits(blocks, slot.start, duration);
+    $("slot-note").textContent = !ok ? "Choose 5–180 whole minutes."
+      : available ? "Available · Ends at " + clock(slot.start + duration)
+      : "Choose a free slot within 08:00–20:00.";
+    $("slot-note").classList.toggle("conflict", !available);
+    suggestion = null;
+    if (ok && !available && slot.date) {
+      for (let start = Math.max(480, slot.start || 480); start + duration <= 1200; start++) {
+        if (fits(blocks, start, duration)) {
+          suggestion = { date: slot.date, start };
+          break;
+        }
+      }
+    }
+    suggestion ??= firstSlot({ ...state, blocks: state.blocks.filter(b => b.taskId !== editing?.id) }, duration, new Date());
+    $("free-slot").hidden = !suggestion || suggestion.date === slot.date && suggestion.start === slot.start;
+    $("free-slot").textContent = suggestion ? "Use " + format(suggestion.date) + " at " + clock(suggestion.start) : "";
+  }
+
+  function apply(slot) {
+    $("task-date").value = slot?.date ?? "";
+    $("task-start").value = slot ? clock(slot.start) : "";
+    $("task-error").textContent = "";
+    preview();
+  }
+
+  function open(task, block) {
+    editing = task;
+    originalBlock = block;
+    const state = read();
+    const choices = captureElements(state).map(e => new Option(label(e), e.id));
+    if (task && !choices.some(option => option.value === task.elementId)) {
+      choices.unshift(new Option(label(state.elements.find(e => e?.id === task.elementId)), task.elementId));
+    }
+    const select = $("task-choice");
+    select.replaceChildren(...choices);
+    if (task) select.value = task.elementId;
+    else if (choices.some(option => option.value === filter.value)) select.value = filter.value;
+    $("task-heading").textContent = task ? "Edit task" : "New task";
+    $("save-task").textContent = task ? "Save changes" : "Add task";
+    $("save-task").disabled = !choices.length;
+    $("task-title").value = task?.action ?? "";
+    $("task-length").value = task?.duration ?? 30;
+    apply(block ?? firstSlot(state, 30, new Date()));
+    if (!choices.length) $("task-error").textContent = "Create or restore a PARA element first.";
+    dialog.showModal();
+    $("task-title").focus();
+  }
+
+  $("add-task").onclick = () => open();
+  $("close-task").onclick = $("discard-task").onclick = () => dialog.close();
+  $("free-slot").onclick = () => apply(suggestion);
+  for (const button of $("task-duration").querySelectorAll("button")) {
+    button.onclick = () => {
+      $("task-length").value = button.value;
+      preview();
+    };
+  }
+  $("task-form").oninput = () => {
+    $("task-error").textContent = "";
+    preview();
+  };
+  $("task-form").onsubmit = event => {
+    event.preventDefault();
+    const p = proposal();
+    const id = editing?.id ?? crypto.randomUUID();
+    const saved = commit(() => {
+      const state = read();
+      if (!editing) return validate(state, p, id);
+      const current = state.tasks.find(t => t.id === id);
+      const block = state.blocks.find(b => b.taskId === id);
+      if (JSON.stringify([current, block]) !== JSON.stringify([editing, originalBlock]))
+        throw Error("This task changed elsewhere. Reopen it before saving.");
+      return editTask(state, id, p);
+    }, p.slot.date, $("task-error"));
+    if (!saved) {
+      preview();
+      return;
+    }
+    dialog.close();
+    if (!list.querySelector('[data-id="' + CSS.escape(id) + '"]')) reset();
+    const target = list.querySelector('[data-id="' + CSS.escape(id) + '"]');
+    if (!target) return;
+    if (target.closest("details")) target.closest("details").open = true;
+    target.querySelector(".task-edit").focus();
+  };
+
+  function row(task, block, element) {
+    const item = node("div", "row", "");
+    item.dataset.id = task.id;
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = task.done;
+    check.setAttribute("aria-label", "Complete " + task.action);
+    check.title = task.done ? "Reopen task" : "Mark done";
+    check.onchange = () => {
+      const index = [...list.querySelectorAll("input")].indexOf(check);
+      commit(() => toggle(read(), task.id));
+      const visible = [...list.querySelectorAll("input")].filter(input => input.getClientRects().length);
+      (visible[index] ?? visible.at(-1) ?? statuses.find(b => b.value === status)).focus();
+    };
+    const edit = node("button", "task-edit", "");
+    edit.setAttribute("aria-label", "Edit " + task.action);
+    edit.onclick = () => open(task, block);
+    const title = node("span", "task-name", task.action + (task.example ? " · Example" : ""));
+    const category = node("span", "category", label(element));
+    category.dataset.group = element?.archived ? "Archives" : element?.group;
+    const meta = node("span", "task-meta", "");
+    const when = block ? (block.date === today ? "Today" : format(block.date)) + " · " + clock(block.start) : "Unscheduled";
+    meta.append(node("span", "when", when), node("span", "length", task.duration + " min"), category);
+    edit.append(title, meta);
+    item.append(check, edit);
+    if (!task.done) {
+      startButton(item, task);
+      const focus = item.lastElementChild;
+      focus.className = "start-task";
+      focus.title = "Start focus";
+      focus.setAttribute("aria-label", "Start focus");
+      focus.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4L20 12L7 20Z"/></svg><span>Focus</span>';
+    } else item.append(node("span", "finished", "Done"));
+    return item;
+  }
+
+  function draw() {
+    today = day();
+    $("task-day").textContent = new Date().toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric" });
+    const state = read();
+    const blocks = new Map(state.blocks.map(b => [b.taskId, b]));
+    const elements = new Map(state.elements.filter(Boolean).map(e => [e.id, e]));
+    const query = search.value.trim().toLowerCase();
+    const groups = { Overdue: [], Today: [], Upcoming: [], Unscheduled: [], Done: [] };
+    const counts = { all: 0, open: 0, done: 0 };
+    let total = 0;
+    let scheduled = 0, finished = 0;
+    for (const task of state.tasks) {
+      const block = blocks.get(task.id);
+      if (block?.date === today) {
+        scheduled++;
+        if (task.done) finished++;
+      }
+      const element = elements.get(task.elementId);
+      if (filter.value && filter.value !== task.elementId) continue;
+      if (!(task.action + " " + label(element)).toLowerCase().includes(query)) continue;
+      const key = task.done ? "done" : "open";
+      counts.all++;
+      counts[key]++;
+      if (status !== "all" && status !== key) continue;
+      const group = task.done ? "Done" : !block ? "Unscheduled" : block.date < today ? "Overdue"
+        : block.date === today ? "Today" : "Upcoming";
+      groups[group].push({ task, block, element });
+      total += task.duration;
+    }
+    for (const button of statuses) {
+      button.setAttribute("aria-pressed", String(button.value === status));
+      button.textContent = button.value[0].toUpperCase() + button.value.slice(1) + " " + counts[button.value];
+    }
+    $("today-total").textContent = scheduled ? finished + " of " + scheduled + " done today" : "No tasks today";
+    $("task-ring").style.setProperty("--progress", (finished / (scheduled || 1)) * 100 + "%");
+    const count = counts[status];
+    $("task-count").textContent = count + (count === 1 ? " task" : " tasks") + " · " +
+      (total >= 60 ? Math.floor(total / 60) + "h " : "") + (total % 60 || !total ? total % 60 + "m" : "");
+    $("reset-tasks").hidden = !search.value && !filter.value && status === "all" && sort.value === "time";
+    const expanded = list.querySelector("details")?.open;
+    list.replaceChildren();
+    for (const [name, entries] of Object.entries(groups)) {
+      if (!entries.length) continue;
+      const done = name === "Done";
+      const section = node(done ? "details" : "div", "task-group", "");
+      section.dataset.group = name;
+      if (done) section.open = expanded ?? (status === "done" || !!query || !!filter.value);
+      const heading = node(done ? "summary" : "h2", "", name);
+      heading.append(node("span", "", entries.length));
+      section.append(heading);
+      entries.sort((a, b) => {
+        if (sort.value === "title") return a.task.action.localeCompare(b.task.action);
+        const delta = a.task.duration - b.task.duration;
+        if (sort.value !== "time" && delta) return sort.value === "short" ? delta : -delta;
+        return (a.block?.date ?? "").localeCompare(b.block?.date ?? "") ||
+          (a.block?.start ?? 0) - (b.block?.start ?? 0);
+      });
+      for (const { task, block, element } of entries) section.append(row(task, block, element));
+      list.append(section);
+    }
+    if (!count) {
+      const empty = node("div", "no-tasks", "");
+      empty.append(node("h2", "", state.tasks.length ? "No matching tasks" : "Plan your first task"),
+        state.tasks.length ? "Reset filters or try a different search." : "Use Add task to reserve time on your calendar.");
+      list.append(empty);
+    }
+  }
+
+  function reset() {
+    search.value = filter.value = "";
+    status = "all";
+    sort.value = "time";
+    list.replaceChildren();
+    draw();
+    search.focus();
+  }
+  $("reset-tasks").onclick = reset;
+  for (const button of statuses) button.onclick = () => {
+    status = button.value;
+    list.replaceChildren();
+    draw();
+  };
+  filter.onchange = search.oninput = () => {
+    list.replaceChildren();
+    draw();
+  };
+  sort.onchange = draw;
+  document.addEventListener("keydown", event => {
+    if ($("tasks").hidden || dialog.open || !event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.code !== "KeyN" && !(event.shiftKey && event.code === "KeyF")) return;
+    event.preventDefault();
+    if (event.code === "KeyN") open();
+    else search.focus();
+  });
+
+  return {
+    refreshDay() { if (today !== day()) draw(); },
+    render() {
+      const state = read();
+      const selected = filter.value;
+      const choices = new Map(captureElements(state).map(e => [e.id, label(e)]));
+      for (const task of state.tasks) {
+        if (!choices.has(task.elementId))
+          choices.set(task.elementId, label(state.elements.find(e => e?.id === task.elementId)));
+      }
+      filter.replaceChildren(new Option("All elements", ""),
+        ...Array.from(choices, ([id, name]) => new Option(name, id)));
+      filter.value = choices.has(selected) ? selected : "";
+      draw();
+    },
+  };
+}
