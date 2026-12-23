@@ -60,7 +60,10 @@ def exercise(browser, url, width):
     page.get_by_label("Complete Write report introduction").check()
     page.reload()
     assert page.get_by_label("Complete Write report introduction").is_checked()
-    assert "1 / 1" in page.inner_text("#para")
+    assert page.evaluate("""async () => {
+        const { progress } = await import("/domain.js");
+        return progress(JSON.parse(localStorage.getItem("sophia.v1")), "studio");
+    }""") == [1, 1]
     before = page.evaluate("JSON.stringify(localStorage)")
     page.select_option("#mode", "manual")
     page.route("**/api/propose", lambda route: route.abort())

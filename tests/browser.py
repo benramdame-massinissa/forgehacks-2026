@@ -29,7 +29,10 @@ with sync_playwright() as playwright:
         assert "12:50" in page.inner_text("#calendar")
         assert "12:30" in page.inner_text("#todo")
         assert "Prepare class report" not in page.inner_text("body")
-        assert page.inner_text("#para strong:first-of-type >> nth=0") == "1 / 1"
+        assert page.evaluate("""async () => {
+            const { progress } = await import("/domain.js");
+            return progress(JSON.parse(localStorage.getItem("sophia.v1")), "studio");
+        }""") == [1, 1]
         for view in ["todo", "calendar"]:
             assert page.locator(f"#{view} .row").count() == 3
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

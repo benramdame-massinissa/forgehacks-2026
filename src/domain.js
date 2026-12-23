@@ -37,7 +37,7 @@ export function fits(blocks, start, length) {
 export function validate(state, p, id) {
   if (
     !p.action.trim() ||
-    !elements.some((e) => e.id === p.elementId) ||
+    !captureElements(state).some((e) => e.id === p.elementId) ||
     !durationOK(p.duration)
   )
     throw Error("Enter an action, a category and 5–180 whole minutes.");
@@ -56,6 +56,7 @@ export function validate(state, p, id) {
     done: false,
   };
   return {
+    ...state,
     tasks: [...state.tasks, task],
     blocks: [
       ...state.blocks,
@@ -82,4 +83,41 @@ export function toggle(state, id) {
 export function progress(state, id) {
   const linked = state.tasks.filter((t) => t.elementId === id);
   return [linked.filter((t) => t.done).length, linked.length];
+}
+
+const groups = ["Projects", "Areas", "Resources", "Archives"];
+
+function catalog(state) {
+  return (state.elements ?? elements).filter((e) =>
+    e?.id && (e.archived || groups.includes(e.group)));
+}
+
+export function captureElements(state) {
+  // Keep the original Past work classification available on legacy planners.
+  return catalog(state).filter((e) =>
+    !e.archived && (e.group !== "Archives" || e.id === "past"));
+}
+
+export function snapshot(state, now = new Date()) {
+  const items = catalog(state);
+  const zones = groups.map((group) => ({
+    group,
+    count: items.filter((e) => (e.archived ? "Archives" : e.group) === group).length,
+  }));
+
+  const today = day(now);
+  const minute = now.getHours() * 60 + now.getMinutes();
+  const pending = new Map(state.tasks.filter((t) => !t.done).map((t) => [t.id, t]));
+  const first = state.blocks
+    .filter((b) => pending.has(b.taskId) &&
+      (b.date > today || (b.date === today && b.start + pending.get(b.taskId).duration > minute)))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start ||
+      (a.taskId < b.taskId ? -1 : a.taskId > b.taskId ? 1 : 0))[0];
+  const next = first ? {
+    ...first,
+    task: pending.get(first.taskId),
+    today: first.date === today,
+    ongoing: first.date === today && first.start <= minute,
+  } : null;
+  return { zones, next };
 }
