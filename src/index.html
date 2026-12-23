@@ -89,6 +89,12 @@
     <section id="day" hidden>
       <h1 tabindex="-1">Calendar</h1>
       <label>Calendar day<input type="date" id="view" /></label>
+      <div class="week-nav">
+        <button id="previous-week">Previous week</button>
+        <button id="next-week">Next week</button>
+      </div>
+      <div id="week" role="group" aria-label="Week schedule"></div>
+      <h2 id="selected-day" aria-live="polite"></h2>
       <p role="alert" id="calendar-message"></p>
       <div id="calendar"></div>
     </section>

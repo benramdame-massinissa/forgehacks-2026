@@ -226,3 +226,61 @@ article > div {
     gap: 10px;
   }
 }
+
+.week-nav {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.week-nav button {
+  padding: 10px 12px;
+}
+#week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 24px;
+}
+#week button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: #f4f6f4;
+  border: 2px solid transparent;
+  text-align: left;
+  padding: 10px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+#week button[aria-pressed="true"] {
+  border-color: #196453;
+  background: #e6f3ef;
+}
+#week button[aria-current="date"] {
+  box-shadow: inset 0 5px #a5d94c;
+}
+#week span {
+  margin-top: 8px;
+  border-top: 1px solid #ccd7d3;
+  font-weight: normal;
+}
+#week small {
+  font-size: 14px;
+  font-weight: normal;
+}
+@media (max-width: 1050px) {
+  #week {
+    grid-template-columns: 1fr;
+  }
+  #week button {
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+    align-items: baseline;
+  }
+  #week button > * {
+    grid-column: 2;
+    margin: 0;
+    border: none;
+  }
+}

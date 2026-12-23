@@ -9,7 +9,7 @@ export const elements = [
 export function day(date = new Date(), offset = 0) {
   const d = new Date(date);
   d.setDate(d.getDate() + offset);
-  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(pad).join("-");
+  return [String(d.getFullYear()).padStart(4, "0"), d.getMonth() + 1, d.getDate()].map(pad).join("-");
 }
 const pad = (n) => String(n).padStart(2, "0");
 export const clock = (n) => pad(Math.floor(n / 60)) + ":" + pad(n % 60);
@@ -22,7 +22,18 @@ export function schedule(state, date, except) {
   return state.blocks
     .filter((b) => b.date === date && b.taskId !== except)
     .map((b) => ({ ...b, task: state.tasks.find((t) => t.id === b.taskId) }))
-    .sort((a, b) => a.start - b.start);
+    .sort((a, b) => a.start - b.start ||
+      (a.taskId < b.taskId ? -1 : a.taskId > b.taskId ? 1 : 0));
+}
+
+// Parse at local noon so a UTC date boundary or DST shift cannot move the day.
+export function weekOf(state, date) {
+  const selected = new Date(date + "T12:00");
+  const monday = -((selected.getDay() + 6) % 7);
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = day(selected, monday + index);
+    return { date, blocks: schedule(state, date) };
+  });
 }
 export function fits(blocks, start, length) {
   return (
