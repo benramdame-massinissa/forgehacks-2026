@@ -1320,3 +1320,28 @@ body:has(#book[open]) { overflow: hidden; }
   #chapters { display:grid; grid-template-columns: repeat(2,1fr); }
   #goal #chapters button { padding: 10px 4px; }
 }
+
+#paper .book-line { flex-wrap: wrap; }
+#filing {
+  width: min(540px, 96vw);
+  max-height: 94dvh;
+  border: none;
+  padding: 0;
+  border-radius: 22px;
+  color: #173c36;
+  overflow-wrap: anywhere;
+}
+#filing::backdrop { background: #082923ad; backdrop-filter: blur(5px); }
+#filing button { border-radius: 24px; padding: 10px 16px; font-size: 15px; }
+#filing :is(#file-next, #file-reject) { background: #edf2eb; }
+#filing #dismiss-file { background: transparent; color: white; }
+.file-content { padding: clamp(16px, 4vw, 28px); }
+#filing small { font-weight: 650; letter-spacing: .03em; }
+#file-title { font: 26px/1.2 Georgia; margin: 6px 0; }
+#file-excerpt { max-height: 5em; overflow: auto; white-space: pre-wrap; color: #536961; }
+.file-match { background: #edf5df; border-radius: 16px; margin: 18px 0 12px; padding: 16px; }
+#file-match { display: block; font-size: 19px; margin: 5px 0; }
+.file-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+#filing p { color: #536961; font-size: 14px; }
+#file-target { width: 100%; }
+#file-status:not(:empty) { margin: 16px 0; font-weight: 600; }

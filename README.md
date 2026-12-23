@@ -125,3 +125,13 @@ The guide adds a local `sophia.v1.guide` record only on opt-in. The selected les
 **Save guide to PARA** previews the destination. Confirm to create the **Sophia guide** Resource and seven editable notes once in this browser. Normal notebook and archive rules apply. Edits, deletions and archiving are respected. Saving cannot be repeated to recreate missing notes.
 
 **Edit goal → Confirm update** changes only the wording. Home calculates the cycle week and days left from the original 84-day deadline in local calendar days. There is no estimate of work completed. Legacy goals without an end date have no countdown. **Plan next action** opens Todo and **Review week** opens the local focus journal. Weekly commitments are ordinary tasks you choose yourself.
+
+## US-18 · File a saved note
+
+Open a saved note in an active PARA notebook and choose **File note**. Offline rules rank other active notebooks by shared words and English PARA cues. Weak matches are labeled. Try **Another suggestion** or choose a destination yourself. With no alternatives, create or restore a notebook first.
+
+**Ask AI** uses the server configuration above. Each request sends OpenAI only the selected title and full body (250 and 6,000 characters maximum) and candidate IDs, groups and names (up to 100). **Ask AI again** excludes earlier suggestions from that round. The server and browser validate the returned ID and reason. Model judgments can be wrong. Offline and manual choices remain available if generation fails.
+
+Only **Confirm move** changes the note. Reject or close to discard the proposal. **Undo move** is available until the receipt closes, provided the note is unchanged and both notebooks are still available. Moves increment a separate filing revision so linked actions keep their original content revision. Tasks, blocks and focus history stay put. Existing local storage cross-tab limitations apply.
+
+Run the full suite with an unconfigured server as described above. Set `FILING_SHOTS=1` for synthetic screenshots under `/tmp`. Provider tests use mocks. Live generation remains unverified.
