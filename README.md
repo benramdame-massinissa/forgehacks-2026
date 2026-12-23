@@ -50,6 +50,20 @@ Home brings together the local date, next scheduled action, 12-week goal and foc
 - Open a card to reschedule or change its task. Only **Add task** or **Save changes** commits. Escape cancels. Conflicts and times outside 08:00–20:00 are rejected. Archived links can be retained on existing tasks. New tasks use active elements only. Mark tasks done in Todo.
 - Calendar uses the same local tasks and blocks as Todo. The selected day’s agenda shows priority and deadline badges. Compact grid blocks carry these details in accessible names and tooltips. A warning above the grid jumps to the first open block scheduled after its deadline in the filtered period. Deadlines never add or move blocks. There is no drag-and-drop, recurrence, external sync or notification service.
 
+### Find a better time · US-20
+
+In **Todo → Find a better time**, choose a pending task with a deadline. Missed starts, unscheduled tasks, calendar conflicts and blocks after the deadline appear first. Within each group, higher priority comes first, then earlier deadlines. Completed tasks, the active focus task and tasks without a valid deadline are excluded. Use the regular task editor to set a deadline or plan manually.
+
+The panel offers **one** local suggestion. It searches from the next minute through the deadline, using the full task duration and all calendar blocks, even those hidden by filters. It skips the selected task’s own block and its exact current start. High priority gets the earliest opening. Other priorities prefer a quarter-hour start on the first available day, falling back to the first minute that fits. Working hours are 08:00–20:00 local time. If the deadline has passed or nothing fits, the panel says so. No provider is contacted.
+
+Edit the proposed day or time, choose **Dismiss** to discard, or **Confirm time** to change just that block. Confirmation rechecks the clock, saved task, previous block and conflicts. If another edit intervenes, use **Refresh suggestion**. Task identity, deadline, priority, PARA destination, note links, goal and focus history stay intact.
+
+**Undo** on the receipt restores an unscheduled task or a previous opening that is still free, in the future and within the deadline. It rechecks the task and block. Opening the panel again or reloading discards the receipt. Browser storage has no cross-tab transaction lock.
+
+**Try it.** In Todo, add a high-priority 30-minute task called *Map the field sites*. Set its deadline to tomorrow and schedule it for the day after tomorrow at 14:00. Save, open **Find a better time**, review the earlier opening and confirm. Select that date in Calendar to see the block. The old date was after the deadline, so the receipt explains why undo is unavailable.
+
+Run `node --test tests/replan.test.js` and, with the local server running, `python3 tests/replan_browser.py`. To capture synthetic desktop and phone screenshots, set `REPLAN_SHOTS` to an existing directory outside the repository.
+
 ### Tasks
 
 Open **Todo** and choose **Add task** (Alt+N). Enter a title, select an active PARA element and check the suggested calendar slot. Two example blocks reserve class and volleyball time on first use. The initial suggestion looks for 30 free minutes today or tomorrow. Change the duration (5–180 whole minutes), date or start as needed. Only submitting the form creates a task and block. Escape cancels. Quick entry runs locally.

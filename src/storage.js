@@ -35,8 +35,8 @@ export function load(storage = localStorage, initialize = true) {
   );
 }
 
-// Keep even legacy fields untouched when writing a note.
-export function updateNotebook(change, storage = localStorage) {
+// Preserve legacy fields during targeted updates.
+export function updatePlanner(change, storage = localStorage) {
   const raw = storage.getItem(key);
   if (!raw) throw Error("Planner unavailable. Reload to continue.");
   const next = change(JSON.parse(raw));
@@ -44,3 +44,4 @@ export function updateNotebook(change, storage = localStorage) {
   save(next, storage);
   return load(storage, false);
 }
+export { updatePlanner as updateNotebook };

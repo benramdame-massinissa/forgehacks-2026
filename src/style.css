@@ -1345,3 +1345,56 @@ body:has(#book[open]) { overflow: hidden; }
 #filing p { color: #536961; font-size: 14px; }
 #file-target { width: 100%; }
 #file-status:not(:empty) { margin: 16px 0; font-weight: 600; }
+
+/* Todo · local scheduling */
+#replan, #replan-receipt {
+  margin-bottom: 16px;
+  background: #f2fae5;
+  border: 1px solid #c9ddb2;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+#replan summary {
+  cursor: pointer;
+  padding: 14px 20px;
+  font-weight: 650;
+}
+#replan summary span {
+  float: right;
+  font-size: 13px;
+  background: #fff;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+#replan-form, #replan-empty { padding: 0 20px 20px; margin: 0; }
+#replan label { font-size: 13px; font-weight: 600; min-width: 0; }
+#replan :is(input, select) { font-size: 16px; font-weight: 400; margin-top: 4px; }
+#replan h2 { margin: 18px 0 5px; font: 28px Georgia, serif; }
+#replan-current, #replan-reason, #replan small { font-size: 14px; }
+#replan-reason { margin: 6px 0 16px; }
+.slot-fields {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 180px 145px 1fr;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+#replan-feedback { font-weight: 600; font-size: 15px; }
+#replan-feedback.invalid { color: #973f28; }
+.slot-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.slot-actions button { background: white; font-size: 14px; }
+#replan-confirm { background: #12483f; color: white; }
+#replan-confirm:disabled { opacity: .55; cursor: default; }
+#replan-dismiss { background: transparent; }
+#replan button:enabled:hover { text-decoration: underline; }
+#replan-receipt { padding: 14px; }
+#replan-undo { margin-left: 6px; }
+@media (max-width: 700px) {
+  #replan summary { padding: 14px; font-size: 15px; }
+  #replan-form { padding: 0 14px 14px; }
+  .slot-fields { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; }
+  #replan-feedback { grid-column: 1 / -1; }
+  .slot-actions button { padding: 12px; flex: auto; }
+  #replan-confirm { flex-basis: 100%; }
+  #replan input { padding: 7px; height: 44px; }
+}
