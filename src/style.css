@@ -284,3 +284,36 @@ article > div {
     border: none;
   }
 }
+
+#focus-panel {
+  background: #e7f6ce;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+#focus-time {
+  font-variant-numeric: tabular-nums;
+}
+.outcomes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.outcomes button:not(:first-child) {
+  background: white;
+}
+#next-focus button {
+  margin-top: 8px;
+}
+#todo .row {
+  flex-wrap: wrap;
+}
+#todo .row div {
+  flex: 1 1 160px;
+}
+button:disabled {
+  background: #e6ece9;
+  color: #48635e;
+  cursor: default;
+}
