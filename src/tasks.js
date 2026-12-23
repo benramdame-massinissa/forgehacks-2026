@@ -21,7 +21,7 @@ export function taskWorkspace(read, commit, startButton) {
   const list = $("todo");
   const statuses = [...$("task-status").children];
   let status = "all";
-  let editing, originalBlock, suggestion;
+  let afterSave, editing, originalBlock, suggestion;
   let today;
 
   function proposal() {
@@ -64,7 +64,8 @@ export function taskWorkspace(read, commit, startButton) {
     preview();
   }
 
-  function open(task, block) {
+  function open(task, block, preferred = filter.value, callback) {
+    afterSave = callback;
     editing = task;
     originalBlock = block;
     const state = read();
@@ -75,7 +76,7 @@ export function taskWorkspace(read, commit, startButton) {
     const select = $("task-choice");
     select.replaceChildren(...choices);
     if (task) select.value = task.elementId;
-    else if (choices.some(option => option.value === filter.value)) select.value = filter.value;
+    else if (choices.some(option => option.value === preferred)) select.value = preferred;
     $("task-heading").textContent = task ? "Edit task" : "New task";
     $("save-task").textContent = task ? "Save changes" : "Add task";
     $("save-task").disabled = !choices.length;
@@ -118,6 +119,7 @@ export function taskWorkspace(read, commit, startButton) {
       return;
     }
     dialog.close();
+    if (afterSave) return afterSave(id);
     if (!list.querySelector('[data-id="' + CSS.escape(id) + '"]')) reset();
     const target = list.querySelector('[data-id="' + CSS.escape(id) + '"]');
     if (!target) return;
@@ -257,6 +259,7 @@ export function taskWorkspace(read, commit, startButton) {
   });
 
   return {
+    open,
     refreshDay() { if (today !== day()) draw(); },
     render() {
       const state = read();

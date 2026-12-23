@@ -18,3 +18,4 @@ python3 tests/review_browser.py
 python3 tests/weekly_browser.py
 python3 tests/para_browser.py
 python3 tests/tasks_browser.py
+python3 tests/calendar_browser.py

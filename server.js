@@ -68,7 +68,7 @@ function calendar(input) {
 }
 
 const files = new Set(["/index.html", "/style.css", "/app.js", "/domain.js",
-  "/proposal.js", "/server-proposal.js", "/storage.js", "/tasks.js"]);
+  "/proposal.js", "/server-proposal.js", "/storage.js", "/tasks.js", "/calendar.js"]);
 
 export function planner(options) {
   return createServer(async (req, res) => {

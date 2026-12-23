@@ -65,7 +65,7 @@ def exercise(browser, width):
     for key in ["tasks", "blocks"]:
         assert saved[key][:-1] == initial[key]
     go("Calendar")
-    expect(page.locator("#calendar .row")).to_have_count(1)
+    expect(page.locator("#calendar .agenda-event")).to_have_count(1)
     go("Home")
     go("Calendar")
     assert page.input_value("#view") == "2099-08-03"

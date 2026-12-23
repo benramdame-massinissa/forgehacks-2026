@@ -74,7 +74,7 @@ def exercise(browser, width):
     page.get_by_role("link", name="Home").click()
     page.get_by_role("heading", name="Home", exact=True).wait_for()
     assert page.inner_text("#next").splitlines() == ["Next action · Draft plan", "18:30"]
-    assert page.locator("#todo .row").count() == page.locator("#calendar .row").count() == 3
+    assert page.locator("#todo .row").count() == page.locator("#calendar .agenda-event").count() == 3
 
     state["tasks"].append({"id": "future", "action": "Call coach", "elementId": "missing",
                            "duration": 20, "done": False})

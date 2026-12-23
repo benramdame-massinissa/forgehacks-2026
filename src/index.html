@@ -180,6 +180,7 @@
         <a id="back-focus" href="#/home" hidden>Return to active focus</a>
         <div id="todo"></div>
       </section>
+    </div>
     <dialog id="task-dialog" aria-labelledby="task-heading">
       <form id="task-form">
         <div class="editor-head">
@@ -208,18 +209,35 @@
         </div>
       </form>
     </dialog>
-    </div>
     <section id="day" hidden>
-      <h1 tabindex="-1">Calendar</h1>
-      <label>Calendar day<input type="date" id="view" /></label>
-      <div class="week-nav">
-        <button id="previous-week">Previous week</button>
-        <button id="next-week">Next week</button>
+      <div class="cal-head">
+        <h1 tabindex="-1">Calendar</h1>
+        <div id="modes" role="group" aria-label="Calendar view">
+          <button value="month">Month</button><button value="week">Week</button><button value="day">Day</button>
+        </div>
+        <button id="new-block">＋ Add block</button>
       </div>
-      <div id="week" role="group" aria-label="Week schedule"></div>
-      <h2 id="selected-day" aria-live="polite"></h2>
-      <p role="alert" id="calendar-message"></p>
-      <div id="calendar"></div>
+      <div class="cal-tools">
+        <div class="cal-nav">
+          <button id="previous-week">‹</button>
+          <button id="today-btn">Today</button>
+          <button id="next-week">›</button>
+        </div>
+        <h2 id="period" aria-live="polite"></h2>
+        <input aria-label="Calendar day" type="date" id="view" min="0001-01-01" max="9999-12-31">
+        <select id="cal-filter" aria-label="Filter calendar by PARA element"></select>
+      </div>
+      <div id="cal-summary" role="status"></div>
+      <div id="planner">
+        <div id="surface">
+          <div id="week" role="group" aria-label="Week schedule"></div>
+          <div id="cal-grid"></div>
+        </div>
+        <div id="agenda">
+          <h2 id="selected-day"></h2>
+          <div id="calendar"></div>
+        </div>
+      </div>
     </section>
     <section id="catalog" hidden>
       <div class="catalog-head">
