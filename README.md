@@ -1,5 +1,13 @@
 # Sophia · Daily planner
 
+A student can leave class with a useful idea in their notes, a separate to-do list and no time set aside on the calendar. Sophia connects those steps so the student can see what they actually finished.
+
+**Capture → PARA filing → saved note → student-approved actions → task + calendar block → Focus → Review**
+
+Each approved action creates one linked task and reserves time for it. Focus records the time spent and the outcome for review.
+
+**Hackathon scope.** The initial commit (`5c30606`) contained only a README describing the project. US-1 through US-18 added the planner and its tests to this repository. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
+
 ## Run locally
 
 Use Node 22.18+ and run `node start.js` from the repository root. Open http://127.0.0.1:8080. This single process serves the page and `POST /api/propose` on loopback. No npm dependencies or credentials are required for manual entry or the offline demo.
