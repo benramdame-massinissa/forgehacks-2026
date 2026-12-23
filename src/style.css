@@ -1192,3 +1192,69 @@ body:has(#book[open]) { overflow: hidden; }
   #note-info { font-size: 12px; }
   #catalog-tools .find { width: 65%; }
 }
+
+/* Saved note and unsaved actions share one review surface. */
+#note-plan {
+  width: min(990px, 96vw);
+  max-height: 92dvh;
+  border: none;
+  border-radius: 22px;
+  padding: 0;
+  background: #f4f4ed;
+  color: #173c36;
+  overflow-wrap: anywhere;
+}
+#note-plan::backdrop { background: #082923ad; backdrop-filter: blur(5px); }
+.plan-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #123f39;
+  color: white;
+  padding: 18px 26px;
+}
+#note-plan small { font-size: 12px; font-weight: 650; letter-spacing: .045em; }
+.plan-bar small { color: #d6fa89; }
+.plan-bar h2 { font: 28px Georgia; margin: 3px 0 0; }
+.plan-columns { display: grid; grid-template-columns: 39% 61%; }
+.plan-columns > div { min-width: 0; padding: 26px; font-size: 14px; }
+.plan-source { background: #fffefa; }
+.plan-source h3 { font: 26px Georgia; margin: 12px 0; white-space: pre-wrap; }
+.plan-source pre {
+  font: 16px/1.6 Georgia;
+  white-space: pre-wrap;
+  max-height: 30dvh;
+  overflow: auto;
+}
+.plan-source details { border-top: 1px solid #dfe5dc; padding-top: 14px; }
+.plan-source summary { cursor: pointer; font-weight: 600; }
+.plan-source details pre { font: 13px monospace; }
+#note-plan button { padding: 10px 14px; border-radius: 24px; }
+#plan-choices:not([hidden]) { display: grid; gap: 8px; }
+#note-plan button:is(#offline-plan, .reject, .find-slot) { background: #edf2eb; }
+.plan-card {
+  background: white;
+  border-radius: 18px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+  align-items: end;
+}
+.plan-card :is(.wide, small, blockquote) { grid-column: 1 / -1; }
+.plan-card blockquote { margin: 0; border-left: 3px solid #a6cc62; padding-left: 12px; font: italic 17px Georgia; }
+.plan-card label { font-weight: 600; font-size: 13px; min-width: 0; }
+.plan-card :is(input, select) { height: 42px; font: 16px system-ui; padding: 6px; }
+.plan-card output:empty { display: none; }
+.plan-card output { font-weight: 600; }
+@media (max-width: 760px) {
+  .plan-columns { grid-template-columns: 100%; }
+  #note-plan { max-width: 100vw; width: 100vw; max-height: 100dvh; border-radius: 0; }
+  .plan-columns > div, .plan-card, .plan-bar { padding: 16px; }
+  #note-plan button { font-size: 14px; padding: 10px 8px; }
+  .plan-card { gap: 10px; }
+  .plan-card input { padding: 3px; }
+}
+.plan-bar { position: sticky; top: 0; z-index: 1; }
+#note-plan { scroll-padding-top: 100px; }

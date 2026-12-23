@@ -1,3 +1,4 @@
+import { planPanel } from "./plan-panel.js";
 import { changeNote, notesFor, writable } from "./notes.js";
 import { zoneElements, activeGroups } from "./domain.js";
 
@@ -103,6 +104,7 @@ export function notebook($, current, persist) {
   }
   function close() {
     if (!leave()) return false;
+    $("note-plan").close();
     dialog.close();
     const target = Array.from($("para").querySelectorAll(".open-book"))
       .find(button => button.dataset.owner === owner.id);
@@ -132,7 +134,7 @@ export function notebook($, current, persist) {
     $("index").hidden = !notes.length;
     list();
     $("new-note").hidden = !active || editing;
-    $("erase").hidden = $("revise").hidden = editing || !active || !selected;
+    $("plan-note").hidden = $("erase").hidden = $("revise").hidden = editing || !active || !selected;
     $("save-note").hidden = !editing;
     $("back-index").textContent = editing ? "Cancel" : "← Notes";
     $("writing").hidden = !editing;
@@ -218,6 +220,8 @@ export function notebook($, current, persist) {
     if (!preview) body.focus();
   };
   $("new-note").onclick = () => edit(null);
+  const plan = planPanel($, persist);
+  $("plan-note").onclick = () => plan(selected);
   $("revise").onclick = () => edit(selected);
   $("erase").onclick = () => write(true);
   $("save-note").onclick = () => write();

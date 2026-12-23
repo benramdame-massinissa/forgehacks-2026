@@ -320,6 +320,7 @@
               <span id="note-info"></span>
               <button id="erase">Delete</button>
               <button id="revise">Edit</button>
+              <button id="plan-note">Plan from note</button>
               <button id="save-note">Save note</button>
             </div>
             <div id="note-status" role="status"></div>
@@ -340,5 +341,46 @@
       </dialog>
     </section>
   </main>
+  <dialog id="note-plan" aria-labelledby="plan-heading">
+    <div class="plan-bar">
+      <div><small>SOPHIA  /  NOTEBOOK</small><h2 id="plan-heading">Plan from note</h2></div>
+      <button id="exit-plan" autofocus>Close</button>
+    </div>
+    <div class="plan-columns">
+      <div class="plan-source">
+        <small>Saved source</small>
+        <h3 id="source-name"></h3>
+        <pre id="source-body"></pre>
+        <details><summary>Active PARA catalog</summary><pre id="source-catalog"></pre></details>
+        <p>Generate sends this title, body and catalog to OpenAI. Your calendar stays here.</p>
+        <div id="plan-choices">
+          <button id="generate-plan">Generate with OpenAI</button>
+          <button id="offline-plan">Preview offline</button>
+        </div>
+      </div>
+      <div class="plan-review">
+        <small id="plan-mode">Action review</small>
+        <p id="plan-status" tabindex="-1" role="status"></p>
+        <div id="plan-cards"></div>
+      </div>
+    </div>
+  </dialog>
+  <template id="action-card">
+    <form class="plan-card">
+      <small></small>
+      <blockquote></blockquote>
+      <label class="wide">Next action<input name="action" required maxlength="250"></label>
+      <label class="wide">PARA destination<select name="elementId" required></select></label>
+      <label>Scheduled day<input name="date" type="date" required></label>
+      <label>Start<input name="start" type="time" required></label>
+      <label>Minutes<input name="duration" type="number" min="5" max="180" required></label>
+      <button type="button" class="find-slot">Find free time</button>
+      <label>Deadline<input name="deadline" type="date"></label>
+      <label>Priority<select name="priority"><option value="">None</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+      <output class="wide"></output>
+      <button type="button" class="reject">Reject</button>
+      <button type="submit">Approve</button>
+    </form>
+  </template>
   <script type="module" src="app.js"></script>
 </html>
