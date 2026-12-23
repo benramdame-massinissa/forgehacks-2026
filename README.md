@@ -48,3 +48,16 @@ Run `node --test` for US-1 regression and mocked HTTP tests. For browser tests i
 1. Run `python3 tests/provider_browser.py` for a self-contained mock server and Chromium checks at 1280 and 375 pixels.
 2. With both variables unset, run `node start.js` and then `python3 tests/browser.py` in another terminal. This exercises the original browser flow through the no-key fallback. Use an unconfigured server to avoid paid requests.
 3. With the same unconfigured server running, run `python3 tests/snapshot_browser.py` for desktop and mobile snapshot checks, including legacy migration, a changed catalog across reloads, an empty zone and local scheduling in New York.
+
+### First visit (US-5)
+
+For a demo, open Home in a fresh browser profile so your existing planner stays intact.
+The example tasks are part of normal planner initialization. Enter a 12-week goal and
+choose a first action. Adjust the suggested opening if needed. Confirm saves the goal
+and one scheduled task locally in a single write. No proposal service is contacted.
+The target date is 84 local calendar days from confirmation. Check the task in Tasks
+to clear its Home highlight while keeping the goal.
+
+You can navigate freely. Reload discards an unfinished draft. Skip for now saves only
+the dismissal and leaves a Set your 12-week goal link on Home. Existing planners
+without an onboarding status also see the form.

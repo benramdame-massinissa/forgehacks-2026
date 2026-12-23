@@ -15,7 +15,7 @@ def exercise(browser, width):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         if name == "Home":
             expect(page.locator("main > :visible")).to_have_id("home")
-            expect(page.locator("#home > *")).to_have_count(2)
+            expect(page.locator("#home > h1, #home > #goal, #home > #next")).to_have_count(3)
             expect(page.locator("#next")).to_be_visible()
 
     def go(name):

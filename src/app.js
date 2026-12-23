@@ -1,5 +1,7 @@
 import {
   captureElements,
+  confirmGoal,
+  goalElements,
   day,
   clock,
   minutes,
@@ -61,7 +63,93 @@ function commit(change, date, feedback = message) {
 
 const nameForTask = (t) => t.action + (t.example ? " · Example" : "");
 
+let reopened = false;
+function applyOpening(slot) {
+  $("opening").hidden = true;
+  $("goal-message").textContent = "";
+  $("first-date").value = slot?.date ?? "";
+  $("first-start").value = slot ? clock(slot.start) : "";
+}
+
+function suggestFirst() {
+  applyOpening(firstSlot(state, Number($("first-duration").value), new Date()));
+}
+
+function populateElements(preferred = "studio") {
+  const active = goalElements(state);
+  const select = $("first-element");
+  select.replaceChildren(...active.map((e) => new Option(label(e), e.id)));
+  select.value = active.find((e) => e.id === preferred)?.id ?? active[0]?.id ?? "";
+  $("onboarding").querySelector("button").disabled = !active.length;
+  $("element-note").textContent = !active.length ? "No active PARA element is available."
+    : select.value !== preferred ? "Using " + active[0].name + " because the previous choice is unavailable." : "";
+}
+
+function renderGoal() {
+  const confirmed = state.onboarding === "confirmed";
+  const dismissed = state.onboarding === "dismissed" && !reopened;
+  $("reopen").hidden = !dismissed;
+  $("goal-summary").hidden = !confirmed;
+  const form = $("onboarding");
+  if (confirmed || dismissed) {
+    form.hidden = true;
+    form.reset();
+  } else if (form.hidden) {
+    form.hidden = false;
+    populateElements();
+    suggestFirst();
+  }
+  if (confirmed) {
+    const { objective, endDate, firstTaskId } = state.goal;
+    $("goal-summary").querySelector("h2").textContent = objective + " · By " + endDate;
+    const first = state.tasks.find((t) => t.id === firstTaskId && !t.done);
+    $("first-step").hidden = !first;
+    $("first-step").textContent = first ? "First action · " + first.action : "";
+  }
+}
+
+$("first-duration").oninput = suggestFirst;
+$("reopen").onclick = (event) => {
+  event.preventDefault();
+  reopened = true;
+  renderGoal();
+  $("objective").focus();
+};
+$("skip").onclick = () => {
+  reopened = false;
+  commit(() => {
+    const latest = load();
+    return latest.onboarding === "confirmed" ? latest : { ...latest, onboarding: "dismissed" };
+  }, null, $("goal-message"));
+};
+$("onboarding").onsubmit = (event) => {
+  event.preventDefault();
+  if ($("onboarding").hidden) return;
+  const proposal = {
+    action: $("first-action").value,
+    elementId: $("first-element").value,
+    duration: Number($("first-duration").value),
+    slot: { date: $("first-date").value, start: minutes($("first-start").value) },
+  };
+  $("opening").hidden = true;
+  const saved = commit(() => {
+    state = load();
+    return confirmGoal(state, $("objective").value, proposal, crypto.randomUUID());
+  }, proposal.slot.date, $("goal-message"));
+  if (!saved && !$("onboarding").hidden) {
+    populateElements(proposal.elementId);
+    if (!goalElements(state).length) return;
+    const slot = firstSlot(state, proposal.duration, new Date());
+    $("opening").hidden = !slot;
+    if (slot) {
+      $("opening").textContent = "Use " + slot.date + " at " + clock(slot.start);
+      $("opening").onclick = () => applyOpening(slot);
+    }
+  }
+};
+
 function render() {
+  renderGoal();
   for (const id of ["todo", "calendar"]) $(id).replaceChildren();
   for (const t of [...state.tasks].reverse()) {
     const b = state.blocks.find((b) => b.taskId === t.id);

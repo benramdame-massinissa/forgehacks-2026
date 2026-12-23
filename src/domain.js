@@ -124,3 +124,24 @@ export function snapshot(state, now = new Date()) {
   } : null;
   return { zones, next };
 }
+
+export function goalElements(state) {
+  return captureElements(state).filter((e) => e.group !== "Archives");
+}
+
+export function confirmGoal(state, objective, proposal, id, now = new Date()) {
+  if (state.onboarding === "confirmed") throw Error("Goal already confirmed.");
+  if (!objective.trim()) throw Error("Enter your 12-week goal.");
+  if (!goalElements(state).some((e) => e.id === proposal.elementId))
+    throw Error("Choose an active PARA element.");
+  const scheduled = validate(state, proposal, id);
+  const { date, start } = proposal.slot;
+  if (day(new Date(date + "T12:00")) !== date || date < day(now) ||
+      (date === day(now) && start <= now.getHours() * 60 + now.getMinutes()))
+    throw Error("Choose a future date and time.");
+  return {
+    ...scheduled,
+    onboarding: "confirmed",
+    goal: { objective: objective.trim(), endDate: day(now, 84), firstTaskId: id },
+  };
+}
