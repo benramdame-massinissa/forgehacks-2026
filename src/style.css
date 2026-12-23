@@ -1258,3 +1258,65 @@ body:has(#book[open]) { overflow: hidden; }
 }
 .plan-bar { position: sticky; top: 0; z-index: 1; }
 #note-plan { scroll-padding-top: 100px; }
+
+/* Home field guide */
+#invitation:not([hidden]), .guide-bar, .guide-actions, #chapters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#invitation, .guide-bar { justify-content: space-between; }
+#invitation, #guide {
+  margin-bottom: 24px;
+  padding: 18px;
+  border-radius: 16px;
+  background: #eaf0e5;
+}
+#invitation > div { flex: 1 1 310px; }
+#invitation p { margin: 4px 0; max-width: 52ch; }
+#invitation h2:empty { display: none; }
+#goal .eyebrow { color: #42655a; font: bold 12px system-ui; text-transform: uppercase; letter-spacing: .13em; }
+#goal .fresh, .reading {
+  padding: clamp(20px, 3vw, 36px);
+  background:
+    radial-gradient(ellipse 32% 53% at 103% 106%, #719880 99%, transparent 100%),
+    radial-gradient(ellipse 33% 44% at 84% 110%, #acc5a4 99%, transparent 100%),
+    radial-gradient(circle var(--sun, 36px) at 85% 34%, #efbb73 98%, transparent),
+    linear-gradient(110deg,#f9eedb,var(--sky, #f5e1bc));
+}
+#goal #invitation.fresh { display: block; }
+#goal #invitation.fresh[hidden] { display: none; }
+#goal .fresh p, .reading > * { max-width: min(68%, 60ch); }
+#goal .fresh button { margin-top: 16px; }
+#goal h2 { margin: 6px 0 10px; }
+#goal .fresh h2, #lesson-title { font-size: clamp(28px,3vw,40px); }
+#goal button:not(.quiet,#skip,#opening) { background:#184a40; color:white; }
+#goal .quiet, #goal a, #goal summary {
+  background: transparent;
+  color: #24554c;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  font: 600 15px system-ui;
+}
+#goal .quiet { padding: 12px 4px; }
+#goal button:hover { filter: brightness(1.25); }
+#chapters { gap: 6px; margin: 10px 0 18px; }
+#goal #chapters button { flex: 1 1 auto; background:#fffefa; color:#214940; padding: 11px; font-size:14px; }
+#goal #chapters [aria-pressed=true] { background:#184a40; color:white; }
+#chapters .suggested { box-shadow: inset 0 -4px #d79643; }
+.reading { border-radius: 12px; }
+#practice { border-left: 3px solid #b58239; padding-left: 14px; }
+#save-guide, #saved-guide:not([hidden]) { display:block; margin-top: 16px; }
+#save-guide[hidden] { display:none; }
+#cycle { color:#49685c; margin: 4px 0; }
+#revision button { margin: 10px 6px 0 0; }
+@media(max-width: 760px) {
+  #goal .fresh, .reading { --sun: 23px; --sky: #f9eedb; background-size: 100% 90px; background-repeat:no-repeat; background-position:bottom; background-color:#f9eedb; padding:18px 16px 76px; }
+  #goal .fresh p, .reading > * { max-width:100%; }
+  #guide { padding:12px; }
+  #chapters button:last-child { grid-column:1 / -1; }
+  #chapters { display:grid; grid-template-columns: repeat(2,1fr); }
+  #goal #chapters button { padding: 10px 4px; }
+}

@@ -114,4 +114,14 @@ to clear its Home highlight while keeping the goal.
 
 You can navigate freely. Reload discards an unfinished draft. Skip for now saves only
 the dismissal and leaves a Set your 12-week goal link on Home. Existing planners
-without an onboarding status also see the form.
+without an onboarding status see the form only if they have no goal.
+
+### Home field guide (US-17)
+
+Choose **Start guide** on Home for seven short, optional lessons. Pick a 12-week outcome, make a weekly commitment, organize PARA, capture an idea, highlight and plan from a note, protect focus time and review the week. Each lesson opens a real planner surface. In Notes, try **Bold** for context and **Highlight** for an action on separate selections. **Plan from note → Preview offline** lets you review and edit suggestions before approving individual tasks and blocks.
+
+The guide adds a local `sophia.v1.guide` record only on opt-in. The selected lesson survives navigation, reload and **Pause guide**. Resume anytime. A single suggestion follows local calendar days 1–7 starting on opt-in, with no reminder if that lesson is already done. Browse in any order. Only **Mark lesson done** changes the count, and you can undo it. There are no notifications or scores. Skipping goal setup is independent of pausing the guide. The guide itself never contacts a provider. The usual proposal modes still apply when you choose to submit a capture or generate a plan.
+
+**Save guide to PARA** previews the destination. Confirm to create the **Sophia guide** Resource and seven editable notes once in this browser. Normal notebook and archive rules apply. Edits, deletions and archiving are respected. Saving cannot be repeated to recreate missing notes.
+
+**Edit goal → Confirm update** changes only the wording. Home calculates the cycle week and days left from the original 84-day deadline in local calendar days. There is no estimate of work completed. Legacy goals without an end date have no countdown. **Plan next action** opens Todo and **Review week** opens the local focus journal. Weekly commitments are ordinary tasks you choose yourself.

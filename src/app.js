@@ -1,3 +1,4 @@
+import { lessons, guideChange, dailyLesson, cycle, reviseGoal, saveGuide, resourceId } from "./guide.js";
 import { notebook } from "./notebook.js";
 import { updateNotebook } from "./storage.js";
 import { calendarWorkspace } from "./calendar.js";
@@ -77,6 +78,113 @@ function commit(change, date, feedback = message) {
 
 const nameForTask = (t) => t.action + (t.example ? " · Example" : "");
 
+let originalGoal;
+$("edit-goal").onclick = () => {
+  originalGoal = state.goal;
+  $("revised").value = originalGoal.objective;
+  $("revision").hidden = false;
+  $("edit-goal").hidden = true;
+  $("revised").focus();
+};
+$("cancel-edit").onclick = () => {
+  $("revision").hidden = true;
+  $("edit-goal").hidden = false;
+  $("goal-message").textContent = "";
+  $("edit-goal").focus();
+};
+$("revision").onsubmit = event => {
+  event.preventDefault();
+  if (commit(() => reviseGoal(state, $("revised").value, originalGoal), null, $("goal-message")))
+    $("cancel-edit").click();
+};
+$("review-week").onclick = () => {
+  $("weekly-review").open = true;
+  $("weekly-review").querySelector("summary").focus();
+};
+
+function changeGuide(patch) {
+  return commit(() => guideChange(state, patch), null, $("guide-error"));
+}
+function visit(index) {
+  if (changeGuide({ index, open: true })) $("lesson-title").focus();
+}
+const chapters = lessons.map(([topic], index) => {
+  const button = document.createElement("button");
+  button.onclick = () => visit(index);
+  $("chapters").append(button);
+  return button;
+});
+$("pause").onclick = () => {
+  if (changeGuide({ open: false })) $("begin").focus();
+};
+$("learned").onclick = () => {
+  const { index, done } = state.guide;
+  const updated = done.includes(index) ? done.filter(i => i !== index) : [...done, index];
+  changeGuide({ done: updated });
+};
+$("create-guide").onclick = () => {
+  if (commit(() => saveGuide(state), null, $("guide-error"))) $("saved-guide").focus();
+};
+$("try").onclick = () => {
+  switch (state.guide.index) {
+    case 0:
+      if (state.goal) $("edit-goal").click();
+      else if (!$("reopen").hidden) $("reopen").click();
+      else $("objective").focus();
+      break;
+    case 1: location.hash = "#/tasks"; break;
+    case 2: case 4: location.hash = "#/para"; break;
+    case 3: $("quick-capture").click(); break;
+    case 5: $("hub-calendar").click(); break;
+    case 6: $("review-week").click(); break;
+  }
+};
+
+function renderGuide(now) {
+  const guide = state.guide;
+  $("cycle").textContent = cycle(state.goal?.endDate, now);
+  $("setup").hidden = Boolean(guide?.open && guide.index !== 0);
+  $("invitation").hidden = Boolean(guide?.open);
+  $("guide").hidden = !guide?.open;
+  if (!guide?.open) {
+    const fresh = !guide && !state.goal && !state.onboarding;
+    $("invitation").classList.toggle("fresh", fresh);
+    $("welcome").textContent = fresh ? "Start small. Make it yours." : "";
+    $("invitation-copy").textContent = guide ? "Continue with “" + lessons[guide.index][1] + "”"
+      : fresh ? "From a first idea to a weekly rhythm. Try one short lesson a day, or explore all seven at your own pace."
+      : "Seven short lessons to help you plan, focus and reflect.";
+    $("begin").textContent = guide ? "Resume guide" : "Start guide →";
+    $("begin").onclick = () => visit(guide?.index ?? 0);
+    return;
+  }
+  const { index, done, started, saved } = guide;
+  const today = dailyLesson(started, now);
+  const [, title, body, practice, action] = lessons[index];
+  $("guide-count").textContent = "Field guide · " + done.length + " of 7 marked done";
+  chapters.forEach((button, i) => {
+    const text = (done.includes(i) ? "✓ " : (i + 1) + " ") + lessons[i][0];
+    if (button.textContent !== text) button.textContent = text;
+    button.setAttribute("aria-pressed", i === index);
+    button.classList.toggle("suggested", i === today && !done.includes(i));
+  });
+  $("lesson-day").hidden = today === null || done.includes(today);
+  if (!$("lesson-day").hidden) {
+    $("lesson-day").textContent = "Today’s suggestion · " + lessons[today][0];
+    $("lesson-day").onclick = () => visit(today);
+  }
+  $("lesson-title").textContent = title;
+  $("lesson-body").textContent = body;
+  $("practice").textContent = practice;
+  $("sample").hidden = index !== 4;
+  $("focus-link").hidden = index !== 5;
+  $("try").textContent = index === 0 && state.goal ? "Revisit my goal" : action;
+  $("learned").textContent = done.includes(index) ? "✓ Done · Undo" : "Mark lesson done";
+  $("save-guide").hidden = Boolean(saved);
+  $("saved-guide").hidden = !saved;
+  const resource = state.elements.find(e => e.id === resourceId);
+  $("saved-guide").textContent = "Guide saved · " + (resource?.archived ? "View archives" : "View PARA");
+}
+
 let reopened = false;
 function applyOpening(slot) {
   $("opening").hidden = true;
@@ -106,8 +214,8 @@ function populateElements(preferred = "studio", preserveDraft = false) {
 }
 
 function renderGoal() {
-  const confirmed = state.onboarding === "confirmed";
-  const dismissed = state.onboarding === "dismissed" && !reopened;
+  const confirmed = Boolean(state.goal);
+  const dismissed = !confirmed && state.onboarding === "dismissed" && !reopened;
   $("reopen").hidden = !dismissed;
   $("goal-summary").hidden = !confirmed;
   const form = $("onboarding");
@@ -121,7 +229,7 @@ function renderGoal() {
   }
   if (confirmed) {
     const { objective, endDate } = state.goal;
-    $("goal-summary").querySelector("h2").textContent = objective + " · By " + endDate;
+    $("goal-summary").querySelector("h2").textContent = objective + (endDate ? " · By " + endDate : "");
   }
 }
 
@@ -290,8 +398,9 @@ $("quick-capture").onclick = () => {
 function renderSnapshot() {
   const now = new Date();
   renderHub(now);
+  renderGuide(now);
   const { next } = snapshot(state, now);
-  const first = state.onboarding === "confirmed" &&
+  const first = state.goal &&
     state.tasks.find((t) => t.id === state.goal.firstTaskId && !t.done);
   const combined = first && next && first.id === next.taskId;
   const status = next?.ongoing ? "In progress" : "Next action";

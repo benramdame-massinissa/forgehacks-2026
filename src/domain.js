@@ -219,7 +219,7 @@ export function goalElements(state) {
 }
 
 export function confirmGoal(state, objective, proposal, id, now = new Date()) {
-  if (state.onboarding === "confirmed") throw Error("Goal already confirmed.");
+  if (state.onboarding === "confirmed" || state.goal) throw Error("Goal already confirmed.");
   if (!objective.trim()) throw Error("Enter your 12-week goal.");
   if (!goalElements(state).some((e) => e.id === proposal.elementId))
     throw Error("Choose an active PARA element.");
