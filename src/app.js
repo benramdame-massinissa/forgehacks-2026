@@ -1,3 +1,4 @@
+import { calendarWorkspace } from "./calendar.js";
 import { taskWorkspace } from "./tasks.js";
 import {
   dailyFocusReview,
@@ -17,8 +18,6 @@ import {
   durationOK,
   schedule,
   validate,
-  weekOf,
-  move,
   snapshot,
   zoneElements,
 } from "./domain.js";
@@ -42,44 +41,6 @@ $("view").value = day();
 const dateLabel = new Intl.DateTimeFormat("en", {
   weekday: "short", month: "short", day: "numeric",
 });
-
-function selectDate(date) {
-  $("view").value = date || day();
-  $("calendar-message").textContent = "";
-  renderCalendar();
-}
-
-$("view").onchange = () => selectDate($("view").value);
-for (const [id, offset] of [["previous-week", -7], ["next-week", 7]]) {
-  $(id).onclick = () => selectDate(day(new Date($("view").value + "T12:00"), offset));
-}
-
-function dayButton({ date, blocks }, selected, today) {
-  const button = document.createElement("button");
-  button.setAttribute("aria-pressed", String(date === selected));
-  button.textContent = dateLabel.format(new Date(date + "T12:00"));
-  if (date === today) {
-    button.setAttribute("aria-current", "date");
-    button.append(" · Today");
-  }
-  if (!blocks.length) {
-    const empty = document.createElement("small");
-    empty.textContent = "No blocks";
-    button.append(empty);
-  }
-  for (const { task, start } of blocks) {
-    const item = document.createElement("span");
-    const time = document.createElement("small");
-    time.textContent = clock(start) + "–" + clock(start + task.duration);
-    item.append(time, nameForTask(task) + (task.done ? " · Done" : ""));
-    button.append(item);
-  }
-  button.onclick = () => {
-    selectDate(date);
-    $("week").querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
-  };
-  return button;
-}
 
 function row(container, title, detail) {
   const box = document.createElement("div");
@@ -283,41 +244,17 @@ function renderFocusReview() {
 
 const workspace = taskWorkspace(() => state, commit, startButton);
 
+const calendar = calendarWorkspace(() => state, workspace.open);
+
 function render() {
   renderFocus();
   refreshChoices();
   renderGoal();
   renderCatalog();
   workspace.render();
-  renderCalendar();
+  calendar.render();
   renderSnapshot();
   renderFocusReview();
-}
-
-function renderCalendar() {
-  const selected = $("view").value || day();
-  $("view").value = selected;
-  const today = day();
-  const week = weekOf(state, selected);
-  $("week").replaceChildren(...week.map((entry) => dayButton(entry, selected, today)));
-  $("selected-day").textContent = "Schedule for " + selected;
-  $("calendar").replaceChildren();
-  for (const { task, start } of week.find((entry) => entry.date === selected).blocks) {
-    const box = row(
-      "calendar",
-      nameForTask(task),
-      "Until " + clock(start + task.duration) + (task.done ? " · Done" : ""),
-    );
-    const time = document.createElement("input");
-    time.type = "time";
-    time.value = clock(start);
-    time.setAttribute("aria-label", "Reschedule " + task.action);
-    time.onchange = () =>
-      commit(() => move(state, task.id, minutes(time.value)), null, $("calendar-message"));
-    box.prepend(time);
-  }
-  if (!$("calendar").children.length)
-    $("calendar").textContent = "No blocks scheduled.";
 }
 
 function actionTime(block) {
@@ -341,7 +278,7 @@ function renderHub(now) {
     ? active + (active === 1 ? " active element" : " active elements") : "Add an element";
 }
 
-$("hub-calendar").onclick = () => selectDate(day());
+$("hub-calendar").onclick = () => calendar.jump(day());
 let quickCapture = false;
 $("quick-capture").onclick = () => {
   quickCapture = true;
@@ -480,7 +417,7 @@ function linkedWork(element, tasks, expanded) {
       context.href = "#/calendar";
       context.textContent = status + " · " + block.date + " · " + clock(block.start);
       context.setAttribute("aria-label", context.textContent + " · View " + task.action + " in Calendar");
-      context.onclick = () => selectDate(block.date);
+      context.onclick = () => calendar.jump(block.date);
     } else {
       context.textContent = status + " · Unscheduled";
     }
@@ -600,7 +537,7 @@ function navigate(focus) {
     if (link.hash === route) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  if (route !== "#/tasks") $("task-dialog").close();
+  $("task-dialog").close();
   const heading = sections.get(route).querySelector("h1");
   document.title = heading.textContent + " · Sophia";
   updateTimer();
@@ -619,6 +556,7 @@ window.addEventListener("hashchange", () => navigate(true));
 function refreshAtMinute() {
   setTimeout(() => {
     workspace.refreshDay();
+    calendar.tick();
     renderSnapshot();
     renderFocusReview();
     refreshAtMinute();
@@ -629,6 +567,7 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     updateTimer();
     workspace.refreshDay();
+    calendar.tick();
     renderSnapshot();
     renderFocusReview();
   }

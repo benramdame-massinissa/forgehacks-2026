@@ -10,7 +10,8 @@ def exercise(browser, width):
     days = page.locator("#week button")
     today = page.locator('#week [aria-current="date"]')
     selected = page.locator('#week [aria-pressed="true"]')
-    time = page.get_by_label("Reschedule Attend design class")
+    time = page.locator("#task-start")
+    event = page.locator("#calendar .agenda-event").first
 
     def stored():
         return page.evaluate("localStorage['sophia.v1']")
@@ -18,10 +19,10 @@ def exercise(browser, width):
     initial = stored()
     date = view.input_value()
     expect(days).to_have_count(7)
-    expect(today).to_contain_text("Today")
-    expect(selected).to_contain_text("09:00–10:00")
+    assert "Today" in today.get_attribute("aria-label")
+    expect(event).to_contain_text("09:00–10:00")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    empty = days.filter(has_text="No blocks").first
+    empty = page.locator('#week [aria-label*="No blocks"]').first
     empty.click()
     assert view.input_value() != date
     expect(today).to_have_attribute("aria-pressed", "false")
@@ -29,10 +30,12 @@ def exercise(browser, width):
     today.press("Enter")
     expect(selected).to_be_focused()
     expect(view).to_have_value(date)
+    event.click()
     expect(time).to_have_value("09:00")
+    page.keyboard.press("Escape")
     view.fill("2026-03-08")
-    expect(days.first).to_contain_text("Mon, Mar 2")
-    expect(selected).to_contain_text("Sun, Mar 8")
+    assert "Monday, March 2," in days.first.get_attribute("aria-label")
+    assert "Sunday, March 8," in selected.get_attribute("aria-label")
     page.click("#next-week")
     expect(view).to_have_value("2026-03-15")
     page.click("#previous-week")
@@ -40,14 +43,18 @@ def exercise(browser, width):
     assert stored() == initial
     page.reload()
     assert stored() == initial
+    event.click()
     time.fill("10:30")
-    expect(selected).to_contain_text("10:30–11:30")
+    page.click("#save-task")
+    expect(event).to_contain_text("10:30–11:30")
     page.locator("nav").get_by_role("link", name="Todo").click()
     page.get_by_label("Complete Attend design class").check()
     page.locator("nav").get_by_role("link", name="Calendar").click()
     page.reload()
+    event.click()
     expect(time).to_have_value("10:30")
-    expect(selected).to_contain_text("Done")
+    page.keyboard.press("Escape")
+    expect(event).to_contain_text("Done")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.close()
     print(width, "week passed")

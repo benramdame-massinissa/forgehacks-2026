@@ -15,7 +15,12 @@ Alternatively, copy `.env.example` to a private local `.env`, fill in the two em
 
 Home brings together the local date, next scheduled action, 12-week goal and focus reviews. **Quick capture** focuses the Tasks capture field, preserving any draft. It sends nothing and creates nothing. The three shortcuts show unfinished tasks, today’s scheduled blocks and active PARA elements. The Calendar shortcut returns to today. The four top links (Home, Todo, Calendar and P.A.R.A) stay visible and remember the selected calendar day. Use the links or browser Back and Forward to switch sections. Guided capture drafts and proposal edits stay in memory while navigating. Leaving Tasks closes the quick editor. Reload keeps saved data and the selected section, and discards unvalidated drafts.
 
-**Calendar** shows a Monday–Sunday week. Move between weeks and select a day to view or reschedule its blocks. There is no month view.
+**Calendar** shows scheduled blocks in local time. Choose Month, Week (Monday–Sunday) or Day. Use the arrows, Today or the date picker to move around. The PARA filter includes historical links. Browsing, changing views and filtering stay in memory. Period totals reflect the filter, while conflict checks always include all blocks.
+
+- Select a date to read its agenda. On phones the week strip controls one full-width timeline and month dots lead to the selected date’s agenda. On larger screens, open **+ more** to see a busy day.
+- Choose **Add block**, click an empty month cell or press the selected month date again. In the time grid, click the upper or lower half of an hour for an hour or half-hour start. Keyboard users can Tab into the timeline, use arrow keys and press Enter. Adjust the proposed time to any minute in the editor.
+- Open a card to reschedule or change its task. Only **Add task** or **Save changes** commits. Escape cancels. Conflicts and times outside 08:00–20:00 are rejected. Archived links can be retained on existing tasks. New tasks use active elements only. Mark tasks done in Todo.
+- Calendar uses the same local tasks and blocks as Todo. There are no separate deadlines, drag-and-drop changes, recurring events or external synchronization.
 
 ### Tasks
 
@@ -67,7 +72,7 @@ The local `sophia.v1` record gains `focus.active` and an append-only `focus.sess
 
 ## No-key tests
 
-Run `sh tests/check.sh` from the repository root with port 8080 free for all Node and Chromium suites, including Tasks (`python3 tests/tasks_browser.py` also checks 768 and 1024 pixels), PARA management (`python3 tests/para_browser.py`), navigation and focus (`python3 tests/focus_browser.py`, `python3 tests/review_browser.py`, `python3 tests/weekly_browser.py`) at 1280 and 375 pixels. The script starts its own unconfigured server.
+Run `sh tests/check.sh` from the repository root with port 8080 free for all Node and Chromium suites, including Calendar and Tasks (`python3 tests/calendar_browser.py` and `python3 tests/tasks_browser.py` also check 768 and 1024 pixels), PARA management (`python3 tests/para_browser.py`), navigation and focus (`python3 tests/focus_browser.py`, `python3 tests/review_browser.py`, `python3 tests/weekly_browser.py`) at 1280 and 375 pixels. The script starts its own unconfigured server.
 
 Run `node --test` for US-1 regression and mocked HTTP tests. For browser tests install Python 3, Playwright for `python3` and system Chromium at `/usr/bin/chromium`.
 

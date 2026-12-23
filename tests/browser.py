@@ -25,7 +25,9 @@ with sync_playwright() as playwright:
         page.click("#review button")
         page.locator("nav").get_by_role("link", name="Calendar").click()
         page.get_by_role("heading", name="Calendar", exact=True).wait_for()
-        page.get_by_label("Reschedule Draft portfolio").fill("12:30")
+        page.locator("#calendar").get_by_text("Draft portfolio", exact=True).click()
+        page.fill("#task-start", "12:30")
+        page.click("#save-task")
         page.locator("nav").get_by_role("link", name="Todo").click()
         page.get_by_role("heading", name="Tasks", exact=True).wait_for()
         page.get_by_label("Complete Draft portfolio").check()
@@ -36,7 +38,7 @@ with sync_playwright() as playwright:
         assert page.get_by_label("Complete Draft portfolio").is_checked()
         page.locator("nav").get_by_role("link", name="Calendar").click()
         page.get_by_role("heading", name="Calendar", exact=True).wait_for()
-        assert page.get_by_label("Reschedule Draft portfolio").input_value() == "12:30"
+        assert "12:30" in page.inner_text("#calendar")
         assert "12:50" in page.inner_text("#calendar")
         page.locator("nav").get_by_role("link", name="Todo").click()
         page.get_by_role("heading", name="Tasks", exact=True).wait_for()
@@ -47,8 +49,8 @@ with sync_playwright() as playwright:
             const { progress } = await import("/domain.js");
             return progress(JSON.parse(localStorage.getItem("sophia.v1")), "studio");
         }""") == [1, 1]
-        for view in ["todo", "calendar"]:
-            assert page.locator(f"#{view} .row").count() == 3
+        assert page.locator("#todo .row").count() == 3
+        assert page.locator("#calendar .agenda-event").count() == 3
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print(width, "passed")
         page.close()
