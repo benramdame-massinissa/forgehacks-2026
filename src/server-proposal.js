@@ -1,4 +1,4 @@
-import { elements, durationOK, day, clock, schedule } from "./domain.js";
+import { activeGroups, captureElements, durationOK, day, clock, schedule } from "./domain.js";
 import { firstSlot, propose as offline } from "./proposal.js";
 
 export function exact(value, fields) {
@@ -7,9 +7,24 @@ export function exact(value, fields) {
     fields.every((key) => Object.hasOwn(value, key));
 }
 
-export function checkedDraft(value) {
+export function checkedCatalog(entries) {
+  const ids = new Set();
+  if (!Array.isArray(entries) || !entries.length || entries.length > 100)
+    throw Error("Invalid catalog size");
+  for (const e of entries) {
+    if (!exact(e, ["id", "name", "group"]) || !activeGroups.includes(e.group) ||
+        typeof e.id !== "string" || !/^[a-zA-Z0-9_-]{1,80}$/.test(e.id) || ids.has(e.id) ||
+        typeof e.name !== "string" || !e.name || e.name !== e.name.trim() ||
+        e.name.length > 80 || /[\x00-\x1f\x7f]/.test(e.name))
+      throw Error("Invalid catalog entry");
+    ids.add(e.id);
+  }
+  return entries;
+}
+
+export function checkedDraft(value, catalog) {
   if (!exact(value, ["elementId", "action", "duration"]) ||
-      !elements.some((e) => e.id === value.elementId) ||
+      !catalog.some((e) => e.id === value.elementId) ||
       !durationOK(value.duration) ||
       typeof value.action !== "string" || !value.action.trim() ||
       value.action.length > 250 || /[\x00-\x1f\x7f]/.test(value.action))
@@ -25,6 +40,7 @@ class ProposalFailure extends Error {
 }
 
 export async function propose({ raw, state, now }) {
+  const catalog = checkedCatalog(captureElements(state).map(({ id, name, group }) => ({ id, name, group })));
   const local = new Date(now);
   // Preserve wall time even when the server runs in another time zone.
   const time = day(local) + "T" + clock(local.getHours() * 60 + local.getMinutes());
@@ -35,7 +51,7 @@ export async function propose({ raw, state, now }) {
   const response = await fetch("/api/propose", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ raw, time, busy }),
+    body: JSON.stringify({ raw, time, busy, catalog }),
     signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) {
@@ -46,7 +62,7 @@ export async function propose({ raw, state, now }) {
   if (!exact(result, ["elementId", "action", "duration", "slot"]))
     throw Error("Invalid response");
   const { slot, ...fields } = result;
-  const draft = checkedDraft(fields);
+  const draft = checkedDraft(fields, catalog);
   const expected = firstSlot(state, draft.duration, local);
   if (!expected && slot === null) throw new ProposalFailure(["no-slot"]);
   if (!expected || !exact(slot, ["date", "start"]) ||
@@ -57,6 +73,7 @@ export async function propose({ raw, state, now }) {
 
 // Without a usable duration, only report a full calendar if even the minimum fails.
 export async function prepareReview(mode, input) {
+  if (!captureElements(input.state).length) return { draft: null, reasons: ["empty"] };
   if (mode === "manual") return { draft: null, reasons: [] };
   try {
     const draft = await (mode === "offline" ? offline : propose)(input);

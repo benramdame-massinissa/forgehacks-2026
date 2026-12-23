@@ -1,4 +1,4 @@
-import { captureElements, clock, day, durationOK, editTask, fits, minutes, schedule, toggle, validate } from "./domain.js";
+import { priorities, validDeadline, captureElements, clock, day, durationOK, editTask, fits, minutes, schedule, toggle, validate } from "./domain.js";
 import { firstSlot } from "./proposal.js";
 
 const $ = id => document.getElementById(id);
@@ -11,6 +11,21 @@ function node(tag, name, text) {
   item.className = name;
   item.textContent = text;
   return item;
+}
+
+export function badges(task, scheduled, today = day()) {
+  const box = node("span", "planning", "");
+  if (priorities.includes(task.priority))
+    box.append(node("span", "priority " + task.priority, task.priority + " priority"));
+  if (validDeadline(task.deadline)) {
+    const late = !task.done && task.deadline < today;
+    const due = !task.done && task.deadline === today;
+    box.append(node("span", late ? "late" : due ? "due-now" : "due",
+      due ? "Due today" : (late ? "Past due · " : "Due ") + format(task.deadline)));
+  }
+  if (validDeadline(task.deadline) && scheduled > task.deadline)
+    box.append(node("span", "warning", "Scheduled after deadline"));
+  return box;
 }
 
 export function taskWorkspace(read, commit, startButton) {
@@ -26,6 +41,8 @@ export function taskWorkspace(read, commit, startButton) {
 
   function proposal() {
     return {
+      deadline: $("task-due").value,
+      priority: $("task-priority").value,
       action: $("task-title").value,
       elementId: $("task-choice").value,
       duration: Number($("task-length").value),
@@ -43,6 +60,8 @@ export function taskWorkspace(read, commit, startButton) {
       : available ? "Available · Ends at " + clock(slot.start + duration)
       : "Choose a free slot within 08:00–20:00.";
     $("slot-note").classList.toggle("conflict", !available);
+    if ($("task-due").value && slot.date > $("task-due").value)
+      $("slot-note").textContent += " · Scheduled after deadline";
     suggestion = null;
     if (ok && !available && slot.date) {
       for (let start = Math.max(480, slot.start || 480); start + duration <= 1200; start++) {
@@ -80,6 +99,8 @@ export function taskWorkspace(read, commit, startButton) {
     $("task-heading").textContent = task ? "Edit task" : "New task";
     $("save-task").textContent = task ? "Save changes" : "Add task";
     $("save-task").disabled = !choices.length;
+    $("task-due").value = task?.deadline ?? "";
+    $("task-priority").value = task?.priority ?? "";
     $("task-title").value = task?.action ?? "";
     $("task-length").value = task?.duration ?? 30;
     apply(block ?? firstSlot(state, 30, new Date()));
@@ -150,7 +171,11 @@ export function taskWorkspace(read, commit, startButton) {
     const meta = node("span", "task-meta", "");
     const when = block ? (block.date === today ? "Today" : format(block.date)) + " · " + clock(block.start) : "Unscheduled";
     meta.append(node("span", "when", when), node("span", "length", task.duration + " min"), category);
-    edit.append(title, meta);
+    const flags = badges(task, block?.date, today);
+    const heading = node("span", "task-heading", "");
+    heading.append(title);
+    if (flags.childElementCount) heading.append(flags);
+    edit.append(heading, meta);
     item.append(check, edit);
     if (!task.done) {
       startButton(item, task);
@@ -211,12 +236,19 @@ export function taskWorkspace(read, commit, startButton) {
       section.dataset.group = name;
       if (done) section.open = expanded ?? (status === "done" || !!query || !!filter.value);
       const heading = node(done ? "summary" : "h2", "", name);
+      if (name === "Overdue") heading.classList.add("past-slot");
       heading.append(node("span", "", entries.length));
       section.append(heading);
       entries.sort((a, b) => {
         if (sort.value === "title") return a.task.action.localeCompare(b.task.action);
+        if (sort.value === "priority" && a.block?.date !== b.block?.date)
+          return (a.block?.date ?? "").localeCompare(b.block?.date ?? "");
+        const priority = priorities.indexOf(b.task.priority) - priorities.indexOf(a.task.priority);
+        const deadline = (a.task.deadline || "z").localeCompare(b.task.deadline || "z");
+        if (sort.value === "priority" && (priority || deadline)) return priority || deadline;
+        if (sort.value === "deadline" && (deadline || priority)) return deadline || priority;
         const delta = a.task.duration - b.task.duration;
-        if (sort.value !== "time" && delta) return sort.value === "short" ? delta : -delta;
+        if (["short", "long"].includes(sort.value) && delta) return sort.value === "short" ? delta : -delta;
         return (a.block?.date ?? "").localeCompare(b.block?.date ?? "") ||
           (a.block?.start ?? 0) - (b.block?.start ?? 0);
       });

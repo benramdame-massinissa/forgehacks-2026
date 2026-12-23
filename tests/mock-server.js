@@ -4,7 +4,8 @@ import { env, draft, reply } from "./mock.js";
 const server = planner({
   env,
   request: async (_, { body }) => {
-    const { input } = JSON.parse(body);
+    const { capture: input } = JSON.parse(JSON.parse(body).input);
+    if (input === "Prepare exhibition") return reply({ ...draft, action: "Select prints for opening night", elementId: "art" });
     if (input === "Network failure") throw Error("offline");
     if (input === "Invalid proposal") return reply({ ...draft, duration: 0 });
     return reply();

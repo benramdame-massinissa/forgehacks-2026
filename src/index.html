@@ -117,11 +117,12 @@
       <details id="assistant">
         <summary>✧ &nbsp; Guided capture <span>AI, offline or manual</span></summary>
         <div class="hero">
-        <label>Proposal mode<select id="mode">
-          <option value="ai">AI · Send capture to OpenAI</option>
+        <label>Proposal mode<select id="mode" aria-describedby="sharing">
+          <option value="ai">AI · OpenAI</option>
           <option value="manual">Manual · No network</option>
           <option value="offline">Offline demo · Rules only</option>
         </select></label>
+        <small id="sharing">AI sends your capture and active PARA names, groups and IDs to OpenAI.</small>
         <form id="capture">
           <input
             id="raw"
@@ -144,8 +145,18 @@
                 max="180"
                 required
             /></label>
-            <label>Date<input id="date" type="date" required /></label>
+            <label>Scheduled<input id="date" type="date" required /></label>
             <label>Start<input id="start" type="time" required /></label>
+          </div>
+          <div class="planning-fields">
+            <label>Deadline<input id="due" type="date" min="0001-01-01" max="9999-12-31"></label>
+            <label>Priority<select id="priority">
+              <option value="">None</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select></label>
+            <small>Optional · Deadlines don’t change your calendar slot.</small>
           </div>
           <p id="hint"></p>
           <button>Validate</button>
@@ -163,6 +174,8 @@
           <select id="task-element" aria-label="Filter by PARA element"></select>
           <select id="task-sort" aria-label="Sort within groups">
             <option value="time">Scheduled time</option>
+            <option value="deadline">Deadline first</option>
+            <option value="priority">Priority first</option>
             <option value="short">Shortest first</option>
             <option value="long">Longest first</option>
             <option value="title">Title A–Z</option>
@@ -202,6 +215,16 @@
           <span id="slot-note" role="status"></span>
           <button id="free-slot" type="button"></button>
         </fieldset>
+        <div class="planning-fields">
+          <label>Deadline<input id="task-due" type="date" min="0001-01-01" max="9999-12-31"></label>
+          <label>Priority<select id="task-priority">
+            <option value="">None</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select></label>
+          <small>Optional · Deadlines don’t change your calendar slot.</small>
+        </div>
         <div id="task-error" role="alert"></div>
         <div class="editor-foot">
           <button type="button" id="discard-task">Cancel</button>

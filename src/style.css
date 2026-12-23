@@ -748,7 +748,7 @@ kbd {
 }
 #task-dialog::backdrop { background: #06272080; backdrop-filter: blur(3px); }
 body:has(#task-dialog[open]) { overflow: hidden; }
-#task-form { display: grid; gap: 16px; grid-template-columns: 100%; }
+#task-form { display: grid; gap: 12px; grid-template-columns: 100%; }
 .editor-head h2 { font: 32px Georgia; }
 #task-form label, #task-form legend { font-size: 14px; font-weight: 600; min-width: 0; }
 #task-form input, #task-form select { font: 16px system-ui; height: 44px; }
@@ -1025,3 +1025,40 @@ body:has(#task-dialog[open]) { overflow: hidden; }
   #day[data-mode=week] .timed .cal-meta { display: block; }
   #day .short .cal-meta { display: none !important; }
 }
+
+/* Task commitments are independent of calendar placement. */
+.planning-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+.planning-fields small { grid-column: 1 / -1; color: #536961; font-size: 12px; }
+#review .planning-fields { margin-top: 12px; }
+.planning, .agenda-event > .planning {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+  font: 600 12px/1.5 system-ui;
+}
+.planning span { padding: 2px 7px; border-radius: 6px; background: #e7efec; color: #31534c; }
+.priority::first-letter { text-transform: uppercase; }
+.planning .high { background: #ffe4d7; color: #942f12; }
+.planning .medium, .planning .due-now { background: #fff0c8; color: #75530b; }
+.planning .late { background: #9c2141; color: white; }
+.past-slot::after { content: "Past scheduled blocks"; font: 500 12px system-ui; color: #536961; }
+.planning .warning { color: #854713; background: #fff2dd; border: 1px solid #e7b271; }
+#review .planning-fields small { color: #cde2d9; }
+#sharing { display: block; color: #d3e6dc; margin: -5px 0 16px; }
+.hero:has(#mode option:checked:not([value=ai])) #sharing { display: none; }
+#day .deadline-link {
+  padding: 6px 10px;
+  margin-left: 6px;
+  background: #ffecd6;
+  color: #833c0e;
+  font: 600 13px system-ui;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#task-dialog { max-height: 94dvh; }
+#task-form .planning-fields small { margin: 0; }
