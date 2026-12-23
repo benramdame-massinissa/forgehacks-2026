@@ -213,6 +213,28 @@
         </div>
       </details>
       <p role="alert" id="message"></p>
+      <details id="replan">
+        <summary>Find a better time <span>Offline rules</span></summary>
+        <p id="replan-empty" hidden>Add a deadline in the task editor to get suggestions for pending tasks. Finish active focus first.</p>
+        <div id="replan-form" hidden>
+          <label>Pending task<select id="replan-task"></select></label>
+          <h2 id="replan-title"></h2>
+          <strong id="replan-current"></strong>
+          <p id="replan-reason"></p>
+          <div class="slot-fields">
+            <label>New date<input type="date" id="replan-date"></label>
+            <label>Start<input type="time" id="replan-time"></label>
+            <output id="replan-feedback" role="status"></output>
+          </div>
+          <small>Only this calendar block will change. Your deadline stays the same.</small>
+          <div class="slot-actions">
+            <button id="replan-confirm">Confirm time</button>
+            <button id="replan-refresh">Refresh suggestion</button>
+            <button id="replan-dismiss">Dismiss</button>
+          </div>
+        </div>
+      </details>
+      <div id="replan-receipt" hidden><span id="replan-result" role="status"></span> <button id="replan-undo" hidden>Undo</button></div>
       <section class="agenda" aria-label="Task list">
         <div class="task-tools">
           <label class="find">

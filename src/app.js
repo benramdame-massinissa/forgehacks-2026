@@ -1,6 +1,7 @@
 import { lessons, guideChange, dailyLesson, cycle, reviseGoal, saveGuide, resourceId } from "./guide.js";
 import { notebook } from "./notebook.js";
-import { updateNotebook } from "./storage.js";
+import { planningPanel } from "./replan-panel.js";
+import { updatePlanner } from "./storage.js";
 import { calendarWorkspace } from "./calendar.js";
 import { taskWorkspace } from "./tasks.js";
 import {
@@ -539,10 +540,12 @@ function linkedWork(element, tasks, expanded) {
   return details;
 }
 
-const book = notebook($, () => state, change => {
-  state = updateNotebook(change);
+function applyUpdate(change) {
+  state = updatePlanner(change);
   render();
-});
+}
+const book = notebook($, () => state, applyUpdate);
+planningPanel($, () => load(localStorage, false), applyUpdate);
 const search = $("find-element");
 const linkedOnly = $("linked-only");
 search.oninput = renderCatalog;
