@@ -1,5 +1,6 @@
 import {
   dailyFocusReview,
+  weeklyFocusReview,
   focusDuration,
   elapsedSeconds,
   startFocus,
@@ -233,11 +234,32 @@ function renderFocus() {
 
 setInterval(updateTimer, 1000);
 
+function focusSummary({ counts, totalSeconds }) {
+  return focusDuration(totalSeconds) + " total · " + counts.completed + " completed · " +
+    counts.deferred + " deferred · " + counts.abandoned + " abandoned";
+}
+
+
 function renderFocusReview() {
-  const { rows, counts, totalSeconds } = dailyFocusReview(state, new Date());
+  const now = new Date();
+  const week = weeklyFocusReview(state, now);
+  $("weekly-empty").hidden = Object.values(week.counts).some(Boolean);
+  $("weekly-total").textContent = focusSummary(week);
+  $("weekly-days").replaceChildren(...week.days.map(entry => {
+    const item = document.createElement("li");
+    const date = document.createElement("time");
+    date.dateTime = entry.date;
+    date.textContent = dateLabel.format(new Date(entry.date + "T12:00"));
+    const summary = document.createElement("span");
+    summary.textContent = focusSummary(entry);
+    item.append(date, summary);
+    return item;
+  }));
+
+  const daily = dailyFocusReview(state, now);
+  const { rows } = daily;
   $("focus-total").textContent = rows.length
-    ? focusDuration(totalSeconds) + " total · " + counts.completed + " completed · " +
-      counts.deferred + " deferred · " + counts.abandoned + " abandoned"
+    ? focusSummary(daily)
     : "No focus sessions finished today yet.";
   $("focus-history").replaceChildren(...rows.map(row => {
     const item = document.createElement("li");
