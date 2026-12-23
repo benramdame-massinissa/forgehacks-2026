@@ -368,6 +368,7 @@
               <span id="note-info"></span>
               <button id="erase">Delete</button>
               <button id="revise">Edit</button>
+              <button id="file-note">File note</button>
               <button id="plan-note">Plan from note</button>
               <button id="save-note">Save note</button>
             </div>
@@ -389,6 +390,39 @@
       </dialog>
     </section>
   </main>
+  <dialog id="filing" aria-labelledby="file-heading">
+    <div class="plan-bar">
+      <div><small>SOPHIA / PARA</small><h2 id="file-heading">File note</h2></div>
+      <button id="dismiss-file" autofocus>Close</button>
+    </div>
+    <div class="file-content">
+      <div>
+        <small id="file-source"></small>
+        <h3 id="file-title"></h3>
+        <div id="file-excerpt"></div>
+      </div>
+      <div id="file-options">
+        <div class="file-match" aria-live="polite">
+          <small id="file-mode"></small>
+          <strong id="file-match"></strong>
+          <div id="file-reason"></div>
+        </div>
+        <div class="file-buttons">
+          <button id="file-ai">Ask AI</button>
+          <button id="file-next">Another suggestion</button>
+        </div>
+        <p>AI sends only this note’s title and full text, plus candidate names, groups and IDs to OpenAI. Offline suggestions stay here.</p>
+        <label>Move to<select id="file-target"></select></label>
+        <p>Linked tasks and calendar entries stay where they are.</p>
+        <div class="file-buttons">
+          <button id="file-approve">Confirm move</button>
+          <button id="file-reject">Reject</button>
+        </div>
+      </div>
+      <div role="status" id="file-status"></div>
+      <button id="undo-file" hidden>Undo move</button>
+    </div>
+  </dialog>
   <dialog id="note-plan" aria-labelledby="plan-heading">
     <div class="plan-bar">
       <div><small>SOPHIA  /  NOTEBOOK</small><h2 id="plan-heading">Plan from note</h2></div>

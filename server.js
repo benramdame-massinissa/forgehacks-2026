@@ -1,3 +1,4 @@
+import { checkFiling } from "./src/filing.js";
 import { checkInput, checkPlan } from "./src/note-plan.js";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -19,6 +20,19 @@ export async function generate(raw, catalog, options) {
   };
   return checkedDraft(await structured({ capture: raw, catalog }, schema,
     "Suggest one concrete English next action starting with a verb, at most 250 characters. Estimate whole minutes and choose the closest PARA element from the catalog by ID.", options), catalog);
+}
+
+export async function generateFiling(input, options) {
+  const { catalog } = checkInput(input);
+  const schema = {
+    type: "object", additionalProperties: false, required: ["elementId", "reason"],
+    properties: {
+      elementId: { type: "string", enum: catalog.map(e => e.id) },
+      reason: { type: "string", minLength: 10, maxLength: 240 },
+    },
+  };
+  return checkFiling(await structured(input, schema,
+    "Suggest one existing PARA notebook. Prefer a specific name match, then distinguish finite projects, ongoing areas and reference resources. Give one short English reason connecting concrete note evidence to that destination. Acknowledge weak fits. Never claim to have moved anything.", options), catalog);
 }
 
 export async function generatePlan(input, options) {
@@ -95,7 +109,7 @@ function calendar(input) {
 }
 
 const files = new Set(["/index.html", "/style.css", "/app.js", "/guide.js", "/domain.js",
-  "/proposal.js", "/server-proposal.js", "/storage.js", "/tasks.js", "/calendar.js", "/notes.js", "/notebook.js", "/note-plan.js", "/plan-panel.js"]);
+  "/proposal.js", "/server-proposal.js", "/storage.js", "/tasks.js", "/calendar.js", "/notes.js", "/notebook.js", "/note-plan.js", "/plan-panel.js", "/filing.js", "/filing-panel.js"]);
 
 export function planner(options) {
   return createServer(async (req, res) => {
@@ -109,7 +123,7 @@ export function planner(options) {
         res.setHeader("Content-Type", mime + "; charset=utf-8");
         return res.end(await readFile(new URL("./src" + path, import.meta.url)));
       }
-      if (req.method !== "POST" || !["/api/propose", "/api/note-plan"].includes(path))
+      if (req.method !== "POST" || !["/api/file-note", "/api/propose", "/api/note-plan"].includes(path))
         return res.writeHead(404).end();
       if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host) ||
           (req.headers.origin && req.headers.origin !== "http://" + req.headers.host) ||
@@ -122,10 +136,10 @@ export function planner(options) {
         if (body.length > 64000) return res.writeHead(413).end();
       }
       const input = JSON.parse(body);
-      if (path === "/api/note-plan") {
+      if (path === "/api/note-plan" || path === "/api/file-note") {
         checkInput(input);
         status = 503;
-        const result = await generatePlan(input, options);
+        const result = await (path === "/api/file-note" ? generateFiling : generatePlan)(input, options);
         res.setHeader("Content-Type", "application/json");
         return res.end(JSON.stringify(result));
       }
