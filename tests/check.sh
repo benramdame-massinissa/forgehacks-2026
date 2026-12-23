@@ -24,3 +24,4 @@ python3 tests/planning_browser.py
 python3 tests/collaborative_browser.py
 python3 tests/guide_browser.py
 python3 tests/filing_browser.py
+python3 tests/jury_browser.py
