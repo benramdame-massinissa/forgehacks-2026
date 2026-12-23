@@ -13,17 +13,19 @@ Alternatively, copy `.env.example` to a private local `.env`, fill in the two em
 
 ## Try it
 
-Two example blocks reserve class and volleyball time on first use. Choose a mode, enter “Draft my portfolio intro 25 min” and select Propose.
+Home shows only the next action and navigation. Use the links or browser Back and Forward to switch sections. Drafts and edits stay in memory while navigating. Reload keeps saved data and the selected section, and discards unvalidated drafts.
+
+Open **Tasks**. Two example blocks reserve class and volleyball time on first use. Choose a mode, enter “Draft my portfolio intro 25 min” and select Propose.
 
 - **AI** sends the capture to OpenAI through Sophia. The server supplies the fixed PARA choices. Only the local server receives the browser's wall time and occupied intervals for today and tomorrow. Task titles, notes and calendar data stay out of the model request.
 - **Manual** starts with your capture as the editable action. Choose a PARA element and minutes, then adjust the suggested time if needed.
 - **Offline demo** uses local keyword rules and defaults to 30 minutes. It makes no AI calls.
 
-Review the fields and click **Validate** once. Change the start in Day calendar, check the task in Todo and reload. The checked task keeps its calendar block. The number of projects stays the same.
+Review the fields and click **Validate** once. Change the start in **Calendar**, check the task in **Tasks** under Todo and reload. The checked task keeps its calendar block. The number of projects stays the same.
 
 ## PARA snapshot
 
-The four read-only cards count catalog elements stored in `sophia.v1.elements`. New planners and older records without a catalog start with the original five choices. Migration keeps task and block IDs unchanged. An empty catalog stays empty. Capturing a task never adds an element.
+The four read-only cards in **PARA** list and count catalog elements stored in `sophia.v1.elements`. New planners and older records without a catalog start with the original five choices. Migration keeps task and block IDs unchanged. An empty catalog stays empty. Capturing a task never adds an element.
 
 Each element counts in its own group unless flagged `archived`, in which case it counts only in Archives. Unknown groups without that flag are preserved but excluded from the four counts and capture choices. Missing task references display “Unknown element” in Todo. Archived entries remain available to existing tasks. The original “Past work” category remains selectable for compatibility unless explicitly flagged archived. The provider still uses its original classifications. Unavailable suggestions fall back to manual review.
 
@@ -39,8 +41,10 @@ Proposing saves nothing. Validate reloads the latest localStorage state and chec
 
 ## No-key tests
 
-Run `node --test` for US-1 regression and mocked HTTP tests. For browser tests install Python Playwright and system Chromium at /usr/bin/chromium.
+Run `sh tests/check.sh` from the repository root with port 8080 free for all Node and Chromium suites, including navigation at 1280 and 375 pixels. The script starts its own unconfigured server.
 
-1. Run `python tests/provider_browser.py` for a self-contained mock server and Chromium checks at 1280 and 375 pixels.
-2. With both variables unset, run `node start.js` and then `python tests/browser.py` in another terminal. This exercises the original browser flow through the no-key fallback. Use an unconfigured server to avoid paid requests.
-3. With the same unconfigured server running, run `python tests/snapshot_browser.py` for desktop and mobile snapshot checks, including legacy migration, a changed catalog across reloads, an empty zone and local scheduling in New York.
+Run `node --test` for US-1 regression and mocked HTTP tests. For browser tests install Python 3, Playwright for `python3` and system Chromium at `/usr/bin/chromium`.
+
+1. Run `python3 tests/provider_browser.py` for a self-contained mock server and Chromium checks at 1280 and 375 pixels.
+2. With both variables unset, run `node start.js` and then `python3 tests/browser.py` in another terminal. This exercises the original browser flow through the no-key fallback. Use an unconfigured server to avoid paid requests.
+3. With the same unconfigured server running, run `python3 tests/snapshot_browser.py` for desktop and mobile snapshot checks, including legacy migration, a changed catalog across reloads, an empty zone and local scheduling in New York.

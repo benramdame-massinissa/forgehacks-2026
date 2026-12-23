@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+node --test
+python3 tests/provider_browser.py
+env -i PATH="$PATH" node start.js > /dev/null &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+sleep 1
+kill -0 "$server"
+python3 tests/browser.py
+python3 tests/snapshot_browser.py
+python3 tests/navigation_browser.py

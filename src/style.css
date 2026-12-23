@@ -17,6 +17,7 @@ header,
   gap: 12px;
 }
 header {
+  flex-wrap: wrap;
   justify-content: space-between;
   margin-bottom: 24px;
 }
@@ -74,14 +75,10 @@ label > * {
   display: block;
   margin-top: 6px;
 }
-.fields,
-.columns {
+.fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: 16px;
   margin-top: 16px;
-}
-.fields {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
 }
 .row {
@@ -113,7 +110,7 @@ input:checked + div {
 #view {
   margin-bottom: 16px;
 }
-#message {
+[role="alert"] {
   color: #932f24;
 }
 @media (max-width: 540px) {
@@ -168,4 +165,41 @@ h3 {
     padding: 10px;
     font-size: 13px;
   }
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+nav a {
+  color: inherit;
+  padding: 10px 8px;
+  text-decoration: none;
+}
+nav a:hover,
+nav [aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+nav [aria-current] {
+  font-weight: bold;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.hero :focus-visible {
+  outline-color: white;
+}
+.hero:has(#review:not([hidden])) #capture button {
+  background: transparent;
+  color: white;
+  text-decoration: underline;
+}
+#view {
+  max-width: 14rem;
+}
+article > div {
+  margin-top: 8px;
 }
