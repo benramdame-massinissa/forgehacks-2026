@@ -203,3 +203,26 @@ nav [aria-current] {
 article > div {
   margin-top: 8px;
 }
+
+#goal {
+  margin-bottom: 20px;
+  overflow-wrap: anywhere;
+}
+#onboarding button {
+  margin-top: 16px;
+}
+#opening, #skip, #reopen {
+  background: transparent;
+  color: #35554b;
+  font-weight: normal;
+}
+#first-step {
+  border-left: 3px solid #87ac92;
+  padding-left: 12px;
+}
+@media (max-width: 540px) {
+  #onboarding .fields:last-of-type {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}

@@ -15,6 +15,31 @@
   <main>
     <section id="home">
       <h1 tabindex="-1">Home</h1>
+      <div id="goal">
+        <form id="onboarding" hidden autocomplete="off">
+          <h2>Set your 12-week goal</h2>
+          <div class="fields">
+            <label>What will you achieve?<input id="objective" required placeholder="Finish my portfolio" /></label>
+            <label>First action<input id="first-action" required placeholder="Choose three projects" /></label>
+          </div>
+          <div class="fields">
+            <label>PARA element<select id="first-element" required></select></label>
+            <label>Minutes<input id="first-duration" type="number" min="5" max="180" value="25" required /></label>
+            <label>Date<input id="first-date" type="date" required /></label>
+            <label>Start (08:00–20:00)<input id="first-start" type="time" required /></label>
+          </div>
+          <small id="element-note"></small>
+          <button>Confirm</button>
+          <button id="skip" type="button">Skip for now</button>
+          <button id="opening" type="button" hidden></button>
+        </form>
+        <a id="reopen" href="#/home" hidden>Set your 12-week goal</a>
+        <div id="goal-summary" hidden>
+          <h2></h2>
+          <p id="first-step"></p>
+        </div>
+        <div role="alert" id="goal-message"></div>
+      </div>
       <div id="next"></div>
     </section>
     <div id="tasks" hidden>
