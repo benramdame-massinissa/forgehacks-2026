@@ -8,6 +8,18 @@ Each approved action creates one linked task and reserves time for it. Focus rec
 
 **Hackathon scope.** The PARA method, the “second brain” concept and Massi and Jabran’s early product ideas all predate the hackathon. The initial commit (`5c30606`) contained only a README describing the project. During the hackathon, the team implemented the planner and its tests in this repository across US-1 through US-18. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
 
+## Plan my day · US-22
+
+Open **Todo → Plan my day**. Pick a local date. The panel starts on today, or tomorrow from 20:00. In a fresh demo, choose three days from today to try **Write up the listening comparison** and **Check peak levels in both recordings** at any hour. Previously saved demos keep their existing tasks until you reset the sample.
+
+Sophia considers pending tasks with a deadline, a valid duration and no active Focus session for that task. It offers unscheduled tasks and missed starts. Future bookings, even ones that need repair, stay with **Find a better time**. The editor and US-20 expect at most one block per task. Multiple linked blocks are reported and left untouched. Open **Not proposed** to see reasons.
+
+Up to five suggestions are ordered by earliest deadline, then higher priority, then task ID. The waiting count covers eligible tasks beyond the cap. Local dates include the entire due day, with planning limited to 08:00–20:00. A block can end at 20:00. Today's starts use the next whole minute or later. High priority takes the earliest fit. Other tasks prefer quarter-hour starts. Real bookings and proposed times reserve space, even when a booking is hidden by a calendar filter.
+
+Edit a date or time to check conflicts immediately. **Refresh** recalculates around your edits. A conflicting edit stays visible for correction. **Skip** hides a task until reload. **Approve** saves one time and refreshes the other proposals. A missed block moves in place. **Undo** in the same page session restores the previous block or removes the new one if the task and block still match and the old slot is safe. Focus history stays intact. Reloading or switching workspaces clears drafts, skips and undo controls. Browser storage checks catch stale selections and changes observed before saving, but local storage has no atomic cross-tab transaction.
+
+Run `node --test tests/day-plan.test.js` for the planning rules. With the local server running, `python3 tests/day_browser.py` exercises Todo through Calendar at desktop, phone and tablet sizes.
+
 ## Explore the demo workspace · US-21
 
 Choose **Open demo workspace** above Home during onboarding or later. A fresh planner opens the sample in one click. If you have personal changes, confirm the switch or cancel to stay where you are. Save drafts before switching because the page reloads.

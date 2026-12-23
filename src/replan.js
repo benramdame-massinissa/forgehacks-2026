@@ -32,23 +32,29 @@ export function suggest(state, choice, now = new Date()) {
   for (let offset = 0; offset <= state.blocks.length + 1; offset++) {
     const date = day(now, offset);
     if (date > task.deadline) break;
-    const busy = schedule(state, date, task.id);
-    const first = offset ? 480 : Math.max(480, timeNow(now) + 1);
-    let fallback;
-    for (let start = first; start + task.duration <= 1200; start++) {
-      const slot = { date, start };
-      if (same(block, slot) || !fits(busy, start, task.duration)) continue;
-      if (task.priority === "high" || start % 15 === 0) return slot;
-      fallback ??= slot;
-    }
-    if (fallback) return fallback;
+    const slot = suggestOn(state, choice, date, now);
+    if (slot) return slot;
   }
 }
 
-export function problem(state, choice, slot, now = new Date()) {
+export function suggestOn(state, { task, block }, date, now) {
+  if (!validDeadline(date) || date < day(now) || date > task.deadline) return;
+  const busy = schedule(state, date, task.id);
+  const first = date !== day(now) ? 480 : Math.max(480, timeNow(now) + 1);
+  let fallback;
+  for (let start = first; start + task.duration <= 1200; start++) {
+    const slot = { date, start };
+    if (same(block, slot) || !fits(busy, start, task.duration)) continue;
+    if (task.priority === "high" || start % 15 === 0) return slot;
+    fallback ??= slot;
+  }
+  if (fallback) return fallback;
+}
+
+export function problem(state, choice, slot, now = new Date(), restoringMissed = false) {
   const { task, block } = choice;
   if (!validDeadline(slot.date) || !Number.isInteger(slot.start)) return "Choose a date and time.";
-  if (passed(slot, now)) return "This time has passed. Choose a future start.";
+  if (!restoringMissed && passed(slot, now)) return "This time has passed. Choose a future start.";
   if (slot.date > task.deadline) return "Choose a day on or before the deadline.";
   if (same(block, slot)) return "Already scheduled here. Choose a different time.";
   if (slot.start < 480 || slot.start + task.duration > 1200) return "Stay within 08:00–20:00.";
@@ -76,11 +82,11 @@ export function confirmSlot(state, choice, slot, now = new Date()) {
     : [...state.blocks, next] };
 }
 
-export function undoSlot(state, { task, block, applied }, now = new Date()) {
+export function undoSlot(state, { task, block, applied, restoringMissed }, now = new Date()) {
   checkSelection(state, task, applied);
   if (!applied) throw Error("No change to undo.");
   if (block) {
-    const error = problem(state, { task, block: applied }, block, now);
+    const error = problem(state, { task, block: applied }, block, now, restoringMissed);
     if (error) throw Error(error);
   }
   return { ...state, blocks: block

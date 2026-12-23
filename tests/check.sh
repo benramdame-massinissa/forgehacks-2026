@@ -27,3 +27,4 @@ python3 tests/filing_browser.py
 python3 tests/jury_browser.py
 python3 tests/replan_browser.py
 python3 tests/demo_browser.py
+python3 tests/day_browser.py

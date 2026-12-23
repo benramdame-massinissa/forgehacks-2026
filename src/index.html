@@ -173,6 +173,33 @@
         </div>
         <button id="add-task" aria-haspopup="dialog" aria-keyshortcuts="Alt+N">＋ Add task <kbd>Alt N</kbd></button>
       </div>
+      <details id="day-plan">
+        <summary>Plan my day <span>Offline rules</span></summary>
+        <div class="daily-body">
+          <div class="daily-controls">
+            <label>Planning day<input type="date" id="daily-date"></label>
+            <button id="daily-refresh">Refresh</button>
+            <button id="daily-reset" hidden>Discard edits</button>
+          </div>
+          <p>Earliest deadline first, then higher priority. Local hours are 08:00–20:00, including the due day. Only approved times go on your calendar.</p>
+          <div id="daily-status" role="status" tabindex="-1"></div>
+          <div id="daily-history"></div>
+          <h2 id="daily-count"></h2>
+          <div id="daily-rows"></div>
+          <details id="daily-excluded"><summary></summary><ul></ul></details>
+        </div>
+      </details>
+      <template id="daily-card">
+        <article>
+          <h3></h3><p></p><small></small>
+          <div class="daily-controls">
+            <label>Date<input type="date"></label>
+            <label>Start<input type="time"></label>
+            <output role="status"></output>
+          </div>
+          <div class="daily-controls"><button>Approve</button><button>Skip</button></div>
+        </article>
+      </template>
       <details id="assistant">
         <summary>✧ &nbsp; Guided capture <span>AI, offline or manual</span></summary>
         <div class="hero">
