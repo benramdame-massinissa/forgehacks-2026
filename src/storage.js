@@ -34,3 +34,13 @@ export function load(storage = localStorage, initialize = true) {
     storage,
   );
 }
+
+// Keep even legacy fields untouched when writing a note.
+export function updateNotebook(change, storage = localStorage) {
+  const raw = storage.getItem(key);
+  if (!raw) throw Error("Planner unavailable. Reload to continue.");
+  const next = change(JSON.parse(raw));
+  if (storage.getItem(key) !== raw) throw Error("Planner changed. Try again.");
+  save(next, storage);
+  return load(storage, false);
+}

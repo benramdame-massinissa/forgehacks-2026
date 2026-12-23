@@ -1,3 +1,5 @@
+import { notebook } from "./notebook.js";
+import { updateNotebook } from "./storage.js";
 import { calendarWorkspace } from "./calendar.js";
 import { taskWorkspace } from "./tasks.js";
 import {
@@ -428,6 +430,10 @@ function linkedWork(element, tasks, expanded) {
   return details;
 }
 
+const book = notebook($, () => state, change => {
+  state = updateNotebook(change);
+  render();
+});
 const search = $("find-element");
 const linkedOnly = $("linked-only");
 search.oninput = renderCatalog;
@@ -451,6 +457,7 @@ function renderCatalog() {
   }
   const query = search.value.trim().toLowerCase();
   const filtered = query || linkedOnly.checked;
+  const hits = book.search(query, linkedOnly.checked ? links : null);
   let matches = 0;
   $("para").replaceChildren();
   const active = captureElements(state).length;
@@ -458,7 +465,7 @@ function renderCatalog() {
   for (const group of [...activeGroups, "Archives"]) {
     const archived = group === "Archives";
     const items = zoneElements(state, group).filter((e) =>
-      (!query || String(e.name).toLowerCase().includes(query)) &&
+      (!query || String(e.name).toLowerCase().includes(query) || hits.has(e.id)) &&
       (!linkedOnly.checked || links.has(e.id)));
     matches += items.length;
     if (filtered && !items.length) continue;
@@ -498,6 +505,7 @@ function renderCatalog() {
         button.onclick = () => archived ? archive(element, false) : openEditor(element);
         row.append(button);
       }
+      row.append(book.link(element));
       card.append(row);
     }
     if (!items.length) {
@@ -518,6 +526,7 @@ window.addEventListener("storage", (event) => {
   try {
     state = load(localStorage, false);
     render();
+    book.refresh();
   } catch {
     $("catalog-status").textContent = "Cannot refresh planner. Check browser storage.";
   }
@@ -531,6 +540,10 @@ const sections = new Map([
 ]);
 
 function navigate(focus) {
+  if ($("book").open && !book.close()) {
+    history.replaceState(null, "", "#/para");
+    return;
+  }
   const route = sections.has(location.hash) ? location.hash : "#/home";
   for (const [hash, section] of sections) section.hidden = hash !== route;
   for (const link of document.querySelectorAll("nav a")) {

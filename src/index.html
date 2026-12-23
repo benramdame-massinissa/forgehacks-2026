@@ -295,12 +295,49 @@
       <div id="catalog-tools">
         <label class="find">
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-          <input id="find-element" type="search" aria-label="Find an element" placeholder="Find an element">
+          <input id="find-element" type="search" aria-label="Search elements and notes" placeholder="Search elements and notes">
         </label>
         <label class="filter"><input type="checkbox" id="linked-only">With tasks</label>
       </div>
       <p id="matches" role="status"></p>
+      <div id="note-results"></div>
       <div id="para"></div>
+      <dialog id="book" aria-labelledby="book-name">
+        <div class="book-top">
+          <button id="leave-book">← PARA</button>
+          <div><span id="book-group"></span><h2 id="book-name"></h2></div>
+          <button id="new-note">＋ New note</button>
+        </div>
+        <div class="book-pages">
+          <div id="index">
+            <div class="book-line"><strong id="note-count"></strong>Recent first</div>
+            <input type="search" id="within-book" aria-label="Search this notebook" placeholder="Search this notebook">
+            <div id="entries"></div>
+          </div>
+          <div id="paper">
+            <div class="book-line">
+              <button id="back-index">← Notes</button>
+              <span id="note-info"></span>
+              <button id="erase">Delete</button>
+              <button id="revise">Edit</button>
+              <button id="save-note">Save note</button>
+            </div>
+            <div id="note-status" role="status"></div>
+            <div id="writing" hidden>
+              <input id="note-title" aria-label="Note title" placeholder="Untitled">
+              <div id="format" role="group" aria-label="Formatting">
+                <button title="Heading" aria-label="Heading">H</button>
+                <button title="Bullet list" aria-label="Bullet list">• ≡</button>
+                <button title="Bold" aria-label="Bold">B</button>
+                <button title="Highlight" aria-label="Highlight"><mark>Ab</mark></button>
+                <button id="preview">Preview</button>
+              </div>
+              <textarea id="note-body" aria-label="Note body" placeholder="Write an idea, a decision, a next step…"></textarea>
+            </div>
+            <div id="reading" tabindex="-1"></div>
+          </div>
+        </div>
+      </dialog>
     </section>
   </main>
   <script type="module" src="app.js"></script>
