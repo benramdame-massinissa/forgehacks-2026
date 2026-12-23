@@ -103,11 +103,14 @@ test("malformed duplicate past links are excluded and cannot replace a single se
   const state = { ...base, blocks: [block] };
   const { rows } = planDay(state, date, now);
   const duplicate = { ...base, blocks: [block, { ...block, id: "second", start: 510 }] };
+  const before = structuredClone(duplicate);
   const plan = planDay(duplicate, date, now);
   assert.deepEqual(ids(plan), ["b"]);
+  assert.equal(plan.excluded.length, 1);
+  assert.equal(plan.excluded[0].task.id, "a");
   assert.match(plan.excluded[0].reason, /Multiple blocks/);
   assert.throws(() => approveDay(duplicate, rows[0], rows, now), /changed/);
-  assert.equal(duplicate.blocks.length, 2);
+  assert.deepEqual(duplicate, before);
 });
 
 test("unscheduled undo restores eligibility and refuses repeat or active focus", () => {
