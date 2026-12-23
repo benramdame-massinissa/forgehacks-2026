@@ -6,7 +6,7 @@ A student can leave class with a useful idea in their notes, a separate to-do li
 
 Each approved action creates one linked task and reserves time for it. Focus records the time spent and the outcome for review.
 
-**Hackathon scope.** The initial commit (`5c30606`) contained only a README describing the project. US-1 through US-18 added the planner and its tests to this repository. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
+**Hackathon scope.** The PARA method, the “second brain” concept and Massi and Jabran’s early product ideas all predate the hackathon. The initial commit (`5c30606`) contained only a README describing the project. During the hackathon, the team implemented the planner and its tests in this repository across US-1 through US-18. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
 
 ## Run locally
 
@@ -21,19 +21,19 @@ Alternatively, copy `.env.example` to a private local `.env`, fill in the two em
 
 ## Offline jury walkthrough · US-19
 
-**Target: under three minutes.** These are rehearsal budgets, not measured durations. Start the server without either OpenAI variable and open Home in a fresh browser profile. Keep the two example tasks. Copy the note below before presenting. The walkthrough uses local rules and browser storage throughout. Skip **Ask AI** and **Generate with OpenAI**.
+**Allow about 150 seconds.** The estimates below are for rehearsal. The walkthrough has not been timed. Start the server without either OpenAI variable and open Home in a fresh browser profile. Keep the two example tasks. Copy the note below before presenting. The walkthrough uses local rules and browser storage throughout. Skip **Ask AI** and **Generate with OpenAI**.
 
 ```text
 Keep these references for the ecology thesis.
 - Review the North Sea field guide
 ```
 
-1. **Goal · 25 seconds.** “I’m working toward a 12-week outcome.” Enter **Finish my ecology thesis** and **Choose a coastal site**. Keep the suggested opening and choose **Confirm**.
+1. **Goal · 20 seconds.** “I’m working toward a 12-week outcome.” Enter **Finish my ecology thesis** and **Choose a coastal site**. Keep the suggested opening and choose **Confirm**.
 2. **Capture · 30 seconds.** In **P.A.R.A**, open the notes count beside **Classes**. Choose **＋ New note**, title it **Tidal pools · Reading list**, paste the two lines above and **Save note**.
 3. **Filing · 25 seconds.** Choose **File note**. “Sophia suggests Reading list. I decide where the note lives.” Show **Confirm move**, then **Undo move** before closing the receipt. Choose **Close**. The note is back in Classes.
 4. **Plan · 30 seconds.** Choose **Plan from note → Preview offline**. “The bullet becomes a proposed action. I can still edit it.” Point out the scheduled day, start and 30 minutes. Choose **Approve** once, then **Close** and **← PARA** to leave both dialogs.
-5. **Verify · 25 seconds.** In **Todo**, find **Review the North Sea field guide**. Open **Calendar** and select the proposed day in the date picker if needed. Show the matching agenda entry. Late in the day the next opening may be tomorrow.
-6. **Focus and review · 30 seconds.** Return to **Todo** and start **Focus** on that action (triangle on phones). End the demonstration session with **Completed — mark task done**. On **Home**, show **Today's focus review** and expand **This week’s focus review**. “The log records actual elapsed time. The 30 minutes were the plan.”
+5. **Verify · 20 seconds.** In **Todo**, find **Review the North Sea field guide**. Open **Calendar** and select the proposed day in the date picker if needed. Show the matching agenda entry. Late in the day the next opening may be tomorrow.
+6. **Focus and review · 25 seconds.** Return to **Todo** and start **Focus** on that action (triangle on phones). End the demonstration session with **Completed — mark task done**. On **Home**, show **Today's focus review** and expand **This week’s focus review**. “The log records actual elapsed time. The 30 minutes were the plan.”
 
 For another run, use a new profile. Repeating an approved suggestion from the same note revision is suppressed. Keep the bullet on its own line. If you miss the undo receipt, open the moved note in Reading list and file it back to Classes manually.
 
