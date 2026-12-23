@@ -44,11 +44,21 @@ Review the fields and click **Validate** once. Change the start in **Calendar**,
 
 ## PARA workspace
 
-Choose **New element** in PARA, enter a name (1–80 characters after trimming), and select Projects, Areas or Resources. **Manage** lets you rename, move or archive an element. Enter saves and Escape cancels. Search by element name or turn on **With tasks** to narrow the cards. Group counts follow the filter. Expand a completion count to see linked actions, including archived history, and open their scheduled day in Calendar. **Restore** returns an archived element to its last active group. There is no deletion.
+Choose **New element** in PARA, enter a name (1–80 characters after trimming), and select Projects, Areas or Resources. **Manage** lets you rename, move or archive an element. Enter saves and Escape cancels. Search by element name or turn on **With tasks** to narrow the cards. Group counts follow the filter. Expand a completion count to see linked actions, including archived history, and open their scheduled day in Calendar. **Restore** returns an archived element to its last active group. Elements cannot be deleted.
 
 Elements stay in `sophia.v1.elements`. New planners and older records without a catalog start with the original five entries. An empty catalog stays empty. Archiving sets the existing archive flag and preserves the ID and group. Existing tasks remain readable, reschedulable and completable. Goal and block links stay intact. Legacy “Past work” has no recorded active group, so it remains read-only in Archives. Unknown groups are preserved and appear only when flagged archived. Missing references display “Unknown element” in Todo.
 
 Capture review and onboarding offer active elements only. Both AI and offline suggestions use current custom elements, including renames and group changes. An empty catalog skips the request and prompts you to create or restore an element. Sophia reloads browser storage before and after a proposal and checks the active catalog again at confirmation. Unknown IDs and stale proposals fall back to manual entry with the raw capture intact.
+
+### Notebooks
+
+Open the note count on any element to see recent notes, or search PARA by title, body or element name and open a result directly. **With tasks** limits results to elements with linked tasks. On a phone, use **← Notes** to return to the list. Search within the notebook once it has multiple notes.
+
+Choose **New note** or **Edit**. Both title and body require nonblank text. The toolbar inserts plain-text formatting. Start lines with `# ` for a heading or `- ` for a bullet, and surround text with `**bold**` or `==highlight==`. Preview interprets these simple, non-nested markers. HTML stays text. Ctrl/Cmd+B marks selected text and Ctrl/Cmd+S saves. Save keeps spaces and line breaks as entered in the browser fields. Cancel, Escape and in-app navigation ask before discarding changes. Reload and tab close request the browser’s native warning, which browsers may suppress. Drafts are in memory until saved.
+
+The first save adds a `notes` array to `sophia.v1`. Each record has an independent ID, stable `elementId`, title, body and creation/update times in epoch milliseconds. Notes move with renamed and reclassified elements. Archived notebooks are readable and searchable. Restore the element to write or delete again. Legacy archives without an active group remain read-only. Confirming **Delete** permanently removes only that note. Notes never enter capture requests or leave browser storage through the notebook.
+
+Writes reload the planner and compare the original note before applying changes. A stale save leaves the draft available to copy. Local storage has no atomic cross-tab transaction, so avoid simultaneous writes from multiple tabs.
 
 ## Home snapshot
 
@@ -74,7 +84,7 @@ The local `sophia.v1` record gains `focus.active` and an append-only `focus.sess
 
 ## No-key tests
 
-Run `sh tests/check.sh` from the repository root with port 8080 free for all Node and Chromium suites, including Calendar and Tasks (`python3 tests/calendar_browser.py` and `python3 tests/tasks_browser.py` also check 768 and 1024 pixels), PARA management (`python3 tests/para_browser.py`), navigation and focus (`python3 tests/focus_browser.py`, `python3 tests/review_browser.py`, `python3 tests/weekly_browser.py`) at 1280 and 375 pixels. The script starts its own unconfigured server. The connected planning suite (`python3 tests/planning_browser.py`) starts a separate mock provider and checks 375, 768, 1024 and 1280 pixels. Set `SOPHIA_SHOTS` to an existing directory outside the repository to save synthetic desktop and mobile captures.
+Run `sh tests/check.sh` from the repository root with port 8080 free for all Node and Chromium suites, including Calendar and Tasks (`python3 tests/calendar_browser.py` and `python3 tests/tasks_browser.py` also check 768 and 1024 pixels), notebooks at 375, 768 and 1280 pixels (`python3 tests/notes_browser.py`), PARA management (`python3 tests/para_browser.py`), navigation and focus (`python3 tests/focus_browser.py`, `python3 tests/review_browser.py`, `python3 tests/weekly_browser.py`) at 1280 and 375 pixels. The script starts its own unconfigured server. The connected planning suite (`python3 tests/planning_browser.py`) starts a separate mock provider and checks 375, 768, 1024 and 1280 pixels. Set `SOPHIA_SHOTS` to an existing directory outside the repository to save synthetic desktop and mobile captures.
 
 Run `node --test` for US-1 regression and mocked HTTP tests. For browser tests install Python 3, Playwright for `python3` and system Chromium at `/usr/bin/chromium`.
 
