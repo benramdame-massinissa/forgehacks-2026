@@ -1457,4 +1457,5 @@ body:has(#book[open]) { overflow: hidden; }
 #daily-rows .invalid { color: #963922; }
 #daily-status { font-weight: 600; }
 #daily-history div { padding: 8px 0; border-bottom: 1px solid #bddbd1; }
+#daily-history button:disabled { opacity: .5; cursor: default; }
 #day-plan #daily-excluded summary { padding-left: 0; }

@@ -62,7 +62,7 @@ test("missed block preserves identity and journal, duplicate and unsafe undo ref
   const { rows } = planDay(state, date, now);
   const next = approveDay(state, rows[0], rows, now);
   assert.deepEqual(next, { ...state, blocks: [{ ...block, start: 543 }] });
-  const receipt = { ...rows[0], applied: next.blocks[0], restoringMissed: true };
+  const receipt = { ...rows[0], applied: next.blocks[0], restoreOriginal: true };
   assert.deepEqual(undoSlot(next, receipt, now), state);
   assert.throws(() => undoSlot(state, receipt, now), /changed/);
   assert.throws(() => undoSlot({ ...next, blocks: [...next.blocks, { ...block, taskId: "b" }] }, receipt, now), /Conflicts/);
@@ -72,8 +72,8 @@ test("missed block preserves identity and journal, duplicate and unsafe undo ref
   }
 });
 
-test("future misplaced, done, focus, invalid and overdue tasks stay out", () => {
-  const state = { tasks: [task("future"), task("active"), { ...task("done"), done: true },
+test("valid future, done, focus, invalid and overdue tasks stay out", () => {
+  const state = { tasks: [task("future", "high", tomorrow), task("active"), { ...task("done"), done: true },
     task("late", "low", day(now, -1)), { ...task("bad"), duration: 0 }, task("missing", "low", "")],
     blocks: [{ taskId: "future", date: tomorrow, start: 600 }], focus: { active: { taskId: "active" } } };
   const plan = planDay(state, date, now);
@@ -121,4 +121,35 @@ test("unscheduled undo restores eligibility and refuses repeat or active focus",
   assert.deepEqual(ids(planDay(restored, date, now)), ["a", "b"]);
   assert.throws(() => undoSlot(restored, receipt, now), /changed/);
   assert.throws(() => undoSlot({ ...next, focus: { active: { taskId: "a" } } }, receipt, now), /changed/);
+});
+
+test("late future block moves once, restores exactly, and never displaces another booking", () => {
+  const block = { id: "late", taskId: "a", date: tomorrow, start: 600 };
+  const state = { ...base, blocks: [block] };
+  const { rows } = planDay(state, date, now);
+  assert.equal(rows[0].issue, "After deadline");
+  const next = approveDay(state, rows[0], rows, now);
+  assert.deepEqual(next.blocks, [{ ...block, date, start: 543 }]);
+  const receipt = { ...rows[0], applied: next.blocks[0], restoreOriginal: true };
+  const busy = { ...next, blocks: [...next.blocks, { ...block, id: "other", taskId: "b" }] };
+  const before = structuredClone(busy);
+  assert.throws(() => undoSlot(busy, receipt, now), /Conflicts/);
+  assert.deepEqual(busy, before);
+  assert.deepEqual(undoSlot(next, receipt, now), state);
+});
+
+test("future conflict must still exist on approval and must be resolved before undo", () => {
+  const original = { id: "one", taskId: "a", date, start: 660 };
+  const other = { id: "two", taskId: "b", date, start: 670 };
+  const state = { ...base, blocks: [original, other] };
+  const { rows } = planDay(state, date, now);
+  assert.equal(rows[0].issue, "Conflict");
+  const free = { ...state, blocks: [original] };
+  assert.throws(() => approveDay(free, rows[0], rows, now), /changed/);
+  const next = approveDay(state, rows[0], rows, now);
+  assert.deepEqual(next.blocks, [{ ...original, start: 543 }, other]);
+  assert.deepEqual(ids(planDay(next, date, now)), []);
+  const receipt = { ...rows[0], applied: next.blocks[0], restoreOriginal: true };
+  assert.throws(() => undoSlot(next, receipt, now), /Conflicts/);
+  assert.deepEqual(undoSlot({ ...next, blocks: [next.blocks[0]] }, receipt, now), free);
 });

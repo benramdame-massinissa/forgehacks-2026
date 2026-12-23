@@ -7,6 +7,10 @@ function order({ task: a }, { task: b }) {
     (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
+function replaceable(issue) {
+  return ["Start passed", "After deadline", "Conflict"].includes(issue);
+}
+
 export function planDay(state, date, now, skipped = new Set(), edits = new Map()) {
   const rows = [], excluded = [];
   let remaining = 0;
@@ -16,7 +20,7 @@ export function planDay(state, date, now, skipped = new Set(), edits = new Map()
   for (const choice of choices) {
     const id = choice.task.id;
     const slot = edits.get(id);
-    if (!slot || skipped.has(id) || (choice.block && choice.issue !== "Start passed") ||
+    if (!slot || skipped.has(id) || (choice.block && !replaceable(choice.issue)) ||
         state.blocks.filter(b => b.taskId === id).length > 1) continue;
     pinned.set(id, slot);
     if (!problem(state, choice, slot, now)) draft.blocks.push({ ...slot, taskId: id });
@@ -34,7 +38,7 @@ export function planDay(state, date, now, skipped = new Set(), edits = new Map()
     let reason;
     if (skipped.has(task.id)) reason = "Skipped this session";
     else if (state.blocks.filter(b => b.taskId === task.id).length > 1) reason = "Multiple blocks • Review in Calendar";
-    else if (block && issue !== "Start passed") reason = issue ? issue + " • Use Find a better time" : "Already scheduled";
+    else if (block && !replaceable(issue)) reason = issue ? issue + " • Use Find a better time" : "Already scheduled";
     else if (pinned.has(task.id)) {
       rows.push({ ...choice, slot: pinned.get(task.id), edited: true });
       reserved--;
@@ -69,6 +73,11 @@ export function dayProblem(state, row, rows, now) {
 
 export function approveDay(state, row, rows, now) {
   const next = confirmSlot(state, row, row.slot, now);
+  if (row.block) {
+    const current = candidates(state, now).find(c => c.task.id === row.task.id);
+    if (!replaceable(current?.issue) || current.issue !== row.issue)
+      throw Error("Schedule changed. Refresh before replacing a block.");
+  }
   const error = dayProblem(state, row, rows, now);
   if (error) throw Error(error);
   return next;

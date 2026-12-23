@@ -17,11 +17,17 @@ export function dayPanel($, read, apply) {
     undo.textContent = "Undo";
     undo.setAttribute("aria-label", "Undo scheduling " + row.task.action);
     line.append(row.task.action + " · " + applied.date + " at " + clock(applied.start) + " ", undo);
-    $("daily-history").prepend(line);
+    const history = $("daily-history");
+    const previous = history.querySelector("button");
+    if (previous) previous.disabled = true;
+    if (row.issue === "After deadline") line.append(" Undo restores the original late block.");
+    history.prepend(line);
     undo.onclick = () => {
+      if (history.firstElementChild !== line) return;
       try {
-        apply(state => undoSlot(state, { ...row, applied, restoringMissed: true }));
+        apply(state => undoSlot(state, { ...row, applied, restoreOriginal: true }));
         line.remove();
+        if (previous) previous.disabled = false;
         refresh("Original schedule restored.");
       } catch (error) {
         report("Cannot undo. " + error.message);
@@ -65,7 +71,7 @@ export function dayPanel($, read, apply) {
       const output = card.querySelector("output");
       card.setAttribute("aria-label", task.action);
       card.querySelector("h3").textContent = task.action;
-      card.querySelector("p").textContent = (block ? "Move missed block from " + block.date + " at " + clock(block.start)
+      card.querySelector("p").textContent = (block ? row.issue + " · Replace block on " + block.date + " at " + clock(block.start)
         : "Unscheduled") + " · Due " + task.deadline + " · " +
         (task.priority ? task.priority + " priority" : "No priority") + " · " + task.duration + " min";
       const reason = card.querySelector("small");

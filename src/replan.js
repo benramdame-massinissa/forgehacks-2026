@@ -51,11 +51,11 @@ export function suggestOn(state, { task, block }, date, now) {
   if (fallback) return fallback;
 }
 
-export function problem(state, choice, slot, now = new Date(), restoringMissed = false) {
+export function problem(state, choice, slot, now = new Date(), restoreIssue = "") {
   const { task, block } = choice;
   if (!validDeadline(slot.date) || !Number.isInteger(slot.start)) return "Choose a date and time.";
-  if (!restoringMissed && passed(slot, now)) return "This time has passed. Choose a future start.";
-  if (slot.date > task.deadline) return "Choose a day on or before the deadline.";
+  if (restoreIssue !== "Start passed" && passed(slot, now)) return "This time has passed. Choose a future start.";
+  if (restoreIssue !== "After deadline" && slot.date > task.deadline) return "Choose a day on or before the deadline.";
   if (same(block, slot)) return "Already scheduled here. Choose a different time.";
   if (slot.start < 480 || slot.start + task.duration > 1200) return "Stay within 08:00–20:00.";
   const conflict = schedule(state, slot.date, task.id).find(b => !fits([b], slot.start, task.duration));
@@ -82,11 +82,11 @@ export function confirmSlot(state, choice, slot, now = new Date()) {
     : [...state.blocks, next] };
 }
 
-export function undoSlot(state, { task, block, applied, restoringMissed }, now = new Date()) {
+export function undoSlot(state, { task, block, applied, issue, restoreOriginal }, now = new Date()) {
   checkSelection(state, task, applied);
   if (!applied) throw Error("No change to undo.");
   if (block) {
-    const error = problem(state, { task, block: applied }, block, now, restoringMissed);
+    const error = problem(state, { task, block: applied }, block, now, restoreOriginal ? issue : "");
     if (error) throw Error(error);
   }
   return { ...state, blocks: block
