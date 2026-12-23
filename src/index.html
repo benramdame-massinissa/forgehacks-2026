@@ -6,6 +6,7 @@
   <link rel="stylesheet" href="style.css" />
   <header>
     <strong>Sophia</strong>
+    <span id="workspace-name">Personal workspace</span>
     <svg width="0" height="0" aria-hidden="true">
       <defs>
         <path id="house" d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/>
@@ -21,6 +22,16 @@
       <a href="#/para"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#grid"/></svg>P.A.R.A</a>
     </nav>
   </header>
+    <aside id="workspace">
+      <span id="workspace-copy">Explore a student sample with its own notes, tasks and calendar.</span>
+      <details id="demo-options" hidden>
+        <summary>Reset demo</summary>
+        <button id="reset-demo">Reload sample</button>
+        <button id="empty-demo">Start empty</button>
+      </details>
+      <button id="switch-workspace">Open demo workspace</button>
+      <span role="alert" id="workspace-error"></span>
+    </aside>
   <main>
     <section id="home">
       <div class="today">

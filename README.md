@@ -8,6 +8,16 @@ Each approved action creates one linked task and reserves time for it. Focus rec
 
 **Hackathon scope.** The PARA method, the “second brain” concept and Massi and Jabran’s early product ideas all predate the hackathon. The initial commit (`5c30606`) contained only a README describing the project. During the hackathon, the team implemented the planner and its tests in this repository across US-1 through US-18. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
 
+## Explore the demo workspace · US-21
+
+Choose **Open demo workspace** above Home during onboarding or later. A fresh planner opens the sample in one click. If you have personal changes, confirm the switch or cancel to stay where you are. Save drafts before switching because the page reloads.
+
+Try **P.A.R.A → Campus sound map** to read the recording brief. Find the library recording on the calendar, then use Todo to replan **Write up the listening comparison**. Home shows a sample completed Focus session. Dates follow the local day when you first open or explicitly reload the sample.
+
+**Return to personal workspace** takes one click. Sophia keeps the personal planner in `sophia.v1` and edits the sample in `sophia.demo.v1`. Isolation avoids replacing personal data or relying on a backup to recover it. The active choice lives in this tab’s session storage. Reloading or reopening the demo keeps your edits. Tabs on the same origin share saved demo content.
+
+Under **Reset demo**, confirm **Reload sample** for fresh dates or **Start empty** for a blank demo. These actions discard demo edits permanently. Clearing site data removes local workspaces. Opening and resetting the example require no account or provider call.
+
 ## Run locally
 
 Use Node 22.18+ and run `node start.js` from the repository root. Open http://127.0.0.1:8080. This single process serves the page and `POST /api/propose` on loopback. No npm dependencies or credentials are required for manual entry or the offline demo.

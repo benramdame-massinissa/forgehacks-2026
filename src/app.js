@@ -27,13 +27,76 @@ import {
 } from "./domain.js";
 import { prepareReview } from "./server-proposal.js";
 import { firstSlot } from "./proposal.js";
-import { load, save } from "./storage.js";
+import { demoPlanner } from "./demo.js";
+import { load, save, starterPlanner, personalKey, key, inDemo, modeKey, demoKey } from "./storage.js";
 
 const $ = (id) => document.getElementById(id);
 const message = $("message");
+const switcher = $("switch-workspace");
+if (inDemo === null) {
+  $("workspace-name").textContent = "Workspace unavailable";
+  $("workspace-error").textContent = "Allow browser storage and reload to open your planner.";
+  switcher.disabled = true;
+  document.querySelector("main").hidden = true;
+  throw Error("Workspace unavailable");
+}
+if (inDemo) {
+  $("focus-review").querySelector("h2").textContent = "Today’s focus review · Sample workspace";
+  $("workspace-name").textContent = "Demo workspace";
+  $("workspace-name").classList.add("sample");
+  $("workspace-copy").textContent = "Sample planner and Focus history. Edits stay in this demo.";
+  switcher.textContent = "Return to personal workspace";
+  $("demo-options").hidden = false;
+  $("reset-demo").onclick = () => replaceDemo("Reload today’s sample", () => demoPlanner());
+  $("empty-demo").onclick = () => replaceDemo("Empty the demo", () => ({
+    elements: [], tasks: [], blocks: [], notes: [], focus: { active: null, sessions: [] },
+  }));
+
+  function replaceDemo(action, build) {
+    if (!confirm(action + "? This discards demo edits only. Personal data stays unchanged.")) return;
+    try {
+      localStorage.setItem(demoKey, JSON.stringify(build()));
+      restart();
+    } catch {
+      $("workspace-error").textContent = "Cannot reset demo. Check browser storage.";
+    }
+  }
+}
+
+function restart() {
+  history.replaceState(null, "", "#/home");
+  location.reload();
+}
+
+switcher.onclick = () => {
+  try {
+    if (inDemo) {
+      // Verify the destination is readable before changing the tab marker.
+      JSON.parse(localStorage.getItem(personalKey));
+      sessionStorage.removeItem(modeKey);
+    } else {
+      const personal = localStorage.getItem(key);
+      if (personal && personal !== JSON.stringify(starterPlanner()) &&
+          !confirm("Open the separate demo workspace? Saved personal data stays here. Unsaved drafts will close.")) return;
+      const existing = localStorage.getItem(demoKey);
+      if (existing === null) localStorage.setItem(demoKey, JSON.stringify(demoPlanner()));
+      else JSON.parse(existing);
+      try {
+        sessionStorage.setItem(modeKey, "demo");
+      } catch (error) {
+        if (existing === null) localStorage.removeItem(demoKey);
+        throw error;
+      }
+    }
+    restart();
+  } catch {
+    $("workspace-error").textContent = "Cannot open workspace. Check browser storage.";
+  }
+};
+
 let state;
 try {
-  state = load();
+  state = load(localStorage, !inDemo);
 } catch {
   $("home").replaceChildren("Cannot open planner. Check browser storage.");
   throw Error($("home").textContent);
@@ -634,7 +697,7 @@ function renderCatalog() {
 }
 render();
 window.addEventListener("storage", (event) => {
-  if (event.key !== "sophia.v1") return;
+  if (event.key !== key) return;
   try {
     state = load(localStorage, false);
     render();
