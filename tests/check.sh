@@ -16,3 +16,4 @@ python3 tests/smoke_browser.py
 python3 tests/focus_browser.py
 python3 tests/review_browser.py
 python3 tests/weekly_browser.py
+python3 tests/para_browser.py
