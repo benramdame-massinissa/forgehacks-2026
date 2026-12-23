@@ -322,20 +322,29 @@ button:disabled {
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
-#focus-total, #focus-history span {
+#focus-total, #focus-history span, #weekly-days span {
   color: #48635e;
   font-size: 15px;
 }
-#focus-history {
+#focus-history, #weekly-days {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-#focus-history li {
+#focus-history li, #weekly-days li {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 16px;
   padding: 8px 0;
   border-top: 1px solid #dce5df;
+}
+
+#weekly-review {
+  margin-top: 16px;
+}
+#weekly-review summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 600;
 }

@@ -185,25 +185,46 @@ export function normalizeFocus(focus) {
   return { active: null, sessions };
 }
 
+function focusTotals() {
+  return { counts: { completed: 0, deferred: 0, abandoned: 0 }, totalSeconds: 0 };
+}
+
+function addSession(totals, session) {
+  totals.counts[session.outcome]++;
+  totals.totalSeconds += session.actualSeconds;
+}
+
+export function weeklyFocusReview(state, now) {
+  // Use the calendar's local dates independently of scheduled blocks.
+  const days = weekOf({ blocks: [] }, day(now)).map(({ date }) => ({ date, ...focusTotals() }));
+  const byDate = new Map(days.map(entry => [entry.date, entry]));
+  const totals = focusTotals();
+  for (const session of normalizeFocus(state?.focus).sessions) {
+    const entry = byDate.get(day(new Date(session.endedAt)));
+    if (!entry) continue;
+    addSession(entry, session);
+    addSession(totals, session);
+  }
+  return { days, ...totals };
+}
+
 export function dailyFocusReview(state, now) {
   const today = day(now);
   const titles = new Map((Array.isArray(state?.tasks) ? state.tasks : [])
     .map(task => [task?.id, task?.action]));
-  const counts = { completed: 0, deferred: 0, abandoned: 0 };
-  let totalSeconds = 0;
+  const totals = focusTotals();
   const rows = [];
   for (const { id, taskId, outcome, endedAt, actualSeconds } of normalizeFocus(state?.focus).sessions) {
     const end = new Date(endedAt);
     if (day(end) !== today) continue;
     const title = titles.get(taskId);
-    counts[outcome]++;
-    totalSeconds += actualSeconds;
+    addSession(totals, { outcome, actualSeconds });
     rows.push({ id, outcome, actualSeconds, endedAt,
       time: clock(end.getHours() * 60 + end.getMinutes()),
       title: typeof title === "string" && title.trim() ? title : "Task unavailable" });
   }
   rows.sort((a, b) => Date.parse(b.endedAt) - Date.parse(a.endedAt) || (a.id < b.id ? -1 : 1));
-  return { rows, counts, totalSeconds };
+  return { rows, ...totals };
 }
 
 export function focusDuration(seconds) {
