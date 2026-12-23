@@ -14,12 +14,14 @@ const schema = {
   additionalProperties: false,
 };
 
+class MissingConfiguration extends Error {}
+
 export async function generate(raw, {
   env = process.env, request = fetch, timeout = 8000,
 } = {}) {
   const key = env.OPENAI_API_KEY?.trim();
   const model = env.OPENAI_MODEL?.trim();
-  if (!key || !model) throw Error("Unavailable");
+  if (!key || !model) throw new MissingConfiguration("Unavailable");
   const response = await request("https://api.openai.com/v1/responses", {
     method: "POST",
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
@@ -99,7 +101,9 @@ export function planner(options) {
       const slot = firstSlot(state, draft.duration, now);
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify({ ...draft, slot }));
-    } catch {
+    } catch (error) {
+      if (error instanceof MissingConfiguration)
+        res.setHeader("X-Proposal-Reason", "ai-unconfigured");
       res.writeHead(status).end();
     }
   });

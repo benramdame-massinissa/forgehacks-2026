@@ -12,3 +12,4 @@ python3 tests/snapshot_browser.py
 python3 tests/navigation_browser.py
 python3 tests/onboarding_browser.py
 python3 tests/week_browser.py
+python3 tests/smoke_browser.py

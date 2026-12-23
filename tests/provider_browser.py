@@ -26,6 +26,8 @@ def exercise(browser, url, width):
             assert not page.input_value("#" + field)
         assert page.inner_text("#review-title") == "Manual entry"
         assert "manually" in page.inner_text("#message")
+        assert "Could not get a usable proposal." in page.inner_text("#message")
+        assert "not configured" not in page.inner_text("#message")
 
     manual("Invalid proposal")
     manual("Network failure")
