@@ -98,11 +98,14 @@ export function captureElements(state) {
     !e.archived && (e.group !== "Archives" || e.id === "past"));
 }
 
+export function zoneElements(state, group) {
+  return catalog(state).filter((e) => (e.archived ? "Archives" : e.group) === group);
+}
+
 export function snapshot(state, now = new Date()) {
-  const items = catalog(state);
   const zones = groups.map((group) => ({
     group,
-    count: items.filter((e) => (e.archived ? "Archives" : e.group) === group).length,
+    count: zoneElements(state, group).length,
   }));
 
   const today = day(now);

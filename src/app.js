@@ -8,6 +8,7 @@ import {
   move,
   toggle,
   snapshot,
+  zoneElements,
 } from "./domain.js";
 import { propose } from "./server-proposal.js";
 import { propose as offline, firstSlot } from "./proposal.js";
@@ -19,8 +20,8 @@ let state;
 try {
   state = load();
 } catch {
-  message.textContent = "Cannot open planner. Check browser storage.";
-  throw Error(message.textContent);
+  $("home").replaceChildren("Cannot open planner. Check browser storage.");
+  throw Error($("home").textContent);
 }
 
 const label = (e) => e.group + " · " + e.name;
@@ -41,15 +42,15 @@ function row(container, title, detail) {
   return box;
 }
 
-function commit(change, date) {
+function commit(change, date, feedback = message) {
   try {
     state = save(change());
     if (date) $("view").value = date;
-    message.textContent = "";
+    feedback.textContent = "";
     render();
     return true;
   } catch (error) {
-    message.textContent =
+    feedback.textContent =
       error.name === "Error"
         ? error.message
         : "Cannot save. Check browser storage.";
@@ -91,7 +92,7 @@ function render() {
     time.value = clock(start);
     time.setAttribute("aria-label", "Reschedule " + task.action);
     time.onchange = () =>
-      commit(() => move(state, task.id, minutes(time.value)));
+      commit(() => move(state, task.id, minutes(time.value)), null, $("calendar-message"));
     box.prepend(time);
   }
   if (!$("calendar").children.length)
@@ -116,6 +117,11 @@ function renderSnapshot() {
     const title = document.createElement("h3");
     title.textContent = group + " · " + count;
     card.append(title);
+    for (const element of zoneElements(state, group)) {
+      const name = document.createElement("div");
+      name.textContent = element.name;
+      card.append(name);
+    }
     if (!count) {
       const empty = document.createElement("small");
       empty.textContent = "No items yet";
@@ -126,7 +132,28 @@ function renderSnapshot() {
 }
 render();
 
-// Refresh only the read-only section when a scheduled start passes.
+const sections = new Map([
+  ["#/home", $("home")],
+  ["#/tasks", $("tasks")],
+  ["#/calendar", $("day")],
+  ["#/para", $("catalog")],
+]);
+
+function navigate(focus) {
+  const route = sections.has(location.hash) ? location.hash : "#/home";
+  for (const [hash, section] of sections) section.hidden = hash !== route;
+  for (const link of document.querySelectorAll("nav a")) {
+    if (link.hash === route) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  const heading = sections.get(route).querySelector("h1");
+  document.title = heading.textContent + " · Sophia";
+  if (focus) heading.focus({ preventScroll: true });
+}
+navigate(false);
+window.addEventListener("hashchange", () => navigate(true));
+
+// Refresh only the read-only sections when a scheduled start passes.
 function refreshAtMinute() {
   setTimeout(() => {
     renderSnapshot();
