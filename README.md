@@ -43,8 +43,8 @@ Proposing saves nothing. Validate reloads the latest localStorage state and chec
 
 Run `sh tests/check.sh` from the repository root with port 8080 free for all Node and Chromium suites, including navigation at 1280 and 375 pixels. The script starts its own unconfigured server.
 
-Run `node --test` for US-1 regression and mocked HTTP tests. For browser tests install Python Playwright and system Chromium at /usr/bin/chromium.
+Run `node --test` for US-1 regression and mocked HTTP tests. For browser tests install Python 3, Playwright for `python3` and system Chromium at `/usr/bin/chromium`.
 
-1. Run `python tests/provider_browser.py` for a self-contained mock server and Chromium checks at 1280 and 375 pixels.
-2. With both variables unset, run `node start.js` and then `python tests/browser.py` in another terminal. This exercises the original browser flow through the no-key fallback. Use an unconfigured server to avoid paid requests.
-3. With the same unconfigured server running, run `python tests/snapshot_browser.py` for desktop and mobile snapshot checks, including legacy migration, a changed catalog across reloads, an empty zone and local scheduling in New York.
+1. Run `python3 tests/provider_browser.py` for a self-contained mock server and Chromium checks at 1280 and 375 pixels.
+2. With both variables unset, run `node start.js` and then `python3 tests/browser.py` in another terminal. This exercises the original browser flow through the no-key fallback. Use an unconfigured server to avoid paid requests.
+3. With the same unconfigured server running, run `python3 tests/snapshot_browser.py` for desktop and mobile snapshot checks, including legacy migration, a changed catalog across reloads, an empty zone and local scheduling in New York.
