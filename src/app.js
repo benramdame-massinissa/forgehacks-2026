@@ -1,4 +1,6 @@
 import {
+  dailyFocusReview,
+  focusDuration,
   elapsedSeconds,
   startFocus,
   finishFocus,
@@ -231,6 +233,24 @@ function renderFocus() {
 
 setInterval(updateTimer, 1000);
 
+function renderFocusReview() {
+  const { rows, counts, totalSeconds } = dailyFocusReview(state, new Date());
+  $("focus-total").textContent = rows.length
+    ? focusDuration(totalSeconds) + " total · " + counts.completed + " completed · " +
+      counts.deferred + " deferred · " + counts.abandoned + " abandoned"
+    : "No focus sessions finished today yet.";
+  $("focus-history").replaceChildren(...rows.map(row => {
+    const item = document.createElement("li");
+    const title = document.createElement("strong");
+    title.textContent = row.title;
+    const details = document.createElement("span");
+    const label = row.outcome[0].toUpperCase() + row.outcome.slice(1);
+    details.textContent = label + " · " + focusDuration(row.actualSeconds) + " · " + row.time;
+    item.append(title, details);
+    return item;
+  }));
+}
+
 function render() {
   renderFocus();
   renderGoal();
@@ -256,6 +276,7 @@ function render() {
   }
   renderCalendar();
   renderSnapshot();
+  renderFocusReview();
 }
 
 function renderCalendar() {
@@ -364,6 +385,7 @@ window.addEventListener("hashchange", () => navigate(true));
 function refreshAtMinute() {
   setTimeout(() => {
     renderSnapshot();
+    renderFocusReview();
     refreshAtMinute();
   }, 60000 - Date.now() % 60000);
 }
@@ -372,6 +394,7 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     updateTimer();
     renderSnapshot();
+    renderFocusReview();
   }
 });
 
