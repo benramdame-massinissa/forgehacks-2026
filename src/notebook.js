@@ -272,5 +272,5 @@ export function notebook($, current, persist) {
     selected = notes.find(n => n.id === selected?.id) || notes[0];
     show(dialog.dataset.page === "paper");
   }
-  return { link, search, close, refresh };
+  return { link, search, close, refresh, open };
 }

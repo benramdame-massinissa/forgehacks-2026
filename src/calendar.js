@@ -83,6 +83,7 @@ export function calendarWorkspace(read, open, apply) {
       () => open(task, read().blocks.find(b => b.taskId === task.id), filter.value, saved));
     if (flags.childElementCount) card.title = description.join(", ");
     card.dataset.blockTask = task.id;
+    card.dataset.start = start;
     card.dataset.group = group;
     card.append(node("span", "cal-time", kind === "chip" ? clock(start) : time),
       node("strong", "", title));
@@ -248,5 +249,17 @@ export function calendarWorkspace(read, open, apply) {
   $("new-block").onclick = () => add(selected);
   $("today-btn").onclick = () => { view.value = day(); render(); };
   view.onchange = filter.onchange = render;
-  return { render, tick, jump(date) { filter.value = ""; view.value = date; render(); } };
+  function jump(date) {
+    filter.value = "";
+    view.value = date;
+    render();
+  }
+  return {
+    render, tick, jump,
+    reveal(block) {
+      jump(block.date);
+      return [...$("calendar").children].find(card =>
+        card.dataset.blockTask === block.taskId && Number(card.dataset.start) === block.start);
+    },
+  };
 }

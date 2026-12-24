@@ -15,6 +15,17 @@
         <path id="grid" d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/>
       </defs>
     </svg>
+    <div class="global-tools">
+      <button id="search-open" aria-label="Search workspace" aria-haspopup="dialog"
+        aria-keyshortcuts="Alt+K Control+K Meta+K" title="Search workspace (Alt+K)">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <span>Search</span><kbd>Alt K</kbd>
+      </button>
+      <button id="quick-capture" aria-label="Quick capture" aria-keyshortcuts="Alt+C" title="Quick capture (Alt+C)">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>
+        <span>Capture</span><kbd>Alt C</kbd>
+      </button>
+    </div>
     <nav aria-label="Planner">
       <a href="#/home"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#house"/></svg>Home</a>
       <a href="#/tasks"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#check"/></svg>Todo</a>
@@ -22,6 +33,21 @@
       <a href="#/para"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#grid"/></svg>P.A.R.A</a>
     </nav>
   </header>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-head">
+      <div>
+        <span id="search-workspace"></span>
+        <h2 id="search-title">Search workspace</h2>
+      </div>
+      <button id="search-close" aria-label="Close search">×</button>
+    </div>
+    <input id="global-query" role="combobox" aria-label="Search saved items" aria-expanded="true"
+      aria-autocomplete="list" aria-controls="global-results" aria-describedby="search-keys"
+      placeholder="Name, note text, date or time" autocomplete="off" autofocus />
+    <div id="global-status" role="status"></div>
+    <div id="global-results" role="listbox" aria-label="Search results"></div>
+    <div id="search-keys">↑ ↓ Move &nbsp; · &nbsp; Enter Open &nbsp; · &nbsp; Esc Close</div>
+  </dialog>
     <aside id="workspace">
       <span id="workspace-copy">Explore a student sample with its own notes, tasks and calendar.</span>
       <details id="demo-options" hidden>
@@ -88,7 +114,6 @@
       <div class="today">
         <div class="today-head">
           <h1 tabindex="-1">Home</h1>
-          <button id="quick-capture">＋ Quick capture</button>
         </div>
         <time id="today-date"></time>
         <div id="goal-next"></div>
