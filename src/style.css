@@ -1430,3 +1430,32 @@ body:has(#book[open]) { overflow: hidden; }
 #demo-options summary { cursor: pointer; font-weight: bold; padding: 10px 0; }
 #demo-options[open] { flex-basis: 100%; }
 #demo-options button { margin: 3px; }
+
+#day-plan {
+  margin-bottom: 16px;
+  background: #e6f3ef;
+  border: 1px solid #bddbd1;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+#day-plan summary { cursor: pointer; padding: 14px 18px; font-weight: 650; }
+#day-plan summary span { float: right; background: white; font-size: 13px; padding: 3px 10px; border-radius: 20px; }
+.daily-body { padding: 0 clamp(12px, 2vw, 18px) 12px; }
+.daily-body p, #daily-excluded, #daily-history { font-size: 14px; }
+.daily-body h2 { font: 24px Georgia, serif; margin: 18px 0 12px; }
+.daily-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.daily-controls label { display: grid; min-width: 0; gap: 3px; font-size: 13px; font-weight: 600; }
+.daily-controls input { font: 16px system-ui; height: 44px; padding: 6px; width: 100%; }
+#daily-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 12px; }
+#daily-rows article { background: white; border-radius: 14px; padding: 16px; min-width: 0; }
+#daily-rows h3 { margin: 0; font: 23px Georgia, serif; }
+#daily-rows p { margin: 6px 0; }
+#daily-rows .daily-controls { margin-top: 12px; }
+#daily-rows button:first-child { background: #12483f; color: white; flex: 1; }
+#daily-rows button:disabled { opacity: .55; }
+#daily-rows output { font-weight: 600; font-size: 14px; align-self: center; }
+#daily-rows .invalid { color: #963922; }
+#daily-status { font-weight: 600; }
+#daily-history div { padding: 8px 0; border-bottom: 1px solid #bddbd1; }
+#daily-history button:disabled { opacity: .5; cursor: default; }
+#day-plan #daily-excluded summary { padding-left: 0; }

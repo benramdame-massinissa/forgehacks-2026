@@ -37,6 +37,7 @@ export function demoPlanner(now = new Date()) {
     "Compare headphones with a mono phone speaker. Does the fountain disappear when the channels collapse?\n\nBring a short A/B pair to the next seminar.\n", [
       ["mix", "Export mono and stereo fountain clips", 30, "high", 2, 0, 840],
       ["lab", "Write up the listening comparison", 40, "high", 3],
+      ["levels", "Check peak levels in both recordings", 20, "medium", 4],
     ]);
   notebook("radio", "Friday feature · Hidden campus",
     "Open with a mystery sound. Let listeners guess the location before revealing the map.\n\nCheck permission before airing any voices.\n", [

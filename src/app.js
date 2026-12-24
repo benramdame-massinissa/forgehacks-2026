@@ -1,3 +1,4 @@
+import { dayPanel } from "./day-panel.js";
 import { lessons, guideChange, dailyLesson, cycle, reviseGoal, saveGuide, resourceId } from "./guide.js";
 import { notebook } from "./notebook.js";
 import { planningPanel } from "./replan-panel.js";
@@ -609,6 +610,7 @@ function applyUpdate(change) {
 }
 const book = notebook($, () => state, applyUpdate);
 planningPanel($, () => load(localStorage, false), applyUpdate);
+dayPanel($, () => load(localStorage, false), applyUpdate);
 const search = $("find-element");
 const linkedOnly = $("linked-only");
 search.oninput = renderCatalog;
