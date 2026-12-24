@@ -30,7 +30,7 @@ def exercise(browser, width):
         Storage.prototype.setItem = function(...args) { window.writes++; return set.apply(this, args); };
     }""")
     expect(p.locator("#now-line")).to_have_text("11:24")
-    expect(p.locator(".cal-col:visible")).to_have_count(1 if width == 375 else 7)
+    expect(p.locator(".cal-col:visible")).to_have_count(7)
     for mode in ["month", "day", "week"]:
         p.click(f'#modes [value="{mode}"]')
         p.click("#next-week")

@@ -1,3 +1,4 @@
+import { adjustments } from "./adjust.js";
 import { badges } from "./tasks.js";
 import { validDeadline, clock, day, fits, schedule, weekOf } from "./domain.js";
 
@@ -41,10 +42,11 @@ function button(name, label, click) {
   return el;
 }
 
-export function calendarWorkspace(read, open) {
+export function calendarWorkspace(read, open, apply) {
   const $ = id => document.getElementById(id);
   const view = $("view"), filter = $("cal-filter"), grid = $("cal-grid"), strip = $("week");
   let mode = "week", today, selected, elements;
+  const adjust = adjustments(read, apply);
 
   function saved(id) {
     const task = read().tasks.find(t => t.id === id);
@@ -90,6 +92,7 @@ export function calendarWorkspace(read, open) {
       card.style.top = (start - 480) / 720 * 100 + "%";
       card.style.height = task.duration / 720 * 100 + "%";
       if (task.duration < 45) card.classList.add("short");
+      adjust.attach(card, block);
     }
     return card;
   }
@@ -139,6 +142,7 @@ export function calendarWorkspace(read, open) {
 
   function column({ date, blocks }) {
     const col = node("div", "cal-col");
+    col.dataset.date = date;
     col.classList.toggle("chosen", date === selected);
     if (date === today) col.id = "current-column";
     for (let t = 480; t < 1200; t += 60) {
@@ -173,6 +177,8 @@ export function calendarWorkspace(read, open) {
   }
 
   function render() {
+    adjust.cancel();
+    $("adjust-guide").hidden = mode === "month";
     const state = read();
     elements = new Map(state.elements.filter(Boolean).map(e => [e.id, e]));
     const choice = filter.value;
@@ -231,6 +237,8 @@ export function calendarWorkspace(read, open) {
       const rail = node("div", "rail");
       for (let t = 480; t <= 1200; t += 60) rail.append(node("span", "", clock(t)));
       grid.append(rail, ...entries.map(column));
+      const chosen = grid.querySelector(".chosen");
+      if (chosen) $("surface").scrollLeft = chosen.offsetLeft - grid.offsetLeft - 62;
     }
     tick();
   }

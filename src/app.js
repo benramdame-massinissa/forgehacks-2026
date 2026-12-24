@@ -419,7 +419,7 @@ function renderFocusReview() {
 
 const workspace = taskWorkspace(() => state, commit, startButton);
 
-const calendar = calendarWorkspace(() => state, workspace.open);
+const calendar = calendarWorkspace(() => state, workspace.open, applyUpdate);
 
 function render() {
   renderFocus();
@@ -723,6 +723,7 @@ function navigate(focus) {
   }
   const route = sections.has(location.hash) ? location.hash : "#/home";
   for (const [hash, section] of sections) section.hidden = hash !== route;
+  if (route === "#/calendar") calendar.render();
   for (const link of document.querySelectorAll("nav a")) {
     if (link.hash === route) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");

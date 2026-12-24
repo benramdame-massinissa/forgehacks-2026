@@ -359,6 +359,19 @@
         <select id="cal-filter" aria-label="Filter calendar by PARA element"></select>
       </div>
       <div id="cal-summary" role="status"></div>
+      <div id="adjust-tools">
+        <span id="adjust-guide">Drag ✥ to move or ↕ to resize in 5-minute steps (5–180 min). Select a block to edit.</span>
+        <span role="status" id="adjust-status"></span>
+        <button id="adjust-undo" hidden>Undo last change</button>
+      </div>
+      <div id="adjust-tip" hidden></div>
+      <dialog id="adjust-review" aria-labelledby="adjust-heading">
+        <h2 id="adjust-heading"></h2>
+        <p id="adjust-name"></p><p id="adjust-times"></p>
+        <p role="status" id="adjust-check"></p>
+        <button id="adjust-cancel" autofocus>Cancel</button>
+        <button id="adjust-confirm">Confirm change</button>
+      </dialog>
       <div id="planner">
         <div id="surface">
           <div id="week" role="group" aria-label="Week schedule"></div>

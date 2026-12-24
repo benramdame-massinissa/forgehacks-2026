@@ -8,6 +8,12 @@ Each approved action creates one linked task and reserves time for it. Focus rec
 
 **Hackathon scope.** The PARA method, the “second brain” concept and Massi and Jabran’s early product ideas all predate the hackathon. The initial commit (`5c30606`) contained only a README describing the project. During the hackathon, the team implemented the planner and its tests in this repository across US-1 through US-18. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
 
+## Calendar drag and resize · US-23
+
+In Calendar week or day, drag ✥ to move a block or ↕ to adjust its end. Swipe outside the handles to scroll the week. Select a block with Enter to use the manual editor. Changes snap in five-minute steps from the original time. Moving preserves duration. Resizing changes the linked task duration (5–180 minutes).
+
+Release over a column to review, then confirm. Escape or dropping outside cancels. The entire block must fit 08:00–20:00 local time, including on the deadline day. Hidden bookings still count. Finish active Focus on that task first. Multiple linked blocks prevent adjustment. Undo rechecks the last drag or resize in this page session, including conflicts and changes to the task or block. A blocked undo leaves saved data intact. Local storage cannot guarantee atomic writes across tabs.
+
 ## Plan my day · US-22
 
 Open **Todo → Plan my day**. Pick a local date. The panel starts on today, or tomorrow from 20:00. In a fresh demo, choose three days from today to try **Write up the listening comparison** and **Check peak levels in both recordings** at any hour. Previously saved demos keep their existing tasks until you reset the sample.
