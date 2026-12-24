@@ -8,6 +8,18 @@ Each approved action creates one linked task and reserves time for it. Focus rec
 
 **Hackathon scope.** The PARA method, the “second brain” concept and Massi and Jabran’s early product ideas all predate the hackathon. The initial commit (`5c30606`) contained only a README describing the project. During the hackathon, the team implemented the planner and its tests in this repository across US-1 through US-18. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
 
+## Workspace export and import · US-25
+
+Open **Export & import** in the workspace bar. **Download JSON** saves a local, unencrypted copy of the current saved planner. Keep it private. User-entered content, including anything typed into a note, is included. Drafts, provider configuration, other storage keys and the other workspace are excluded.
+
+**Choose file** opens a preview comparing the saved workspace with the file. Check the target at the top. A Demo file can replace Personal only when you open Personal and explicitly choose **Replace Personal**, and vice versa. Import replaces all saved records in that workspace and clears drafts. Nothing is uploaded. Cancel or press Escape to leave without changes. An identical export is a no-op.
+
+**Rollback** is available from **Export & rollback → Review rollback** in this tab until the next saved edit to this workspace. Check the counts and choose **Restore** to replace the imported data with the exact previous copy. **Download previous** remains available after an edit. A second import is blocked while the snapshot is held. Restoring consumes the snapshot. Reloading, switching workspaces or closing the tab clears it, so download it first if you need it later. Local storage supports one atomic write per workspace, without a cross-tab lock. Sophia compares saved bytes immediately before writing and verifies the result. If verification fails, download the previous copy and reload to check what was saved.
+
+Files use UTF-8 JSON up to 5 MiB with `schema` set to `sophia.v1`, numeric `version` 1, source `workspace` (`personal` or `demo`) and `data` containing the planner. Civil dates and session timestamps are preserved. Older planners may omit notes and Focus. Both the current workspace and incoming file must pass validation. Unknown fields, invalid records, duplicate IDs, overlapping blocks and broken links block replacement. Deleting a source note now detaches its approved tasks and keeps the tasks themselves.
+
+Run `TZ=America/New_York node --test tests/backup.test.js` and, with the local server running, `python3 tests/backup_browser.py`. Set `BACKUP_SHOTS=1` to recreate the nine synthetic screenshots in [docs/us-25](docs/us-25).
+
 ## Recurring tasks · US-24
 
 In **Todo → Add task**, or on a pending task, choose **Repeat**. Daily advances one local calendar day. Weekly advances to the next selected weekday, initially the weekday of the deadline or Calendar date. The first occurrence keeps its own date. **Repeat through** includes that day. A blank deadline takes the Calendar date when saving. An unscheduled task needs a deadline or an explicit Calendar slot.

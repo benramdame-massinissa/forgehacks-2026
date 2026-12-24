@@ -135,4 +135,11 @@ export function dayPanel($, read, apply) {
     refresh("Edits discarded.");
   };
   $("daily-refresh").onclick = () => refresh("Availability refreshed.");
+  return () => {
+    panel.open = false;
+    skipped.clear();
+    edits.clear();
+    list.replaceChildren();
+    $("daily-history").replaceChildren();
+  };
 }
