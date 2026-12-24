@@ -123,12 +123,59 @@ function row(container, title, detail) {
   return box;
 }
 
-function commit(change, date, feedback = message) {
+let lastSeries;
+const seriesMessage = $("series-message");
+$("series-dismiss").onclick = () => {
+  $("series-result").hidden = true;
+  $("show-undo").hidden = !lastSeries;
+};
+$("show-undo").onclick = () => {
+  $("series-result").hidden = false;
+  $("show-undo").hidden = true;
+  $("series-undo").focus();
+};
+$("series-undo").onclick = () => {
+  const { before, after } = lastSeries;
+  // A finished Focus session is still real work. Keep its journal entry.
+  if (commit(() => {
+    const restored = before.tasks.find((t, i) => !t.done && state.tasks[i].done);
+    for (const b of before.blocks.filter(b => b.taskId === restored.id)) {
+      if (!fits(schedule(before, b.date, restored.id), b.start, restored.duration))
+        throw Error("Cannot restore this occurrence over another Calendar block.");
+    }
+    return { ...state, tasks: before.tasks, blocks: before.blocks };
+  }, null, seriesMessage, after)) {
+    lastSeries = null;
+    $("series-undo").hidden = true;
+    seriesMessage.textContent = "Task restored. Focus history kept.";
+  }
+};
+
+function commit(change, date, feedback = message, expected) {
   try {
     state = load(localStorage, false);
-    state = save(change());
+    if (expected && JSON.stringify(state) !== expected)
+      throw Error("Planner changed. Review the latest tasks before continuing.");
+    const before = state;
+    const updated = change();
+    const completed = before.tasks.find((t, i) => t.repeat && !t.done &&
+      updated.tasks[i]?.id === t.id && updated.tasks[i].done);
+    if ((expected || completed) && JSON.stringify(load(localStorage, false)) !== JSON.stringify(before))
+      throw Error("Planner changed. Try again.");
+    state = save(updated);
     if (date) $("view").value = date;
-    feedback.textContent = "";
+    if (feedback !== seriesMessage || !lastSeries) feedback.textContent = "";
+    if (completed) {
+      lastSeries = { before, after: JSON.stringify(state) };
+      const next = state.tasks.find(t => t.previousId === completed.id);
+      seriesMessage.textContent = next ? "Next due " + next.deadline + " · " +
+        (next.planWarning ? next.planWarning + ". Unscheduled. Edit in Todo to plan." :
+          state.blocks.some(b => b.taskId === next.id) ? "Calendar time reserved" : "Unscheduled")
+        : "Series complete. History is in Todo → Done.";
+      $("show-undo").hidden = true;
+      $("series-result").hidden = $("series-undo").hidden = false;
+      $("series-result").scrollIntoView({ block: "nearest" });
+    }
     render();
     return true;
   } catch (error) {
@@ -368,9 +415,14 @@ function renderFocus() {
   const task = state.tasks.find(t => t.id === active.taskId);
   $("focus-title").textContent = "Focusing on " + (task?.action || "Unavailable task");
   updateTimer();
+  const snapshot = JSON.stringify(state);
   for (const button of $("focus-panel").querySelectorAll("button")) {
     button.onclick = () => {
-      if (commit(() => finishFocus(state, active.id, button.dataset.outcome), null, $("focus-message")))
+      if (commit(() => {
+        if ((task?.repeat || state.tasks.find(t => t.id === active.taskId)?.repeat) &&
+            JSON.stringify(state) !== snapshot) throw Error("Planner changed. Review before finishing.");
+        return finishFocus(state, active.id, button.dataset.outcome);
+      }, null, $("focus-message")))
         $("home").querySelector("h1").focus();
     };
   }

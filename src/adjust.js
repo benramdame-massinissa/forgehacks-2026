@@ -10,6 +10,7 @@ export function issue(state, source, target) {
   if (links.length > 1) return "Multiple blocks share this task. Review the links before changing it.";
   if (!task.id || tasks.length !== 1 || !same(tasks[0], task) || !same(links[0], block))
     return "This block or task changed. Reload Calendar and try again.";
+  if (task.done && task.repeat) return "Completed occurrences are read-only.";
   if (state.focus?.active?.taskId === task.id) return "Finish Focus before changing this block.";
   const { date, start, duration } = target;
   if (!validDeadline(date) || !validDeadline(block.date)) return "Choose a valid date.";

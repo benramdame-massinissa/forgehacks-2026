@@ -29,3 +29,4 @@ python3 tests/replan_browser.py
 python3 tests/demo_browser.py
 python3 tests/day_browser.py
 python3 tests/adjust_browser.py
+python3 tests/repeat_browser.py

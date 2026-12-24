@@ -33,6 +33,11 @@
       <span role="alert" id="workspace-error"></span>
     </aside>
   <main>
+    <div id="series-result" hidden>
+      <span role="status" id="series-message"></span>
+      <button id="series-undo" hidden>Undo completion</button>
+      <button id="series-dismiss" aria-label="Dismiss recurrence message">×</button>
+    </div>
     <section id="home">
       <div class="today">
         <div class="today-head">
@@ -162,6 +167,7 @@
       </div>
     </section>
     <div id="tasks" hidden>
+      <button id="show-undo" hidden>Review last recurrence</button>
       <div class="task-head">
         <div>
           <div id="task-day"></div>
@@ -316,7 +322,8 @@
           <button type="button" value="30">30m</button>
           <button type="button" value="60">1h</button>
         </div>
-        <fieldset>
+        <label id="plan-option" hidden><input type="checkbox" id="plan-now"> Plan on Calendar</label>
+        <fieldset id="task-slot">
           <legend>Calendar slot</legend>
           <label>Date<input id="task-date" type="date" required></label>
           <label>Start<input id="task-start" type="time" required></label>
@@ -332,6 +339,18 @@
             <option value="low">Low</option>
           </select></label>
           <small>Optional · Deadlines don’t change your calendar slot.</small>
+        </div>
+        <label id="repeat-option">Repeat<select id="repeat">
+          <option value="">Does not repeat</option>
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+        </select></label>
+        <div id="repeat-details" hidden>
+          <fieldset id="weekdays"><legend>Next occurrences · choose at least one day</legend></fieldset>
+          <label>Repeat through (optional)<input type="date" id="repeat-end" min="0001-01-01" max="9999-12-31"></label>
+          <label class="inline-plan"><input type="checkbox" id="repeat-plan"> Use the same time on each new due date</label>
+          <small>Completion adds one task after the deadline, even when overdue. A blank deadline uses the Calendar date. The last day counts.</small>
+          <button type="button" id="stop-repeat">Stop repeating</button>
         </div>
         <div id="task-error" role="alert"></div>
         <div class="editor-foot">
