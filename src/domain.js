@@ -60,6 +60,18 @@ function planning(task, p) {
     if (p[key] === "") delete task[key];
     else task[key] = p[key];
   }
+  if (Object.hasOwn(p, "repeat")) {
+    if (p.slot) delete task.planWarning;
+    if (p.repeat === null) {
+      if (task.repeat) task.stopped = true;
+      delete task.repeat;
+    } else {
+      task.deadline ||= p.slot?.date;
+      nextDate(task.deadline, p.repeat);
+      task.repeat = p.repeat;
+      delete task.stopped;
+    }
+  }
   return task;
 }
 
@@ -75,6 +87,10 @@ function checkTask(state, p, existing) {
     !durationOK(p.duration)
   )
     throw Error("Enter an action, a category and 5–180 whole minutes.");
+  if (p.repeat && p.deadline && p.slot?.date > p.deadline)
+    throw Error("Schedule recurring tasks on or before their deadline.");
+  if (existing && p.slot === null && Object.hasOwn(p, "repeat") &&
+      !state.blocks.some(b => b.taskId === existing.id)) return;
   if (
     !p.slot ||
     !/^\d{4}-\d\d-\d\d$/.test(p.slot.date) ||
@@ -87,13 +103,17 @@ function checkTask(state, p, existing) {
 export function editTask(state, id, p) {
   const task = state.tasks.find(t => t.id === id);
   const block = state.blocks.find(b => b.taskId === id);
-  if (!task || !block) throw Error("This scheduled task is no longer available.");
+  if (!task || (task.done && task.repeat) || (!block && !Object.hasOwn(p, "repeat")))
+    throw Error("This task is no longer available.");
+  if (state.blocks.filter(b => b.taskId === id).length > 1)
+    throw Error("Multiple Calendar blocks linked. Review the links before editing.");
   checkTask(state, p, task);
   const { action, duration, elementId, slot } = p;
   return {
     ...state,
     tasks: state.tasks.map(t => t === task ? planning({ ...t, action: action.trim(), duration, elementId }, p) : t),
-    blocks: state.blocks.map(b => b === block ? { ...b, date: slot.date, start: slot.start } : b),
+    blocks: !block && slot ? [...state.blocks, { taskId: id, date: slot.date, start: slot.start }]
+      : state.blocks.map(b => b === block ? { ...b, date: slot.date, start: slot.start } : b),
   };
 }
 
@@ -126,7 +146,58 @@ export function move(state, id, start) {
     blocks: state.blocks.map((b) => (b === block ? { ...b, start } : b)),
   };
 }
-export function toggle(state, id) {
+// Civil dates only. Advance at most one week, even when years overdue.
+export function nextDate(anchor, rule) {
+  const { frequency, weekdays, until, calendar } = rule;
+  if (!validDeadline(anchor) || !["daily", "weekly"].includes(frequency) ||
+      typeof calendar !== "boolean" || (until !== "" && (!validDeadline(until) || until < anchor)) ||
+      !Array.isArray(weekdays) || (frequency === "weekly" && !weekdays.length) ||
+      weekdays.some(n => !Number.isInteger(n) || n < 0 || n > 6))
+    throw Error("Check the deadline, end date and weekly days.");
+  const date = new Date(anchor + "T12:00");
+  do {
+    date.setDate(date.getDate() + 1);
+  } while (frequency === "weekly" && !weekdays.includes(date.getDay()));
+  const next = day(date);
+  return validDeadline(next) && (!until || next <= until) ? next : null;
+}
+
+function advance(state, task, now) {
+  const deadline = nextDate(task.deadline, task.repeat);
+  if (!durationOK(task.duration) || state.tasks.some(t => t.previousId === task.id) ||
+      state.tasks.filter(t => t.id === task.id).length !== 1)
+    throw Error("Check this series before completing it.");
+  const tasks = state.tasks.map(t => t === task ? { ...task, done: true } : t);
+  if (!deadline) return { ...state, tasks };
+
+  const id = crypto.randomUUID();
+  const next = { ...task, id, deadline, previousId: task.id, seriesId: task.seriesId ?? task.id };
+  let blocks = state.blocks;
+  if (task.repeat.calendar) {
+    const linked = blocks.filter(b => b.taskId === task.id);
+    const start = linked[0]?.start;
+    const busy = schedule(state, deadline);
+    if (linked.length !== 1 || !validDeadline(linked[0].date))
+      next.planWarning = "Need one linked block";
+    else if (deadline < day(now) || (deadline === day(now) && start <= now.getHours()*60 + now.getMinutes()))
+      next.planWarning = "Time already passed";
+    else if (busy.length !== blocks.filter(b => b.date === deadline).length ||
+             busy.some(b => !durationOK(b.task.duration) || !Number.isInteger(b.start)) ||
+             !fits(busy, start, task.duration))
+      next.planWarning = "Calendar conflict";
+    else blocks = [...blocks, { taskId: id, date: deadline, start }];
+  }
+  tasks.push(next);
+  return { ...state, tasks, blocks };
+}
+
+export function toggle(state, id, now = new Date()) {
+  const task = state.tasks.find(t => t.id === id);
+  if (task?.repeat) {
+    if (task.done) return state;
+    if (state.focus?.active?.taskId === id) throw Error("Finish the active Focus session first.");
+    return advance(state, task, now);
+  }
   return {
     ...state,
     tasks: state.tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
@@ -331,8 +402,12 @@ export function finishFocus(state, id, outcome, now = new Date()) {
   if (!outcomes.includes(outcome)) throw Error("Choose a focus outcome.");
   const entry = { ...active, endedAt: now.toISOString(),
     actualSeconds: elapsedSeconds(active, now), outcome };
+  const task = state.tasks.find(t => t.id === active.taskId);
+  const focus = { active: null, sessions: [...sessions, entry] };
+  if (outcome === "completed" && task?.repeat && !task.done)
+    return advance({ ...state, focus }, task, now);
   const tasks = outcome === "completed"
     ? state.tasks.map(t => t.id === active.taskId && !t.done ? { ...t, done: true } : t)
     : state.tasks;
-  return { ...state, tasks, focus: { active: null, sessions: [...sessions, entry] } };
+  return { ...state, tasks, focus };
 }

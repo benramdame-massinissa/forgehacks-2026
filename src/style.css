@@ -1508,3 +1508,23 @@ body:has(#book[open]) { overflow: hidden; }
   padding: 14px; border-radius: 12px; line-height: 1.8;
 }
 #day #adjust-confirm:enabled { color: white; background: #155649; }
+
+#task-form [hidden], #series-result [hidden] { display: none !important; }
+#repeat-details:not([hidden]) { display: grid; gap: 10px; min-width: 0; }
+#task-form #weekdays { display: flex; flex-wrap: wrap; gap: 6px; }
+#task-form #weekdays label, #task-form .inline-plan, #task-form #plan-option {
+  display: flex; gap: 6px; align-items: center; min-height: 44px; cursor: pointer;
+}
+#task-form #weekdays label {
+  flex: 1 0 64px; justify-content: center; border-radius: 10px; background: #edf2eb;
+}
+#task-form #weekdays label:has(:checked) { color: white; background: #14574d; }
+#task-form input[type=checkbox] { width: 18px; height: 18px; accent-color: #166353; }
+#series-result:not([hidden]) {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 12px; background: #e3f2ea; color: #16483f; border-radius: 14px; margin-bottom: 12px;
+}
+#series-message { flex: 1 1 190px; overflow-wrap: anywhere; }
+#series-result button { padding: 12px; }
+#todo .task-edit:disabled { opacity: 1; cursor: default; }
+.planning .cadence { background: #eae6fa; color: #473883; }

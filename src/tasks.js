@@ -2,6 +2,7 @@ import { priorities, validDeadline, captureElements, clock, day, durationOK, edi
 import { firstSlot } from "./proposal.js";
 
 const $ = id => document.getElementById(id);
+const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const label = e => e ? e.group + " · " + e.name + (e.archived ? " (archived)" : "") : "Unknown element";
 const format = date => new Date(date + "T12:00").toLocaleDateString("en", {
   month: "short", day: "numeric", year: date.slice(0, 4) === day().slice(0, 4) ? undefined : "numeric",
@@ -25,6 +26,14 @@ export function badges(task, scheduled, today = day()) {
   }
   if (validDeadline(task.deadline) && scheduled > task.deadline)
     box.append(node("span", "warning", "Scheduled after deadline"));
+  if (task.repeat) {
+    const { frequency, weekdays, until } = task.repeat;
+    const cadence = frequency === "weekly" ? "Weekly · " + (weekdays ?? []).map(i => days[i]).join(", ") : "Daily";
+    box.append(node("span", "cadence", (task.done ? "History · " : "") + cadence +
+      (until ? " through " + format(until) : "")));
+  } else if (task.stopped) box.append(node("span", "", "Repeat stopped"));
+  if (!scheduled && task.planWarning)
+    box.append(node("span", "warning", task.planWarning + " · Edit to plan"));
   return box;
 }
 
@@ -37,10 +46,48 @@ export function taskWorkspace(read, commit, startButton) {
   const statuses = [...$("task-status").children];
   let status = "all";
   let afterSave, editing, originalBlock, suggestion;
-  let today;
+  let today, opened;
+  const checks = [1, 2, 3, 4, 5, 6, 0].map(i => {
+    const label = node("label", "", days[i]);
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = i;
+    label.prepend(input);
+    $("weekdays").append(label);
+    return input;
+  });
+  function options() {
+    $("task-slot").hidden = $("task-slot").disabled = !$("plan-now").checked;
+    $("repeat-details").hidden = !$("repeat").value;
+    $("weekdays").hidden = $("repeat").value !== "weekly";
+    $("stop-repeat").hidden = !editing?.repeat;
+  }
+  $("repeat").onchange = () => {
+    if (!checks.some(c => c.checked)) {
+      const anchor = $("task-due").value || $("task-date").value || day();
+      checks.find(c => +c.value === new Date(anchor + "T12:00").getDay()).checked = true;
+    }
+    options();
+  };
+  $("plan-now").onchange = options;
+  $("stop-repeat").onclick = () => {
+    if (commit(() => ({
+      ...read(), tasks: read().tasks.map(t => {
+        if (t.id !== editing.id) return t;
+        const { repeat, ...rest } = t;
+        return { ...rest, stopped: true };
+      }),
+    }), null, $("task-error"), opened)) dialog.close();
+  };
 
   function proposal() {
     return {
+      repeat: $("repeat").value ? {
+        frequency: $("repeat").value,
+        weekdays: $("repeat").value === "weekly" ? checks.filter(c => c.checked).map(c => +c.value) : [],
+        until: $("repeat-end").value,
+        calendar: $("repeat-plan").checked,
+      } : null,
       deadline: $("task-due").value,
       priority: $("task-priority").value,
       action: $("task-title").value,
@@ -84,6 +131,11 @@ export function taskWorkspace(read, commit, startButton) {
   }
 
   function open(task, block, preferred = filter.value, callback) {
+    if (task?.done && task.repeat) {
+      $("series-result").hidden = false;
+      $("series-message").textContent = "Completed occurrence · History is read-only.";
+      return;
+    }
     afterSave = callback;
     editing = task;
     originalBlock = block;
@@ -103,6 +155,15 @@ export function taskWorkspace(read, commit, startButton) {
     $("task-priority").value = task?.priority ?? "";
     $("task-title").value = task?.action ?? "";
     $("task-length").value = task?.duration ?? 30;
+    opened = JSON.stringify(state);
+    $("plan-option").hidden = !task || !!block;
+    $("plan-now").checked = !task || !!block;
+    $("repeat-option").hidden = !!task?.done;
+    $("repeat").value = task?.repeat?.frequency ?? "";
+    $("repeat-plan").checked = task?.repeat?.calendar ?? false;
+    $("repeat-end").value = task?.repeat?.until ?? "";
+    for (const c of checks) c.checked = task?.repeat?.weekdays?.includes(+c.value) ?? false;
+    options();
     apply(block ?? firstSlot(state, 30, new Date()));
     if (!choices.length) $("task-error").textContent = "Create or restore a PARA element first.";
     dialog.showModal();
@@ -125,6 +186,7 @@ export function taskWorkspace(read, commit, startButton) {
   $("task-form").onsubmit = event => {
     event.preventDefault();
     const p = proposal();
+    if (!$("plan-now").checked) p.slot = null;
     const id = editing?.id ?? crypto.randomUUID();
     const saved = commit(() => {
       const state = read();
@@ -134,7 +196,7 @@ export function taskWorkspace(read, commit, startButton) {
       if (JSON.stringify([current, block]) !== JSON.stringify([editing, originalBlock]))
         throw Error("This task changed elsewhere. Reopen it before saving.");
       return editTask(state, id, p);
-    }, p.slot.date, $("task-error"));
+    }, p.slot?.date, $("task-error"), opened);
     if (!saved) {
       preview();
       return;
@@ -156,14 +218,21 @@ export function taskWorkspace(read, commit, startButton) {
     check.checked = task.done;
     check.setAttribute("aria-label", "Complete " + task.action);
     check.title = task.done ? "Reopen task" : "Mark done";
+    check.disabled = !!(task.repeat && task.done);
+    const snapshot = read();
+    check.onclick = event => {
+      if (event.detail > 1) event.preventDefault();
+    };
     check.onchange = () => {
       const index = [...list.querySelectorAll("input")].indexOf(check);
-      commit(() => toggle(read(), task.id));
+      commit(() => toggle(read(), task.id), null, $("series-message"), JSON.stringify(snapshot));
+      if ($("series-message").textContent) $("series-result").hidden = false;
       const visible = [...list.querySelectorAll("input")].filter(input => input.getClientRects().length);
       (visible[index] ?? visible.at(-1) ?? statuses.find(b => b.value === status)).focus();
     };
     const edit = node("button", "task-edit", "");
     edit.setAttribute("aria-label", "Edit " + task.action);
+    edit.disabled = check.disabled;
     edit.onclick = () => open(task, block);
     const title = node("span", "task-name", task.action + (task.example ? " · Example" : ""));
     const category = node("span", "category", label(element));

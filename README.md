@@ -8,6 +8,18 @@ Each approved action creates one linked task and reserves time for it. Focus rec
 
 **Hackathon scope.** The PARA method, the “second brain” concept and Massi and Jabran’s early product ideas all predate the hackathon. The initial commit (`5c30606`) contained only a README describing the project. During the hackathon, the team implemented the planner and its tests in this repository across US-1 through US-18. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
 
+## Recurring tasks · US-24
+
+In **Todo → Add task**, or on a pending task, choose **Repeat**. Daily advances one local calendar day. Weekly advances to the next selected weekday, initially the weekday of the deadline or Calendar date. The first occurrence keeps its own date. **Repeat through** includes that day. A blank deadline takes the Calendar date when saving. An unscheduled task needs a deadline or an explicit Calendar slot.
+
+Mark the task done in Todo or complete its Focus session. Sophia keeps the original in **Done** and adds at most one pending occurrence. A late completion advances from the due date even when the next occurrence is still overdue. There is no background catch-up. Deferring or abandoning Focus records the session without advancing the task. **Stop repeating** immediately ends the series and keeps the pending task and history.
+
+Calendar copying is off by default. When enabled, Sophia tries the single linked block's local start and duration on the new due date. A missing or ambiguous link, a past start, or a busy or invalid slot leaves the new task unscheduled. Open it and select **Plan on Calendar** to pick a time. No other booking moves.
+
+**Undo completion** restores the task and removes its generated task and block, keeping any finished Focus journal entry. Dismissed the message? Open **Review last recurrence** in Todo. Undo lasts until reload or another recurrence completion. It requires the saved planner to remain unchanged, including unrelated edits. The app reads storage again before writing the new planner in one operation. This does not lock other tabs.
+
+Run `TZ=America/New_York node --test tests/repeat.test.js` and, with the local server running, `python3 tests/repeat_browser.py`.
+
 ## Calendar drag and resize · US-23
 
 In Calendar week or day, drag ✥ to move a block or ↕ to adjust its end. Swipe outside the handles to scroll the week. Select a block with Enter to use the manual editor. Changes snap in five-minute steps from the original time. Moving preserves duration. Resizing changes the linked task duration (5–180 minutes).
