@@ -29,9 +29,55 @@
         <button id="reset-demo">Reload sample</button>
         <button id="empty-demo">Start empty</button>
       </details>
+      <button id="backup-open" aria-haspopup="dialog">Export &amp; import</button>
       <button id="switch-workspace">Open demo workspace</button>
       <span role="alert" id="workspace-error"></span>
     </aside>
+  <dialog id="backup" aria-labelledby="backup-title" aria-describedby="backup-target">
+    <div class="backup-head">
+      <span id="backup-target"></span>
+      <h2 tabindex="-1" id="backup-title" autofocus>Export &amp; import</h2>
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M11 18h42v35H11zM8 10h48v8H8zM26 26h12M21 45l5-5 5 5M26 40v13M43 40l-5 5-5-5M38 45V33"/>
+      </svg>
+    </div>
+    <div class="backup-body">
+      <div role="status" id="backup-status"></div>
+      <div role="alert" id="backup-error"></div>
+      <div id="backup-tools">
+        <div id="backup-snapshot" hidden>
+          <h3>Previous workspace</h3>
+          <p>Roll back in this tab before your next edit. Reloading or switching workspaces clears this copy and allows another import.</p>
+          <button id="backup-rollback">Review rollback</button>
+          <button id="backup-previous">Download previous</button>
+        </div>
+        <div>
+          <h3>Save a copy</h3>
+          <p>Download all saved planner data, including notes and Focus history. The file is unencrypted. Keep it private.</p>
+          <button id="backup-download">Download JSON</button>
+        </div>
+        <div id="backup-choose">
+          <h3>Import a workspace</h3>
+          <p>Preview a Sophia JSON file before deciding whether to replace this workspace. Files stay on this device.</p>
+          <input type="file" id="backup-file" accept=".json,application/json" hidden />
+          <button id="backup-pick" aria-describedby="backup-limit">Choose file</button>
+          <span id="backup-limit">JSON · Up to 5 MiB</span>
+        </div>
+      </div>
+      <div id="backup-review" hidden>
+        <bdi id="backup-source"></bdi>
+        <table aria-label="Workspace comparison">
+          <thead><tr><th scope="col">Content</th><th scope="col">Current</th><th scope="col" id="backup-column"></th></tr></thead>
+          <tbody id="backup-rows"></tbody>
+        </table>
+        <p id="backup-warning"></p>
+      </div>
+      <div class="backup-actions">
+        <button id="backup-cancel">Close</button>
+        <button id="backup-confirm" aria-describedby="backup-warning">Replace</button>
+      </div>
+    </div>
+  </dialog>
   <main>
     <div id="series-result" hidden>
       <span role="status" id="series-message"></span>

@@ -352,7 +352,7 @@ export function taskWorkspace(read, commit, startButton) {
   };
   sort.onchange = draw;
   document.addEventListener("keydown", event => {
-    if ($("tasks").hidden || dialog.open || !event.altKey || event.ctrlKey || event.metaKey) return;
+    if ($("tasks").hidden || document.querySelector("dialog[open]") || !event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.code !== "KeyN" && !(event.shiftKey && event.code === "KeyF")) return;
     event.preventDefault();
     if (event.code === "KeyN") open();

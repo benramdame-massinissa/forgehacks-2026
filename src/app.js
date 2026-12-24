@@ -1,3 +1,4 @@
+import { backupPanel } from "./backup-panel.js";
 import { dayPanel } from "./day-panel.js";
 import { lessons, guideChange, dailyLesson, cycle, reviseGoal, saveGuide, resourceId } from "./guide.js";
 import { notebook } from "./notebook.js";
@@ -163,6 +164,7 @@ function commit(change, date, feedback = message, expected) {
     if ((expected || completed) && JSON.stringify(load(localStorage, false)) !== JSON.stringify(before))
       throw Error("Planner changed. Try again.");
     state = save(updated);
+    invalidateBackup();
     if (date) $("view").value = date;
     if (feedback !== seriesMessage || !lastSeries) feedback.textContent = "";
     if (completed) {
@@ -658,11 +660,12 @@ function linkedWork(element, tasks, expanded) {
 
 function applyUpdate(change) {
   state = updatePlanner(change);
+  invalidateBackup();
   render();
 }
 const book = notebook($, () => state, applyUpdate);
 planningPanel($, () => load(localStorage, false), applyUpdate);
-dayPanel($, () => load(localStorage, false), applyUpdate);
+const clearDayPlan = dayPanel($, () => load(localStorage, false), applyUpdate);
 const search = $("find-element");
 const linkedOnly = $("linked-only");
 search.oninput = renderCatalog;
@@ -751,7 +754,8 @@ function renderCatalog() {
 }
 render();
 window.addEventListener("storage", (event) => {
-  if (event.key !== key) return;
+  if (event.key !== key && event.key !== null) return;
+  invalidateBackup();
   try {
     state = load(localStorage, false);
     render();
@@ -920,3 +924,25 @@ $("review").onsubmit = (event) => {
     $("raw").value = "";
   }
 };
+
+// A replacement invalidates proposals, drafts and undo controls tied to the
+// old records, even if a restored planner happens to use the same IDs.
+const invalidateBackup = backupPanel($, saved => {
+  state = saved;
+  lastSeries = null;
+  $("show-undo").hidden = $("series-result").hidden = $("adjust-undo").hidden = true;
+  $("adjust-status").textContent = "";
+  $("replan").open = false;
+  $("replan-receipt").hidden = true;
+  clearDayPlan();
+  $("cancel").click();
+  $("raw").value = "";
+  $("revision").hidden = true;
+  $("edit-goal").hidden = false;
+  reopened = false;
+  $("onboarding").reset();
+  $("onboarding").hidden = true;
+  if (!editor.hidden) closeEditor();
+  clearFilters();
+  render();
+});

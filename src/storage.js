@@ -59,3 +59,32 @@ export function updatePlanner(change, storage = localStorage) {
   return load(storage, false);
 }
 export { updatePlanner as updateNotebook };
+
+// Import and rollback compare the exact saved bytes, before normalizing focus
+// or applying migrations. A file's source label never controls the destination.
+export function readCurrent(storage = localStorage) {
+  if (inDemo === null || readMode() !== inDemo)
+    throw Error("Workspace changed. Reload before continuing.");
+  const raw = storage.getItem(key);
+  if (!raw) throw Error("Saved workspace unavailable. Check storage and reload.");
+  return raw;
+}
+
+export class VerificationError extends Error {}
+
+export function replaceCurrent(expected, replacement, storage = localStorage) {
+  if (readCurrent(storage) !== expected)
+    throw Error("Workspace changed. Nothing replaced. Review the current workspace first.");
+  if (expected === replacement) return;
+  // A single Storage operation is atomic on quota failure. Never compensate
+  // with a second write that could clobber a concurrent edit.
+  try { storage.setItem(key, replacement); }
+  catch { throw Error("Cannot save. Check browser storage permissions and free space."); }
+  try {
+    if (storage.getItem(key) === replacement) {
+      const state = JSON.parse(replacement);
+      return { ...state, focus: normalizeFocus(state.focus) };
+    }
+  } catch { /* The write may have succeeded. Keep the snapshot available. */ }
+  throw new VerificationError("Could not verify the saved workspace. Download the previous copy and reload to check.");
+}

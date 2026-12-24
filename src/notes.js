@@ -26,8 +26,15 @@ export function changeNote(state, elementId, id, original, draft, now = Date.now
   if (found.length !== (original ? 1 : 0) || (original &&
       (original.elementId !== elementId || JSON.stringify(found[0]) !== JSON.stringify(original))))
     throw Error("This note changed elsewhere. Copy your edits before reopening.");
-  if (draft === null && original)
-    return { ...state, notes: notes.filter(n => n !== found[0]) };
+  if (draft === null && original) {
+    // Approved tasks survive deletion, but must not keep dangling note links.
+    const tasks = state.tasks.map(task => {
+      if (task.sourceNoteId !== id) return task;
+      const { sourceNoteId, sourceRevision, sourceAction, ...independent } = task;
+      return independent;
+    });
+    return { ...state, tasks, notes: notes.filter(n => n !== found[0]) };
+  }
   if (typeof draft?.title !== "string" || !draft.title.trim() || /[\r\n]/.test(draft.title))
     throw Error("Give your note a title.");
   if (typeof draft.body !== "string" || !draft.body.trim())
