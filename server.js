@@ -109,7 +109,7 @@ function calendar(input) {
 }
 
 const files = new Set(["/index.html", "/style.css", "/app.js", "/guide.js", "/domain.js",
-  "/proposal.js", "/server-proposal.js", "/storage.js", "/demo.js", "/day-plan.js", "/day-panel.js", "/tasks.js", "/replan.js", "/replan-panel.js", "/calendar.js", "/notes.js", "/notebook.js", "/note-plan.js", "/plan-panel.js", "/filing.js", "/filing-panel.js"]);
+  "/proposal.js", "/server-proposal.js", "/storage.js", "/demo.js", "/day-plan.js", "/day-panel.js", "/tasks.js", "/replan.js", "/replan-panel.js", "/calendar.js", "/adjust.js", "/notes.js", "/notebook.js", "/note-plan.js", "/plan-panel.js", "/filing.js", "/filing-panel.js"]);
 
 export function planner(options) {
   return createServer(async (req, res) => {

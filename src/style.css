@@ -1459,3 +1459,52 @@ body:has(#book[open]) { overflow: hidden; }
 #daily-history div { padding: 8px 0; border-bottom: 1px solid #bddbd1; }
 #daily-history button:disabled { opacity: .5; cursor: default; }
 #day-plan #daily-excluded summary { padding-left: 0; }
+
+/* Keep the date strip aligned with the scrollable week. */
+#day[data-mode=week] #surface { overflow-x: auto; }
+#day[data-mode=week] :is(#week, #cal-grid) {
+  grid-template-columns: 62px repeat(7,minmax(0,1fr));
+  min-width: 1070px;
+}
+#day[data-mode=week] :is(.local,.cal-col) { display: block; }
+#day[data-mode=week] :is(.local,.rail) {
+  position: sticky; left: 0; z-index: 4; background: #fff;
+}
+#adjust-tools {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  color: #42645a; font-size: 14px; margin-bottom: 12px;
+}
+#adjust-status { font-weight: 600; }
+#day .cal-event.timed { padding-right: 35px; user-select: none; cursor: grab; }
+#day .timed .grip {
+  position: absolute; right: 0; width: 32px; height: 50%; display: grid;
+  place-items: center; background: #ffffff55; touch-action: none;
+  font: bold 18px/1 system-ui;
+}
+.grip.move { top: 0; }
+.grip.resize { bottom: 0; cursor: ns-resize; }
+#day .cal-event.timed.short { padding-right: 60px; }
+#day .short .grip { height: 100%; width: 28px; }
+#day .short .move { right: 28px; }
+#day .timed .grip:hover { background: #ffffffac; }
+.adjust-ghost {
+  position: absolute; inset-inline: 2px; border-radius: 7px; z-index: 5;
+  border: 2px solid #17785c; background: #63deb555; pointer-events: none;
+}
+.adjust-ghost.invalid { background: #ff977155; border-color: #b13d24; }
+#adjust-tip {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  height: fit-content; width: max-content; max-width: 92vw; pointer-events: none;
+  z-index: 50; padding: 14px 18px; border-radius: 14px;
+  background: #123e35; color: white; box-shadow: 0 8px 32px #123e3530;
+}
+#adjust-review {
+  border: 1px solid var(--line); border-radius: 20px; padding: 24px;
+  color: #123e35; width: min(390px,94vw); overflow-wrap: anywhere;
+}
+#adjust-review::backdrop { background: #102e2860; }
+#adjust-times {
+  white-space: pre-line; font-variant-numeric: tabular-nums; background: var(--wash);
+  padding: 14px; border-radius: 12px; line-height: 1.8;
+}
+#day #adjust-confirm:enabled { color: white; background: #155649; }
