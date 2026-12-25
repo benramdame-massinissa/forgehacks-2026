@@ -34,9 +34,15 @@ Open **Reminders** (the bell) from any view. Choose **Add reminder** and pick an
 
 The optional `reminders` list travels with the active `sophia.v1` or `sophia.demo.v1` planner in exports, imports and rollback. Records link to unique active task IDs. Validation rejects duplicates, unsupported fields, invalid times, conflicting states and missing anchors. Older planners need no migration. User edits check the saved snapshot for changes. Use one editing tab at a time because local storage does not provide transactional edits across tabs.
 
-Browser attempts require a secure context, the Notifications API, Web Locks and writable local storage. A workspace-specific lock serializes attempts. Before requesting display, Sophia stores a local receipt keyed by workspace, reminder ID and due instant. It records an attempt only. A failed or interrupted attempt may therefore be skipped on reload. Receipts stay on this device outside backups until site data is cleared. The list remains authoritative.
+### Alerts across tabs · US-31
 
-Run `TZ=America/New_York node --test tests/reminders.test.js` and, with the local server running, `python3 tests/reminders_browser.py`. The latter uses synthetic Chromium contexts, simulated notification APIs and controlled clocks at 1280, 768 and 375 px. Set `REMINDER_SHOTS` to a directory outside the repository for private synthetic screenshots. Both suites run in `sh tests/check.sh`.
+Enable alerts in each tab you want to use. No tab reserves a future alert. If one closes before the due time, another open, visible tab with alerts enabled can make the attempt. Hidden tabs check again when visible. With all tabs hidden or closed, there is no background delivery.
+
+Within one browser profile and shared site storage, updated tabs use a workspace Web Lock and an IndexedDB transaction. Only the tab that commits a new receipt can request display. Each receipt covers one workspace, reminder ID and due instant. A snooze or moved anchor with a new due time is eligible again. Acknowledging or cancelling removes eligibility. The list and badge refresh across tabs. Saving an unchanged, active reminder or reloading does not repeat the attempt. Prior local storage receipts are honored. Reload older tabs to use the fix everywhere.
+
+An attempt does not guarantee an OS notification. If a tab crashes after committing the receipt but before display, or display fails, Sophia skips retries to prevent duplicates. Receipts stay outside backups. Clearing site data can remove this protection. Browser alerts require a secure context, permission, Notifications, Web Locks, IndexedDB and writable local storage. If coordination or a receipt write fails, check the in-app list. The planner still needs readable storage, and its edits need writable storage. The receipt transaction covers alerts only. Continue to edit in one tab at a time.
+
+Run `TZ=America/New_York node --test tests/reminders.test.js tests/reminder-alerts.test.js`. With the local server running, run `python3 tests/reminders_browser.py` and `python3 tests/reminder_multitab_browser.py`. These use synthetic Chromium contexts, simulated notification APIs and controlled clocks at 1280, 768 and 375 px. The multi-tab suite queues two and three tabs behind a shared lock, with 10 trials per size and width by default. Set `REMINDER_TRIALS` to increase repetitions. Set `REMINDER_SHOTS` to a directory outside the repository for private synthetic screenshots from the first browser suite. The tests run in `sh tests/check.sh`.
 
 ## Subtasks · US-28
 
