@@ -146,6 +146,7 @@ def exercise(browser, width):
     expect(p.locator("#reminder-open")).to_be_focused()
     p.reload()
     act(todo)
+    expect(p.locator(todo)).to_have_attribute("aria-current", "page")
     act(root + " .task-edit")
     p.fill("#task-due", "2028-02-29")
     p.select_option("#repeat", "daily")
@@ -206,6 +207,7 @@ def exercise(browser, width):
     act("#series-undo")
     assert state()["reminders"] == []
     act(todo)
+    expect(p.locator(todo)).to_have_attribute("aria-current", "page")
     act(root + " .add-subtask")
     p.fill("#task-title", "Sketch layout")
     act("#save-task")
