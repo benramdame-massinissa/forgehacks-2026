@@ -1,3 +1,4 @@
+import { checkReminders } from "./reminders.js";
 import { checkFamilies } from "./subtasks.js";
 import { tagIndex } from "./tags.js";
 import { activeGroups, durationOK, fits, nextDate, normalizeFocus, priorities, validDeadline } from "./domain.js";
@@ -75,7 +76,7 @@ function checkFocus(focus, tasks) {
 }
 
 export function validateWorkspace(data) {
-  fields(data, "workspace", ["tags", "elements", "tasks", "notes", "blocks", "focus", "onboarding", "goal", "guide"]);
+  fields(data, "workspace", ["reminders", "tags", "elements", "tasks", "notes", "blocks", "focus", "onboarding", "goal", "guide"]);
   const { elements, notes = [], tasks, blocks, focus, goal, guide, onboarding } = data;
   check([elements, notes, tasks, blocks].every(Array.isArray), "Expected lists of PARA elements, tasks, notes and blocks.");
   const owners = new Map(), sources = new Map(), work = new Map(), blockIds = new Map();
@@ -123,6 +124,7 @@ export function validateWorkspace(data) {
     booked.add(b.taskId);
     check(validDeadline(b.date) && fits([], b.start, task.duration), "Invalid Calendar date or time.");
   }
+  checkReminders(data);
   const sorted = [...blocks].sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
   sorted.forEach((b, i) => {
     const prev = sorted[i - 1];

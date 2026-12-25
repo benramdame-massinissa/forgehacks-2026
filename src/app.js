@@ -1,3 +1,5 @@
+import { reminderPanel } from "./reminder-panel.js";
+import { reconcileReminders } from "./reminders.js";
 import { taskTree } from "./subtasks.js";
 import { searchPanel } from "./search-panel.js";
 import { backupPanel } from "./backup-panel.js";
@@ -161,7 +163,7 @@ function commit(change, date, feedback = message, expected) {
     if (expected && JSON.stringify(state) !== expected)
       throw Error("Planner changed. Review the latest tasks before continuing.");
     const before = state;
-    let updated = change();
+    let updated = reconcileReminders(before, change());
     const completed = before.tasks.find((t, i) => t.repeat && !t.done &&
       updated.tasks[i]?.id === t.id && updated.tasks[i].done);
     if (readCurrent() !== raw) throw Error("Planner changed. Try again.");
@@ -491,7 +493,10 @@ const workspace = taskWorkspace(() => state, commit, startButton);
 
 const calendar = calendarWorkspace(() => state, workspace.open, applyUpdate);
 
+const reminders = reminderPanel($, applyUpdate);
+
 function render() {
+  reminders.refresh();
   renderFocus();
   refreshChoices();
   renderGoal();
@@ -981,6 +986,7 @@ $("review").onsubmit = (event) => {
 // A replacement invalidates proposals, drafts and undo controls tied to the
 // old records, even if a restored planner happens to use the same IDs.
 const invalidateBackup = backupPanel($, saved => {
+  reminders.disable();
   state = saved;
   workspace.reset(false);
   workspace.clearReceipt();

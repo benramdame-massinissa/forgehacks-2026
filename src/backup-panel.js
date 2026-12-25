@@ -11,6 +11,7 @@ function counts(data) {
     "Subtasks included": data.tasks.filter(t => t.parentId).length,
     "Archived families": data.tasks.filter(t => t.familyArchived).length,
     "Repeating tasks": data.tasks.filter(t => t.repeat && !t.done).length,
+    "Reminders": data.reminders?.length ?? 0,
     "Calendar blocks": data.blocks.length,
     "Focus sessions": data.focus?.sessions.length ?? 0,
     "Active timers": Number(!!data.focus?.active),
@@ -65,7 +66,7 @@ export function backupPanel($, refresh) {
     const rows = $("backup-rows");
     rows.replaceChildren();
     for (const [label, count] of Object.entries(current)) {
-      if (!count && !incoming[label] && ["Subtasks included", "Archived families"].includes(label)) continue;
+      if (!count && !incoming[label] && ["Reminders", "Subtasks included", "Archived families"].includes(label)) continue;
       const row = rows.insertRow();
       const heading = document.createElement("th");
       heading.scope = "row";

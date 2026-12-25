@@ -8,6 +8,23 @@ Each approved action creates one linked task and reserves time for it. Focus rec
 
 **Hackathon scope.** The PARA method, the “second brain” concept and Massi and Jabran’s early product ideas all predate the hackathon. The initial commit (`5c30606`) contained only a README describing the project. During the hackathon, the team implemented the planner and its tests in this repository across US-1 through US-18. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
 
+## Local reminders · US-29
+
+Open **Reminders** (the bell) from any view. Choose **Add reminder** and pick an open task or subtask. Each occurrence has room for one reminder. A number on the bell shows how many need attention. Open the list to see task names, times and status.
+
+- **At a specific time** uses the time zone shown above the form. It keeps that instant if you travel. Skipped local minutes are rejected. For a repeated minute when clocks go back, Sophia picks the first occurrence.
+- **Before Calendar start** follows the task’s linked block, even after a move or replan. **Before deadline day** uses 09:00 on the task’s deadline date. Both follow the device’s local time zone. Enter 0 for the exact start or 1–10,080 elapsed minutes before it. Daylight saving changes can shift the local hour for long offsets. The form previews the result.
+- **Due now** lasts one minute, then becomes **Overdue**. Past times are allowed. **Snooze 10 min** sets an instant ten minutes from now, even if you later move the block. **Acknowledge** clears the badge for this reminder and leaves the task open. Edit and save to reactivate an acknowledged or snoozed reminder. **Delete** removes just the reminder.
+- Completing a task, deleting a family or archiving its PARA element removes the affected reminders. Removing a deadline or Calendar block cancels reminders that depend on it. Restoring a task or undoing completion does not restore a canceled reminder. Historical blocks and new repeat occurrences never inherit one.
+
+**Browser alerts are optional.** Choose **Enable alerts** for the current page. Even if the browser already has permission, Sophia waits for this action. While the page is open and visible, due reminders can trigger one discreet, grouped alert without task titles. Alerts can be delayed or suppressed. Closing the page stops checks. Reloading, switching workspaces or replacing data in this page turns alerts off. The in-app list still works if permission is denied, dismissed or unavailable, or if an alert fails. There is no push service, backend request or model call for reminders.
+
+The optional `reminders` list travels with the active `sophia.v1` or `sophia.demo.v1` planner in exports, imports and rollback. Records link to unique active task IDs. Validation rejects duplicates, unsupported fields, invalid times, conflicting states and missing anchors. Older planners need no migration. User edits check the saved snapshot for changes. Use one editing tab at a time because local storage does not provide transactional edits across tabs.
+
+Browser attempts require a secure context, the Notifications API, Web Locks and writable local storage. A workspace-specific lock serializes attempts. Before requesting display, Sophia stores a local receipt keyed by workspace, reminder ID and due instant. It records an attempt only. A failed or interrupted attempt may therefore be skipped on reload. Receipts stay on this device outside backups until site data is cleared. The list remains authoritative.
+
+Run `TZ=America/New_York node --test tests/reminders.test.js` and, with the local server running, `python3 tests/reminders_browser.py`. The latter uses synthetic Chromium contexts, simulated notification APIs and controlled clocks at 1280, 768 and 375 px. Set `REMINDER_SHOTS` to a directory outside the repository for private synthetic screenshots. Both suites run in `sh tests/check.sh`.
+
 ## Subtasks · US-28
 
 In **Todo**, choose **＋ Subtask** on an open task. To make a new parent without reserving time, clear **Plan on Calendar** when you add the task. Save the parent first. Each subtask has a separate title, duration, priority and deadline. It starts with a copy of the parent deadline. Changing either deadline later leaves the other one alone. Sophia warns when a child is due later than its parent. You can still save it.
