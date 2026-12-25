@@ -1,3 +1,6 @@
+import { filterControls, matchesFilters } from "./filters.js";
+import { fold, tagIndex, tagNames } from "./tags.js";
+import { showTags, tagEditor, tagManager } from "./tag-panel.js";
 import { priorities, validDeadline, captureElements, clock, day, durationOK, editTask, fits, minutes, schedule, toggle, validate } from "./domain.js";
 import { firstSlot } from "./proposal.js";
 
@@ -43,6 +46,15 @@ export function taskWorkspace(read, commit, startButton) {
   const filter = $("task-element");
   const sort = $("task-sort");
   const list = $("todo");
+  const tags = tagEditor($("task-tags"), () => { $("task-error").textContent = ""; });
+  const filters = filterControls($("task-filters"), refilter);
+  tagManager($, read, commit, id => {
+    if ($("task-filters-tag").value === id) {
+      $("task-filters-tag").value = "";
+      filters.refresh(read());
+      refilter();
+    }
+  });
   const statuses = [...$("task-status").children];
   let status = "all";
   let afterSave, editing, originalBlock, suggestion;
@@ -156,6 +168,9 @@ export function taskWorkspace(read, commit, startButton) {
     $("task-title").value = task?.action ?? "";
     $("task-length").value = task?.duration ?? 30;
     opened = JSON.stringify(state);
+    const owner = task && state.elements.find(e => e?.id === task.elementId);
+    $("task-tags").hidden = !!owner?.archived || owner?.group === "Archives";
+    tags.start(state, task);
     $("plan-option").hidden = !task || !!block;
     $("plan-now").checked = !task || !!block;
     $("repeat-option").hidden = !!task?.done;
@@ -190,12 +205,12 @@ export function taskWorkspace(read, commit, startButton) {
     const id = editing?.id ?? crypto.randomUUID();
     const saved = commit(() => {
       const state = read();
-      if (!editing) return validate(state, p, id);
+      if (!editing) return tags.apply(validate(state, p, id), "tasks", id);
       const current = state.tasks.find(t => t.id === id);
       const block = state.blocks.find(b => b.taskId === id);
       if (JSON.stringify([current, block]) !== JSON.stringify([editing, originalBlock]))
         throw Error("This task changed elsewhere. Reopen it before saving.");
-      return editTask(state, id, p);
+      return tags.apply(editTask(state, id, p), "tasks", id);
     }, p.slot?.date, $("task-error"), opened);
     if (!saved) {
       preview();
@@ -210,7 +225,7 @@ export function taskWorkspace(read, commit, startButton) {
     target.querySelector(".task-edit").focus();
   };
 
-  function row(task, block, element) {
+  function row(task, block, element, names) {
     const item = node("div", "row", "");
     item.dataset.id = task.id;
     const check = document.createElement("input");
@@ -245,6 +260,12 @@ export function taskWorkspace(read, commit, startButton) {
     heading.append(title);
     if (flags.childElementCount) heading.append(flags);
     edit.append(heading, meta);
+    if (names.length) {
+      const labels = node("span", "tag-list", "");
+      showTags(labels, names);
+      heading.append(labels);
+      edit.setAttribute("aria-label", "Edit " + task.action + ", tags " + names.join(", "));
+    }
     item.append(check, edit);
     if (!task.done) {
       startButton(item, task);
@@ -263,7 +284,11 @@ export function taskWorkspace(read, commit, startButton) {
     const state = read();
     const blocks = new Map(state.blocks.map(b => [b.taskId, b]));
     const elements = new Map(state.elements.filter(Boolean).map(e => [e.id, e]));
-    const query = search.value.trim().toLowerCase();
+    const query = fold(search.value);
+    const index = tagIndex(state);
+    const selected = filters.read();
+    filter.classList.toggle("filtered", !!filter.value);
+    const active = !!query || !!filter.value || !!Object.keys(selected).length;
     const groups = { Overdue: [], Today: [], Upcoming: [], Unscheduled: [], Done: [] };
     const counts = { all: 0, open: 0, done: 0 };
     let total = 0;
@@ -276,14 +301,16 @@ export function taskWorkspace(read, commit, startButton) {
       }
       const element = elements.get(task.elementId);
       if (filter.value && filter.value !== task.elementId) continue;
-      if (!(task.action + " " + label(element)).toLowerCase().includes(query)) continue;
+      if (!matchesFilters(selected, element, task, task, today)) continue;
+      const names = tagNames(index, task);
+      if (query && !fold([task.action, label(element), ...names.map(n => "#" + n)].join(" ")).includes(query)) continue;
       const key = task.done ? "done" : "open";
       counts.all++;
       counts[key]++;
       if (status !== "all" && status !== key) continue;
       const group = task.done ? "Done" : !block ? "Unscheduled" : block.date < today ? "Overdue"
         : block.date === today ? "Today" : "Upcoming";
-      groups[group].push({ task, block, element });
+      groups[group].push({ task, block, element, names });
       total += task.duration;
     }
     for (const button of statuses) {
@@ -295,7 +322,7 @@ export function taskWorkspace(read, commit, startButton) {
     const count = counts[status];
     $("task-count").textContent = count + (count === 1 ? " task" : " tasks") + " · " +
       (total >= 60 ? Math.floor(total / 60) + "h " : "") + (total % 60 || !total ? total % 60 + "m" : "");
-    $("reset-tasks").hidden = !search.value && !filter.value && status === "all" && sort.value === "time";
+    $("reset-tasks").hidden = !active && !search.value && status === "all" && sort.value === "time";
     const expanded = list.querySelector("details")?.open;
     list.replaceChildren();
     for (const [name, entries] of Object.entries(groups)) {
@@ -303,7 +330,7 @@ export function taskWorkspace(read, commit, startButton) {
       const done = name === "Done";
       const section = node(done ? "details" : "div", "task-group", "");
       section.dataset.group = name;
-      if (done) section.open = expanded ?? (status === "done" || !!query || !!filter.value);
+      if (done) section.open = expanded ?? (status === "done" || active);
       const heading = node(done ? "summary" : "h2", "", name);
       if (name === "Overdue") heading.classList.add("past-slot");
       heading.append(node("span", "", entries.length));
@@ -321,7 +348,7 @@ export function taskWorkspace(read, commit, startButton) {
         return (a.block?.date ?? "").localeCompare(b.block?.date ?? "") ||
           (a.block?.start ?? 0) - (b.block?.start ?? 0);
       });
-      for (const { task, block, element } of entries) section.append(row(task, block, element));
+      for (const { task, block, element, names } of entries) section.append(row(task, block, element, names));
       list.append(section);
     }
     if (!count) {
@@ -332,24 +359,27 @@ export function taskWorkspace(read, commit, startButton) {
     }
   }
 
-  function reset() {
+  function reset(focus = true) {
+    filters.reset();
+    filters.refresh(read());
     search.value = filter.value = "";
     status = "all";
     sort.value = "time";
     list.replaceChildren();
     draw();
-    search.focus();
+    if (focus) search.focus();
   }
-  $("reset-tasks").onclick = reset;
+  $("reset-tasks").onclick = () => reset();
   for (const button of statuses) button.onclick = () => {
     status = button.value;
     list.replaceChildren();
     draw();
   };
-  filter.onchange = search.oninput = () => {
+  function refilter() {
     list.replaceChildren();
     draw();
-  };
+  }
+  filter.onchange = search.oninput = refilter;
   sort.onchange = draw;
   document.addEventListener("keydown", event => {
     if ($("tasks").hidden || document.querySelector("dialog[open]") || !event.altKey || event.ctrlKey || event.metaKey) return;
@@ -360,7 +390,7 @@ export function taskWorkspace(read, commit, startButton) {
   });
 
   return {
-    open,
+    open, reset,
     reveal(id) {
       const find = () => [...list.querySelectorAll("[data-id]")].find(row => row.dataset.id === id);
       if (!find()) reset();
@@ -374,6 +404,7 @@ export function taskWorkspace(read, commit, startButton) {
     refreshDay() { if (today !== day()) draw(); },
     render() {
       const state = read();
+      filters.refresh(state);
       const selected = filter.value;
       const choices = new Map(captureElements(state).map(e => [e.id, label(e)]));
       for (const task of state.tasks) {

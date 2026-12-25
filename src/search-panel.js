@@ -1,3 +1,4 @@
+import { filterControls } from "./filters.js";
 import { limit, searchIndex } from "./search.js";
 import { key, readCurrent } from "./storage.js";
 
@@ -10,6 +11,8 @@ function node(tag, text) {
 export function searchPanel($, reveal, capture) {
   const dialog = $("search-dialog"), input = $("global-query");
   const list = $("global-results"), status = $("global-status");
+  const filters = filterControls($("global-filters"), results, true);
+  const more = $("global-more"), reset = $("global-reset");
   let saved, lookup, options, index;
 
   function select(next) {
@@ -22,6 +25,7 @@ export function searchPanel($, reveal, capture) {
   }
 
   function clear(message) {
+    more.hidden = true;
     options = [];
     index = -1;
     input.removeAttribute("aria-activedescendant");
@@ -51,28 +55,33 @@ export function searchPanel($, reveal, capture) {
     reveal(hit, saved);
   }
 
-  function results() {
+  function results(event, showAll = false) {
     clear("");
-    let result;
+    let result, active;
     try {
       const raw = readCurrent();
       if (saved !== raw) {
-        lookup = searchIndex(JSON.parse(raw));
+        const state = JSON.parse(raw);
+        lookup = searchIndex(state);
+        filters.refresh(state);
         saved = raw;
       }
-      result = lookup(input.value);
+      const selected = filters.read();
+      active = !!input.value.trim() || !!Object.keys(selected).length;
+      reset.hidden = !active;
+      result = lookup(input.value, selected, showAll ? Infinity : limit);
     } catch {
       discard("Workspace unavailable. Check storage and reload.");
       return;
     }
     const { groups, empty } = result;
-    if (empty) return clear("This workspace is empty. Add a PARA element to get started.");
-    if (!input.value.trim()) return clear("Find a task, note, PARA element or Calendar block.");
-    if (!groups.length) return clear("No matches. Try a different name, phrase or date.");
+    if (empty) return clear("0 results · This workspace is empty. Add a PARA element to get started.");
+    if (!active) return clear("Find a task, note, PARA element or Calendar block.");
+    if (!groups.length) return clear("No matches · 0 results. Try changing your filters.");
     for (const { type, label, count, hits } of groups) {
       const group = document.createElement("div");
       group.setAttribute("role", "group");
-      const heading = node("div", label + " · " + (count > limit ? limit + " of " : "") + count);
+      const heading = node("div", label + " · " + (count > hits.length ? hits.length + " of " : "") + count);
       heading.id = "results-" + type;
       group.setAttribute("aria-labelledby", heading.id);
       group.append(heading);
@@ -90,11 +99,23 @@ export function searchPanel($, reveal, capture) {
       list.append(group);
     }
     const total = groups.reduce((sum, group) => sum + group.count, 0);
-    status.textContent = total + (total === 1 ? " match" : " matches") + " · Up to " + limit + " per type";
+    more.hidden = options.length === total;
+    status.textContent = total + (total === 1 ? " match" : " matches") +
+      (more.hidden ? "" : " · Showing " + options.length);
     select(0);
     list.scrollTop = 0;
   }
 
+  reset.onclick = () => {
+    filters.reset();
+    input.value = "";
+    input.focus();
+    results();
+  };
+  more.onclick = () => {
+    input.focus();
+    results(null, true);
+  };
   input.oninput = results;
   input.onkeydown = event => {
     if (event.isComposing || !options.length) return;
@@ -121,6 +142,7 @@ export function searchPanel($, reveal, capture) {
     $("search-workspace").textContent = $("workspace-name").textContent;
     if (document.activeElement === document.body) $("search-open").focus({ preventScroll: true });
     input.value = "";
+    filters.reset();
     dialog.showModal();
     results();
   };

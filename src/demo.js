@@ -49,7 +49,16 @@ export function demoPlanner(now = new Date()) {
   notebook("winter", "Concert handover",
     "Keep the stage plot with the mixer notes. Next time, reserve a separate channel for the host.", []);
 
+  const tags = [{ id: "fieldwork", name: "Fieldwork" }, { id: "mixing", name: "Mixing" }];
+  for (const task of tasks) {
+    if (["route", "steps"].includes(task.id)) task.tagIds = ["fieldwork"];
+    if (["mix", "levels"].includes(task.id)) task.tagIds = ["mixing"];
+  }
+  notes.find(n => n.elementId === "field").tagIds = ["fieldwork"];
+  notes.find(n => n.elementId === "audio").tagIds = ["mixing"];
+
   const state = {
+    tags,
     elements, notes, tasks, blocks, onboarding: "confirmed",
     goal: { objective: "Publish a campus sound map with 12 original recordings",
       firstTaskId: "steps", endDate: date(84) },

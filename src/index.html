@@ -44,7 +44,13 @@
     <input id="global-query" role="combobox" aria-label="Search saved items" aria-expanded="true"
       aria-autocomplete="list" aria-controls="global-results" aria-describedby="search-keys"
       placeholder="Name, note text, date or time" autocomplete="off" autofocus />
-    <div id="global-status" role="status"></div>
+    <div class="filter-grid" id="global-filters" role="group" aria-label="Search filters"></div>
+    <div class="filter-help">Priority, deadline and status limit results to tasks and their blocks.</div>
+    <div class="result-bar">
+      <div id="global-status" role="status"></div>
+      <button id="global-more" hidden>Show all</button>
+      <button id="global-reset" hidden>Reset</button>
+    </div>
     <div id="global-results" role="listbox" aria-label="Search results"></div>
     <div id="search-keys">↑ ↓ Move &nbsp; · &nbsp; Enter Open &nbsp; · &nbsp; Esc Close</div>
   </dialog>
@@ -354,7 +360,7 @@
         <div class="task-tools">
           <label class="find">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-            <input id="task-search" type="search" placeholder="Search tasks or PARA" aria-label="Search tasks or PARA" aria-keyshortcuts="Alt+Shift+F">
+            <input id="task-search" type="search" placeholder="Search tasks, tags or PARA" aria-label="Search tasks, tags or PARA" aria-keyshortcuts="Alt+Shift+F">
           </label>
           <select id="task-element" aria-label="Filter by PARA element"></select>
           <select id="task-sort" aria-label="Sort within groups">
@@ -365,6 +371,10 @@
             <option value="long">Longest first</option>
             <option value="title">Title A–Z</option>
           </select>
+        </div>
+        <div class="tag-tools">
+          <div class="filter-grid" id="task-filters" role="group" aria-label="Task filters"></div>
+          <button id="manage-tags" aria-haspopup="dialog">Manage tags</button>
         </div>
         <div class="task-bar">
           <div id="task-status" role="group" aria-label="Task status">
@@ -379,6 +389,23 @@
         <div id="todo"></div>
       </section>
     </div>
+    <dialog id="tag-dialog" aria-labelledby="tag-heading">
+      <form id="tag-form">
+        <div class="editor-head">
+          <h2 id="tag-heading">Manage tags</h2>
+          <button type="button" id="tag-close" aria-label="Close tag manager">×</button>
+        </div>
+        <div id="tag-workspace"></div>
+        <label>Tag<select id="tag-choice"></select></label>
+        <small id="tag-usage"></small>
+        <label>New name<input id="tag-name" autocomplete="off"></label>
+        <div id="tag-message" role="status"></div>
+        <div class="editor-foot">
+          <button type="button" id="tag-delete">Delete tag</button>
+          <button id="tag-rename">Rename</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="task-dialog" aria-labelledby="task-heading">
       <form id="task-form">
         <div class="editor-head">
@@ -387,6 +414,7 @@
         </div>
         <label>Title<input id="task-title" required autofocus placeholder="What needs doing?"></label>
         <label>PARA element<select id="task-choice" required></select></label>
+        <div id="task-tags" class="tag-editor"></div>
         <div id="task-duration">
           <label>Minutes<input id="task-length" required type="number" min="5" max="180"></label>
           <button type="button" value="15">15m</button>
@@ -536,7 +564,9 @@
               <button id="save-note">Save note</button>
             </div>
             <div id="note-status" role="status"></div>
+            <div id="note-labels" class="tag-list"></div>
             <div id="writing" hidden>
+              <div id="note-tags" class="tag-editor"></div>
               <input id="note-title" aria-label="Note title" placeholder="Untitled">
               <div id="format" role="group" aria-label="Formatting">
                 <button title="Heading" aria-label="Heading">H</button>

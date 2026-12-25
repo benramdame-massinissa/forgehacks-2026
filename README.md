@@ -8,11 +8,31 @@ Each approved action creates one linked task and reserves time for it. Focus rec
 
 **Hackathon scope.** The PARA method, the “second brain” concept and Massi and Jabran’s early product ideas all predate the hackathon. The initial commit (`5c30606`) contained only a README describing the project. During the hackathon, the team implemented the planner and its tests in this repository across US-1 through US-18. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
 
+## Tags and combined filters · US-27
+
+In **Todo → Add task**, an existing task or a notebook’s **New note** or **Edit** view, type a tag or choose an existing one. Press **Enter** or **Add** for each tag. Select a tag’s × to remove it from this draft. Saving also includes a final name still in the input. Cancel leaves the workspace unchanged. Tags work across PARA elements. Each task or note keeps its own PARA link.
+
+**Todo → Manage tags** shows the current workspace and usage counts. Rename keeps all assignments. A conflicting name is rejected. Delete asks for confirmation before removing that tag from all tasks and notes in this workspace, including archives and recurring history. The items and their other tags stay. Archived notes and completed recurring occurrences remain read-only. Restore an archived element to edit its items’ tags. New recurring occurrences inherit tags and can be retagged independently. A tag change expires an earlier recurrence undo or import rollback.
+
+Try **Fieldwork** in a fresh Demo. In Todo or **Search**, combine one choice per filter with optional text. All conditions must match. Text can match tag names, including a leading #. Highlighted choices show active filters. **Reset** clears the search and filters. Todo also resets sorting. Search starts fresh each time it opens.
+
+| Filter | Matching saved records |
+| --- | --- |
+| Tag | Tasks and notes with that tag, plus blocks linked to those tasks |
+| PARA element | The element itself, its tasks, notes and linked blocks, including archived items |
+| Priority, deadline or status | Tasks and their blocks only. **Open** means unfinished. **Overdue** means unfinished with a deadline before today. **Today**, **After today** and specific dates use the local task deadline, independent of the block date. Missing priorities and deadlines have separate choices. |
+
+Todo status buttons count tasks after the other filters. The time total uses the selected status. Today’s progress always covers the whole day. Search counts each result once in its own group, so a scheduled task can appear once as a task and once as a block. **Show all** expands groups beyond five results. Search and filters run in memory without saving. If storage changes before opening a result, refresh by typing or changing a filter.
+
+The optional `tags` array in `sophia.v1` contains `{ id, name }` records. Tasks and notes may have a `tagIds` array of unique references. Older stores without either field need no migration write. Names use Unicode NFC, trimmed and collapsed whitespace, a limit of 80 UTF-16 code units and case-insensitive comparison. The first spelling is kept until renamed. Import rejects malformed or duplicate tag IDs, noncanonical or duplicate names, unknown fields and broken or repeated links. Personal and Demo use separate catalogs. As with other workspace edits, the last storage check is not a cross-tab lock.
+
+Run `TZ=America/New_York node --test tests/tags.test.js` and, with the local server running, `python3 tests/tags_browser.py`. Set `TAG_SHOTS` to a local output directory to recreate the synthetic screenshots at 1280, 768 and 375 px.
+
 ## Global search and quick capture · US-26
 
 Choose **Search** in the header or press **Alt+K** (also Ctrl/Cmd+K). Search looks only at saved items in the workspace named in the dialog. Try `campus` or `concert` in Demo. Results include tasks, note titles and bodies, PARA elements and Calendar blocks. You can also search by linked element, date (`YYYY-MM-DD`) or local time (`HH:MM`). Archived links are marked. The search is literal and case-insensitive, with normalized whitespace and Unicode.
 
-Use **↑** and **↓** to move, **Enter** to open or **Esc** to return. You can also tap a result. Each group shows up to five results and its total. Exact titles come first, then title prefixes, other title matches and finally details or note text. Ties follow saved order. Narrow your query to find more. Opening a result reveals its Todo row, notebook page, PARA card or dated Calendar entry, clearing filters as needed. Searching and opening results do not save anything. If the workspace changes, type again to refresh.
+Use **↑** and **↓** to move, **Enter** to open or **Esc** to return. You can also tap a result. Each group initially shows up to five results and its total. Exact titles come first, then title prefixes, other title matches and finally details or note text. Ties follow saved order. Narrow your query or choose **Show all** to see more. Opening a result reveals its Todo row, notebook page, PARA card or dated Calendar entry, clearing filters as needed. Searching and opening results do not save anything. If the workspace changes, type again to refresh.
 
 Choose **＋ Capture** or press **Alt+C** from Home, Todo, Calendar or P.A.R.A. This opens guided capture in Todo. A fresh quick capture uses **Offline demo · Rules only**. Existing text and edited proposals resume in place. Enter a thought, choose **Propose**, review or edit the action, element and time, then choose **Validate** to save. Opening capture never submits a request. The shortcuts leave text fields and open dialogs alone. Finish a PARA edit before opening another element or note.
 

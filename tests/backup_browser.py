@@ -40,7 +40,7 @@ def exercise(browser, width):
         else:
             expect(p.locator("#backup-title")).to_be_focused()
             expect(p.locator("#backup-review")).to_be_visible()
-            expect(p.locator("#backup-rows tr")).to_have_count(9)
+            expect(p.locator("#backup-rows tr")).to_have_count(10)
 
     def shot(stage):
         assert p.evaluate("""document.documentElement.scrollWidth <= innerWidth &&
@@ -58,6 +58,7 @@ def exercise(browser, width):
     p.evaluate("localStorage.setItem('unrelated', 'synthetic-only')")
     switch()
     p.click('nav a[href="#/tasks"]')
+    expect(p.locator("#tasks")).to_be_visible()
     p.keyboard.press("Alt+n")
     p.fill("#task-title", "Review weekly field recordings")
     p.fill("#task-start", "11:00")

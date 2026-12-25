@@ -31,7 +31,7 @@ import {
 import { prepareReview } from "./server-proposal.js";
 import { firstSlot } from "./proposal.js";
 import { demoPlanner } from "./demo.js";
-import { load, save, starterPlanner, personalKey, key, inDemo, modeKey, demoKey } from "./storage.js";
+import { load, readCurrent, save, starterPlanner, personalKey, key, inDemo, modeKey, demoKey } from "./storage.js";
 
 const $ = (id) => document.getElementById(id);
 const message = $("message");
@@ -155,6 +155,7 @@ $("series-undo").onclick = () => {
 
 function commit(change, date, feedback = message, expected) {
   try {
+    const raw = readCurrent();
     state = load(localStorage, false);
     if (expected && JSON.stringify(state) !== expected)
       throw Error("Planner changed. Review the latest tasks before continuing.");
@@ -162,10 +163,15 @@ function commit(change, date, feedback = message, expected) {
     const updated = change();
     const completed = before.tasks.find((t, i) => t.repeat && !t.done &&
       updated.tasks[i]?.id === t.id && updated.tasks[i].done);
-    if ((expected || completed) && JSON.stringify(load(localStorage, false)) !== JSON.stringify(before))
-      throw Error("Planner changed. Try again.");
-    state = save(updated);
-    invalidateBackup();
+    if (readCurrent() !== raw) throw Error("Planner changed. Try again.");
+    if (JSON.stringify(updated) !== JSON.stringify(before)) {
+      // Keep the original journal (including legacy fields) on unrelated edits.
+      const saved = { ...updated };
+      if (updated.focus === before.focus) saved.focus = JSON.parse(raw).focus;
+      save(saved);
+      invalidateBackup();
+    }
+    state = updated;
     if (date) $("view").value = date;
     if (feedback !== seriesMessage || !lastSeries) feedback.textContent = "";
     if (completed) {
@@ -963,6 +969,7 @@ $("review").onsubmit = (event) => {
 // old records, even if a restored planner happens to use the same IDs.
 const invalidateBackup = backupPanel($, saved => {
   state = saved;
+  workspace.reset(false);
   lastSeries = null;
   $("show-undo").hidden = $("series-result").hidden = $("adjust-undo").hidden = true;
   $("adjust-status").textContent = "";

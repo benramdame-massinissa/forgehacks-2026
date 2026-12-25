@@ -145,6 +145,9 @@ def exercise(browser, width):
     expect(p.locator("#todo details input")).to_be_disabled()
     complete()
     assert read()["tasks"][-1]["deadline"] == "2026-07-17"
+    # Close the receipt to start a separate tap gesture on the next occurrence.
+    if width == 375:
+        activate("#series-dismiss")
     complete()
     assert len(read()["tasks"]) == 11 and read()["tasks"][-1]["done"]
 

@@ -1,3 +1,5 @@
+import { tagIndex, tagNames } from "./tags.js";
+import { showTags, tagEditor } from "./tag-panel.js";
 import { filingPanel } from "./filing-panel.js";
 import { planPanel } from "./plan-panel.js";
 import { changeNote, notesFor, writable } from "./notes.js";
@@ -56,6 +58,7 @@ function read(container, title, body) {
 export function notebook($, current, persist) {
   const dialog = $("book"), title = $("note-title"), body = $("note-body");
   const status = $("note-status");
+  const tags = tagEditor($("note-tags"), changed);
   let owner, selected, editing = false, preview = false;
 
   function entry(element, note, query = "", global = false) {
@@ -98,7 +101,7 @@ export function notebook($, current, persist) {
 
   function dirty() {
     return dialog.open && editing &&
-      (title.value !== (selected?.title ?? "") || body.value !== (selected?.body ?? ""));
+      (title.value !== (selected?.title ?? "") || body.value !== (selected?.body ?? "") || tags.dirty());
   }
   function leave() {
     return !dirty() || confirm("Discard unsaved changes to this note?");
@@ -140,6 +143,7 @@ export function notebook($, current, persist) {
     $("save-note").hidden = !editing;
     $("back-index").textContent = editing ? "Cancel" : "← Notes";
     $("writing").hidden = !editing;
+    showTags($("note-labels"), editing ? [] : tagNames(tagIndex(current()), selected));
     $("reading").hidden = editing && !preview;
     $("preview").textContent = preview ? "Write" : "Preview";
     body.hidden = preview;
@@ -172,6 +176,7 @@ export function notebook($, current, persist) {
     selected = note;
     editing = true;
     preview = false;
+    tags.start(current(), note);
     title.value = note?.title ?? "";
     body.value = note?.body ?? "";
     show(true);
@@ -183,7 +188,13 @@ export function notebook($, current, persist) {
     try {
       const id = selected?.id ?? crypto.randomUUID();
       const draft = remove ? null : { title: title.value, body: body.value };
-      persist(state => changeNote(state, owner.id, id, selected, draft));
+      persist(state => {
+        const next = changeNote(state, owner.id, id, selected, draft);
+        if (remove) return next;
+        // Metadata alone must not create another approvable content revision.
+        const sameText = selected && selected.title === draft.title && selected.body === draft.body;
+        return tags.apply(sameText ? state : next, "notes", id);
+      });
       filter.value = "";
       owner = current().elements.find(e => e.id === owner.id);
       const notes = notesFor(current(), owner);
