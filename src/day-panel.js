@@ -1,3 +1,4 @@
+import { taskTree } from "./subtasks.js";
 import { clock, day, minutes, validDeadline } from "./domain.js";
 import { approveDay, dayProblem, planDay } from "./day-plan.js";
 import { undoSlot } from "./replan.js";
@@ -45,6 +46,7 @@ export function dayPanel($, read, apply) {
     let snapshot;
     try { snapshot = read(); }
     catch { return report("Cannot read planner. Check browser storage."); }
+    const tree = taskTree(snapshot);
     const { rows, remaining, excluded: omitted } = planDay(snapshot, date.value, now, skipped, edits);
     for (const id of edits.keys()) {
       if (!rows.some(r => r.task.id === id && r.edited)) {
@@ -58,7 +60,7 @@ export function dayPanel($, read, apply) {
     excluded.querySelector("summary").textContent = "Not proposed (" + omitted.length + ")";
     excluded.querySelector("ul").replaceChildren(...omitted.map(({ task, reason }) => {
       const item = document.createElement("li");
-      item.textContent = task.action + " — " + reason;
+      item.textContent = tree.title(task) + " — " + reason;
       return item;
     }));
     const checks = [];
@@ -69,8 +71,8 @@ export function dayPanel($, read, apply) {
       const [when, time] = card.querySelectorAll("input");
       const [approve, skip] = card.querySelectorAll("button");
       const output = card.querySelector("output");
-      card.setAttribute("aria-label", task.action);
-      card.querySelector("h3").textContent = task.action;
+      card.setAttribute("aria-label", tree.title(task));
+      card.querySelector("h3").textContent = tree.title(task);
       card.querySelector("p").textContent = (block ? row.issue + " · Replace block on " + block.date + " at " + clock(block.start)
         : "Unscheduled") + " · Due " + task.deadline + " · " +
         (task.priority ? task.priority + " priority" : "No priority") + " · " + task.duration + " min";

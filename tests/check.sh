@@ -33,3 +33,4 @@ python3 tests/repeat_browser.py
 python3 tests/backup_browser.py
 python3 tests/search_browser.py
 python3 tests/tags_browser.py
+python3 tests/subtasks_browser.py

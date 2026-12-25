@@ -1,3 +1,4 @@
+import { archiveFamily, progressLabel, taskTree } from "./subtasks.js";
 import { filterControls, matchesFilters } from "./filters.js";
 import { fold, tagIndex, tagNames } from "./tags.js";
 import { showTags, tagEditor, tagManager } from "./tag-panel.js";
@@ -57,7 +58,7 @@ export function taskWorkspace(read, commit, startButton) {
   });
   const statuses = [...$("task-status").children];
   let status = "all";
-  let afterSave, editing, originalBlock, suggestion;
+  let afterSave, editing, originalBlock, suggestion, parent, children;
   let today, opened;
   const checks = [1, 2, 3, 4, 5, 6, 0].map(i => {
     const label = node("label", "", days[i]);
@@ -110,6 +111,10 @@ export function taskWorkspace(read, commit, startButton) {
   }
 
   function preview() {
+    const due = $("task-due").value;
+    $("family-warning").textContent = parent?.deadline && due > parent.deadline
+      ? "Subtask deadline is after the parent deadline (" + parent.deadline + ")."
+      : due && children.some(t => t.deadline > due) ? "Some subtasks are due after this parent deadline." : "";
     const { slot, duration } = proposal();
     const state = read();
     const ok = durationOK(duration);
@@ -142,38 +147,54 @@ export function taskWorkspace(read, commit, startButton) {
     preview();
   }
 
-  function open(task, block, preferred = filter.value, callback) {
-    if (task?.done && task.repeat) {
+  function open(task, block, preferred = filter.value, callback, forParent) {
+    const state = read(), tree = taskTree(state);
+    if (task && tree.locked(task)) {
       $("series-result").hidden = false;
-      $("series-message").textContent = "Completed occurrence · History is read-only.";
+      $("series-message").textContent = tree.archived(task) ? "Archived family · Restore in Todo to edit."
+        : task.parentId ? "Parent complete · Subtask history is read-only." : "Completed occurrence · History is read-only.";
       return;
     }
     afterSave = callback;
     editing = task;
     originalBlock = block;
-    const state = read();
+    parent = forParent ?? tree.tasks.get(task?.parentId);
+    children = tree.children.get(task?.id) ?? [];
     const choices = captureElements(state).map(e => new Option(label(e), e.id));
     if (task && !choices.some(option => option.value === task.elementId)) {
       choices.unshift(new Option(label(state.elements.find(e => e?.id === task.elementId)), task.elementId));
     }
     const select = $("task-choice");
     select.replaceChildren(...choices);
-    if (task) select.value = task.elementId;
+    select.disabled = !!parent;
+    if (parent) select.value = parent.elementId;
+    else if (task) select.value = task.elementId;
     else if (choices.some(option => option.value === preferred)) select.value = preferred;
-    $("task-heading").textContent = task ? "Edit task" : "New task";
-    $("save-task").textContent = task ? "Save changes" : "Add task";
+    const note = $("family-note");
+    note.hidden = !parent && !children.length;
+    if (parent) {
+      const names = tagNames(tagIndex(state), parent);
+      note.textContent = "Subtask of " + parent.action + (parent.deadline ? " · Due " + parent.deadline : "") +
+        ". Inherits PARA and tags" + (names.length ? " · #" + names.join(" · #") : " (none)") +
+        ". Subtasks don’t repeat or carry over to the next occurrence.";
+    } else if (children.length) {
+      note.textContent = progressLabel(children) + ". PARA and tag changes apply to all subtasks. " +
+        "Only subtasks enter planning suggestions. Repeating starts each occurrence without subtasks.";
+    }
+    $("task-heading").textContent = parent ? (task ? "Edit subtask" : "New subtask") : task ? "Edit task" : "New task";
+    $("save-task").textContent = task ? "Save changes" : parent ? "Add subtask" : "Add task";
     $("save-task").disabled = !choices.length;
-    $("task-due").value = task?.deadline ?? "";
+    $("task-due").value = task ? task.deadline ?? "" : parent?.deadline ?? "";
     $("task-priority").value = task?.priority ?? "";
     $("task-title").value = task?.action ?? "";
     $("task-length").value = task?.duration ?? 30;
     opened = JSON.stringify(state);
     const owner = task && state.elements.find(e => e?.id === task.elementId);
-    $("task-tags").hidden = !!owner?.archived || owner?.group === "Archives";
+    $("task-tags").hidden = !!parent || !!owner?.archived || owner?.group === "Archives";
     tags.start(state, task);
-    $("plan-option").hidden = !task || !!block;
-    $("plan-now").checked = !task || !!block;
-    $("repeat-option").hidden = !!task?.done;
+    $("plan-option").hidden = !!block || !!children.length;
+    $("plan-now").checked = (!task && !parent) || !!block;
+    $("repeat-option").hidden = !!parent || !!task?.done;
     $("repeat").value = task?.repeat?.frequency ?? "";
     $("repeat-plan").checked = task?.repeat?.calendar ?? false;
     $("repeat-end").value = task?.repeat?.until ?? "";
@@ -205,12 +226,14 @@ export function taskWorkspace(read, commit, startButton) {
     const id = editing?.id ?? crypto.randomUUID();
     const saved = commit(() => {
       const state = read();
-      if (!editing) return tags.apply(validate(state, p, id), "tasks", id);
+      if (parent && !editing) return validate(state, { ...p, parentId: parent.id }, id);
+      if (!editing) return tags.apply(validate(state, p, id, { allowUnscheduled: !afterSave }), "tasks", id);
       const current = state.tasks.find(t => t.id === id);
       const block = state.blocks.find(b => b.taskId === id);
       if (JSON.stringify([current, block]) !== JSON.stringify([editing, originalBlock]))
         throw Error("This task changed elsewhere. Reopen it before saving.");
-      return tags.apply(editTask(state, id, p), "tasks", id);
+      const next = editTask(state, id, p);
+      return parent ? next : tags.apply(next, "tasks", id);
     }, p.slot?.date, $("task-error"), opened);
     if (!saved) {
       preview();
@@ -218,14 +241,65 @@ export function taskWorkspace(read, commit, startButton) {
     }
     dialog.close();
     if (afterSave) return afterSave(id);
-    if (!list.querySelector('[data-id="' + CSS.escape(id) + '"]')) reset();
-    const target = list.querySelector('[data-id="' + CSS.escape(id) + '"]');
-    if (!target) return;
-    if (target.closest("details")) target.closest("details").open = true;
-    target.querySelector(".task-edit").focus();
+    reveal(id).focus();
   };
 
-  function row(task, block, element, names) {
+  const receipt = $("family-receipt"), undo = $("family-undo"), feedback = $("family-status");
+  function report(text) {
+    receipt.hidden = false;
+    feedback.textContent = text;
+    receipt.scrollIntoView({ block: "nearest" });
+  }
+  function changeArchive(task, count, archive, expected) {
+    if (archive && !confirm("Delete “" + task.action + "” and its " + count +
+        " subtasks from active Todo? They move to Archived together. Calendar blocks still reserve time. " +
+        "Focus history and links stay intact. Restore the whole family in Todo.")) return;
+    undo.hidden = true;
+    if (!commit(() => archiveFamily(read(), task.id, archive), null, feedback, expected))
+      return report(feedback.textContent);
+    reset(false);
+    report(archive ? "Family archived. Calendar reservations and Focus history kept." : "Task and subtasks restored.");
+    if (archive) {
+      const saved = JSON.stringify(read());
+      undo.hidden = false;
+      undo.onclick = () => changeArchive(task, count, false, saved);
+      undo.focus({ preventScroll: true });
+    } else reveal(task.id).focus();
+  }
+
+  function familyControls(item, task, tree, snapshot, element) {
+    const family = tree.children.get(task.id) ?? [];
+    const archived = tree.archived(task);
+    const panel = node("div", "family-controls", "");
+    if (family.length) {
+      const progress = node("span", "family-progress", progressLabel(family));
+      progress.style.setProperty("--done", family.filter(t => t.done).length / family.length * 100 + "%");
+      panel.append(progress);
+      const links = node("div", "family-links", "");
+      for (const child of family) {
+        const link = node("button", "", (child.done ? "✓ " : "○ ") + child.action);
+        link.setAttribute("aria-label", "Show " + child.action + (child.done ? ", done" : ", open"));
+        link.onclick = () => reveal(child.id).focus();
+        links.append(link);
+      }
+      panel.append(links);
+    }
+    if (!archived && !task.done && element && !element.archived && element.group !== "Archives") {
+      const add = node("button", "add-subtask", "＋ Subtask");
+      add.setAttribute("aria-label", "Add subtask to " + task.action);
+      add.onclick = () => open(null, null, task.elementId, null, task);
+      panel.append(add);
+    }
+    if (family.length) {
+      const remove = node("button", "archive-family", archived ? "Restore family" : "Delete family");
+      remove.setAttribute("aria-label", remove.textContent + " · " + task.action);
+      remove.onclick = () => changeArchive(task, family.length, !archived, JSON.stringify(snapshot));
+      panel.append(remove);
+    }
+    if (panel.childElementCount) item.append(panel);
+  }
+
+  function row(task, block, element, names, tree) {
     const item = node("div", "row", "");
     item.dataset.id = task.id;
     const check = document.createElement("input");
@@ -233,16 +307,23 @@ export function taskWorkspace(read, commit, startButton) {
     check.checked = task.done;
     check.setAttribute("aria-label", "Complete " + task.action);
     check.title = task.done ? "Reopen task" : "Mark done";
-    check.disabled = !!(task.repeat && task.done);
+    check.disabled = tree.locked(task);
+    if (task.parentId) check.setAttribute("aria-label", "Complete " + tree.title(task));
     const snapshot = read();
+    check.onkeydown = event => {
+      if (event.repeat && event.key === " ") event.preventDefault();
+    };
     check.onclick = event => {
       if (event.detail > 1) event.preventDefault();
     };
     check.onchange = () => {
       const index = [...list.querySelectorAll("input")].indexOf(check);
-      commit(() => toggle(read(), task.id), null, $("series-message"), JSON.stringify(snapshot));
+      const family = task.parentId || tree.children.has(task.id);
+      if (family) receipt.hidden = true;
+      const saved = commit(() => toggle(read(), task.id), null, family ? feedback : $("series-message"), JSON.stringify(snapshot));
+      if (!saved && family) report(feedback.textContent);
       if ($("series-message").textContent) $("series-result").hidden = false;
-      const visible = [...list.querySelectorAll("input")].filter(input => input.getClientRects().length);
+      const visible = [...list.querySelectorAll("input:enabled")].filter(input => input.getClientRects().length);
       (visible[index] ?? visible.at(-1) ?? statuses.find(b => b.value === status)).focus();
     };
     const edit = node("button", "task-edit", "");
@@ -257,6 +338,12 @@ export function taskWorkspace(read, commit, startButton) {
     meta.append(node("span", "when", when), node("span", "length", task.duration + " min"), category);
     const flags = badges(task, block?.date, today);
     const heading = node("span", "task-heading", "");
+    if (task.parentId) {
+      const root = tree.root(task);
+      heading.append(node("span", "parent-name", "Subtask of " + root.action));
+      if (root.deadline && task.deadline > root.deadline)
+        flags.append(node("span", "warning", "Due after parent deadline · " + format(root.deadline)));
+    }
     heading.append(title);
     if (flags.childElementCount) heading.append(flags);
     edit.append(heading, meta);
@@ -266,15 +353,18 @@ export function taskWorkspace(read, commit, startButton) {
       heading.append(labels);
       edit.setAttribute("aria-label", "Edit " + task.action + ", tags " + names.join(", "));
     }
+    if (task.parentId) edit.setAttribute("aria-label", "Edit " + tree.title(task) + ", inherited tags " + (names.join(", ") || "none"));
     item.append(check, edit);
-    if (!task.done) {
+    if (tree.archived(task)) item.append(node("span", "finished", "Archived"));
+    else if (!task.done) {
       startButton(item, task);
       const focus = item.lastElementChild;
       focus.className = "start-task";
       focus.title = "Start focus";
-      focus.setAttribute("aria-label", "Start focus");
+      focus.setAttribute("aria-label", task.parentId ? "Start focus on " + tree.title(task) : "Start focus");
       focus.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4L20 12L7 20Z"/></svg><span>Focus</span>';
     } else item.append(node("span", "finished", "Done"));
+    if (!task.parentId) familyControls(item, task, tree, snapshot, element);
     return item;
   }
 
@@ -285,33 +375,36 @@ export function taskWorkspace(read, commit, startButton) {
     const blocks = new Map(state.blocks.map(b => [b.taskId, b]));
     const elements = new Map(state.elements.filter(Boolean).map(e => [e.id, e]));
     const query = fold(search.value);
-    const index = tagIndex(state);
+    const index = tagIndex(state), tree = taskTree(state);
     const selected = filters.read();
     filter.classList.toggle("filtered", !!filter.value);
     const active = !!query || !!filter.value || !!Object.keys(selected).length;
-    const groups = { Overdue: [], Today: [], Upcoming: [], Unscheduled: [], Done: [] };
+    const groups = { Overdue: [], Today: [], Upcoming: [], Unscheduled: [], Done: [], Archived: [] };
     const counts = { all: 0, open: 0, done: 0 };
     let total = 0;
     let scheduled = 0, finished = 0;
     for (const task of state.tasks) {
       const block = blocks.get(task.id);
-      if (block?.date === today) {
+      const archived = tree.archived(task);
+      if (!archived && block?.date === today) {
         scheduled++;
         if (task.done) finished++;
       }
       const element = elements.get(task.elementId);
       if (filter.value && filter.value !== task.elementId) continue;
-      if (!matchesFilters(selected, element, task, task, today)) continue;
-      const names = tagNames(index, task);
-      if (query && !fold([task.action, label(element), ...names.map(n => "#" + n)].join(" ")).includes(query)) continue;
+      if (!matchesFilters(selected, element, tree.root(task), task, today)) continue;
+      const names = tagNames(index, tree.root(task));
+      if (query && !fold([tree.title(task), label(element), ...names.map(n => "#" + n)].join(" ")).includes(query)) continue;
       const key = task.done ? "done" : "open";
-      counts.all++;
-      counts[key]++;
+      if (!archived) {
+        counts.all++;
+        counts[key]++;
+      }
       if (status !== "all" && status !== key) continue;
-      const group = task.done ? "Done" : !block ? "Unscheduled" : block.date < today ? "Overdue"
+      const group = archived ? "Archived" : task.done ? "Done" : !block ? "Unscheduled" : block.date < today ? "Overdue"
         : block.date === today ? "Today" : "Upcoming";
       groups[group].push({ task, block, element, names });
-      total += task.duration;
+      if (!archived && !tree.children.has(task.id)) total += task.duration;
     }
     for (const button of statuses) {
       button.setAttribute("aria-pressed", String(button.value === status));
@@ -323,14 +416,15 @@ export function taskWorkspace(read, commit, startButton) {
     $("task-count").textContent = count + (count === 1 ? " task" : " tasks") + " · " +
       (total >= 60 ? Math.floor(total / 60) + "h " : "") + (total % 60 || !total ? total % 60 + "m" : "");
     $("reset-tasks").hidden = !active && !search.value && status === "all" && sort.value === "time";
-    const expanded = list.querySelector("details")?.open;
+    if (groups.Archived.length) $("task-count").textContent += " · " + groups.Archived.length + " archived";
+    const expanded = new Map([...list.querySelectorAll("details")].map(d => [d.dataset.group, d.open]));
     list.replaceChildren();
     for (const [name, entries] of Object.entries(groups)) {
       if (!entries.length) continue;
-      const done = name === "Done";
+      const done = name === "Done" || name === "Archived";
       const section = node(done ? "details" : "div", "task-group", "");
       section.dataset.group = name;
-      if (done) section.open = expanded ?? (status === "done" || active);
+      if (done) section.open = expanded.get(name) ?? (status === "done" || active);
       const heading = node(done ? "summary" : "h2", "", name);
       if (name === "Overdue") heading.classList.add("past-slot");
       heading.append(node("span", "", entries.length));
@@ -348,10 +442,10 @@ export function taskWorkspace(read, commit, startButton) {
         return (a.block?.date ?? "").localeCompare(b.block?.date ?? "") ||
           (a.block?.start ?? 0) - (b.block?.start ?? 0);
       });
-      for (const { task, block, element, names } of entries) section.append(row(task, block, element, names));
+      for (const { task, block, element, names } of entries) section.append(row(task, block, element, names, tree));
       list.append(section);
     }
-    if (!count) {
+    if (!count && !groups.Archived.length) {
       const empty = node("div", "no-tasks", "");
       empty.append(node("h2", "", state.tasks.length ? "No matching tasks" : "Plan your first task"),
         state.tasks.length ? "Reset filters or try a different search." : "Use Add task to reserve time on your calendar.");
@@ -389,17 +483,22 @@ export function taskWorkspace(read, commit, startButton) {
     else search.focus();
   });
 
+  function reveal(id) {
+    const find = () => [...list.querySelectorAll("[data-id]")].find(row => row.dataset.id === id);
+    if (!find()) reset();
+    const item = find();
+    const done = item.closest("details");
+    if (done) done.open = true;
+    // Completed recurring tasks have no enabled edit button.
+    item.tabIndex = -1;
+    return item.querySelector(".task-edit:enabled") ?? item;
+  }
+
   return {
-    open, reset,
-    reveal(id) {
-      const find = () => [...list.querySelectorAll("[data-id]")].find(row => row.dataset.id === id);
-      if (!find()) reset();
-      const item = find();
-      const done = item.closest("details");
-      if (done) done.open = true;
-      // Completed recurring tasks have no enabled edit button.
-      item.tabIndex = -1;
-      return item.querySelector(".task-edit:enabled") ?? item;
+    open, reset, reveal,
+    clearReceipt() {
+      receipt.hidden = undo.hidden = true;
+      undo.onclick = null;
     },
     refreshDay() { if (today !== day()) draw(); },
     render() {

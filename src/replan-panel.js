@@ -1,3 +1,4 @@
+import { taskTree } from "./subtasks.js";
 import { clock, day, minutes } from "./domain.js";
 import { candidates, confirmSlot, problem, suggest, undoSlot } from "./replan.js";
 
@@ -41,7 +42,7 @@ export function planningPanel($, read, apply) {
     const today = day(now);
     const due = task.deadline;
     const slot = suggest(snapshot, choice, now);
-    $("replan-title").textContent = task.action;
+    $("replan-title").textContent = taskTree(snapshot).title(task);
     $("replan-current").textContent = [issue || "Scheduled",
       block && block.date + " at " + clock(block.start), task.duration + " min",
       task.priority && task.priority + " priority", due && "Due " + due].filter(Boolean).join(" · ");
@@ -65,8 +66,9 @@ export function planningPanel($, read, apply) {
       choices = candidates(snapshot);
       $("replan-form").hidden = !choices.length;
       $("replan-empty").hidden = Boolean(choices.length);
+      const tree = taskTree(snapshot);
       select.replaceChildren(...choices.map(({ task, issue }) =>
-        new Option((issue ? issue + " · " : "") + task.action, task.id)));
+        new Option((issue ? issue + " · " : "") + tree.title(task), task.id)));
       if (choices.some(c => c.task.id === id)) select.value = id;
       if (choices.length) propose();
     } catch {

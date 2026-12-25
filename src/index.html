@@ -386,6 +386,10 @@
           <button id="reset-tasks" hidden>Reset</button>
         </div>
         <a id="back-focus" href="#/home" hidden>Return to active focus</a>
+        <div id="family-receipt" hidden>
+          <span id="family-status" role="status"></span>
+          <button id="family-undo" hidden>Undo deletion</button>
+        </div>
         <div id="todo"></div>
       </section>
     </div>
@@ -412,6 +416,7 @@
           <h2 id="task-heading"></h2>
           <button type="button" id="close-task" aria-label="Close editor">×</button>
         </div>
+        <div id="family-note" hidden></div>
         <label>Title<input id="task-title" required autofocus placeholder="What needs doing?"></label>
         <label>PARA element<select id="task-choice" required></select></label>
         <div id="task-tags" class="tag-editor"></div>
@@ -439,6 +444,7 @@
           </select></label>
           <small>Optional · Deadlines don’t change your calendar slot.</small>
         </div>
+        <div id="family-warning" role="status"></div>
         <label id="repeat-option">Repeat<select id="repeat">
           <option value="">Does not repeat</option>
           <option value="daily">Daily</option>

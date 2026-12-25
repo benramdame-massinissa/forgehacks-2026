@@ -1,3 +1,4 @@
+import { checkFamilies, progressLabel } from "./subtasks.js";
 import { clean, fold, tagIndex, tagNames } from "./tags.js";
 import { matchesFilters } from "./filters.js";
 import { day, activeGroups, clock, validDeadline } from "./domain.js";
@@ -8,8 +9,8 @@ export const limit = 5;
 function matches(entries, query, filters, today, cap) {
   const ranks = [[], [], [], []];
   let count = 0;
-  for (const { hit, name, context, text, body, task } of entries) {
-    if (!matchesFilters(filters, hit.owner, task ?? hit.row, task, today)) continue;
+  for (const { hit, name, context, text, body, task, item } of entries) {
+    if (!matchesFilters(filters, hit.owner, item, task, today)) continue;
     const rank = name === query ? 0 : name.startsWith(query) ? 1 : name.includes(query) ? 2 : 3;
     let snippet = "";
     if (rank === 3 && !context.includes(query)) {
@@ -30,7 +31,7 @@ export function searchIndex(state) {
   const owners = new Map(state.elements.filter(e =>
     e?.id && (e.archived || e.group === "Archives" || activeGroups.includes(e.group))
   ).map(e => [e.id, e]));
-  const tasks = new Map(state.tasks.map(task => [task.id, task]));
+  const tree = checkFamilies(state), tasks = tree.tasks;
   const slots = new Map(state.blocks.map(block => [block.taskId, block]));
   const types = [];
 
@@ -41,11 +42,12 @@ export function searchIndex(state) {
       if (!match) continue;
       const { title, owner, details, body, task } = match;
       const archived = owner?.archived || owner?.group === "Archives";
+      const item = task ? tree.root(task) : row;
       const meta = [archived && "Archived", ...details,
-        ...tagNames(tags, task ?? row).map(name => "#" + name)].filter(Boolean).join(" · ");
+        ...tagNames(tags, item).map(name => "#" + name)].filter(Boolean).join(" · ");
       const text = body ? clean(body) : "";
       const hit = { type, row, owner, title, meta };
-      entries.push({ hit, task, name: fold(title), context: fold(meta), text, body: text.toLowerCase() });
+      entries.push({ hit, task, item, name: fold(title), context: fold(meta), text, body: text.toLowerCase() });
     }
     types.push({ type, label, entries });
   }
@@ -54,7 +56,10 @@ export function searchIndex(state) {
     const owner = owners.get(task.elementId);
     return {
       title: task.action, owner, task,
-      details: [block && block.date + " " + clock(block.start), owner?.name,
+      details: [tree.archived(task) && "Archived family",
+        task.parentId && "Subtask of " + tree.root(task).action,
+        tree.children.has(task.id) && progressLabel(tree.children.get(task.id)),
+        block && block.date + " " + clock(block.start), owner?.name,
         task.done ? "Done" : "Open", task.deadline && "Due " + task.deadline],
     };
   }

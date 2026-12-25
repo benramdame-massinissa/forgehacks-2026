@@ -1,3 +1,4 @@
+import { checkFamilies, taskTree } from "./subtasks.js";
 export const elements = [
   { id: "studio", group: "Projects", name: "Personal project" },
   { id: "study", group: "Areas", name: "Classes" },
@@ -75,7 +76,7 @@ function planning(task, p) {
   return task;
 }
 
-function checkTask(state, p, existing) {
+function checkTask(state, p, existing, allowUnscheduled = false) {
   if (Object.hasOwn(p, "deadline") && p.deadline !== "" && !validDeadline(p.deadline))
     throw Error("Choose a valid deadline.");
   if (Object.hasOwn(p, "priority") && p.priority !== "" && !priorities.includes(p.priority))
@@ -89,6 +90,7 @@ function checkTask(state, p, existing) {
     throw Error("Enter an action, a category and 5–180 whole minutes.");
   if (p.repeat && p.deadline && p.slot?.date > p.deadline)
     throw Error("Schedule recurring tasks on or before their deadline.");
+  if (allowUnscheduled && p.slot === null) return;
   if (existing && p.slot === null && Object.hasOwn(p, "repeat") &&
       !state.blocks.some(b => b.taskId === existing.id)) return;
   if (
@@ -107,21 +109,38 @@ export function editTask(state, id, p) {
     throw Error("This task is no longer available.");
   if (state.blocks.filter(b => b.taskId === id).length > 1)
     throw Error("Multiple Calendar blocks linked. Review the links before editing.");
+  const tree = checkFamilies(state);
+  if ("parentId" in p && task.parentId !== p.parentId)
+    throw Error("The parent link changed. Reopen this task.");
+  if (tree.locked(task) || (task.parentId && (p.repeat || "tagIds" in p || p.elementId !== task.elementId)))
+    throw Error("Check the parent. Subtasks inherit PARA and cannot repeat.");
+  if (tree.children.has(id) && !block && p.slot)
+    throw Error("Schedule the subtasks individually.");
   checkTask(state, p, task);
   const { action, duration, elementId, slot } = p;
   return {
     ...state,
-    tasks: state.tasks.map(t => t === task ? planning({ ...t, action: action.trim(), duration, elementId }, p) : t),
+    tasks: state.tasks.map(t => t === task ? planning({ ...t, action: action.trim(), duration, elementId }, p)
+      : t.parentId === id && elementId !== task.elementId ? { ...t, elementId } : t),
     blocks: !block && slot ? [...state.blocks, { taskId: id, date: slot.date, start: slot.start }]
       : state.blocks.map(b => b === block ? { ...b, date: slot.date, start: slot.start } : b),
   };
 }
 
-export function validate(state, p, id) {
-  checkTask(state, p);
+export function validate(state, p, id, { allowUnscheduled = false } = {}) {
+  const child = Object.hasOwn(p, "parentId");
+  if (child) {
+    const parent = checkFamilies(state).tasks.get(p.parentId);
+    if (!parent || !parent.id || parent.parentId || parent.done || parent.familyArchived ||
+        parent.elementId !== p.elementId || p.repeat || "tagIds" in p ||
+        state.focus?.active?.taskId === parent.id || state.blocks.some(b => b.taskId === id))
+      throw Error("Choose an open parent outside Focus. Subtasks inherit PARA and cannot repeat.");
+  }
+  checkTask(state, p, undefined, child || allowUnscheduled);
   if (state.tasks.some((t) => t.id === id)) throw Error("Task already exists.");
   const task = {
     id,
+    ...(child && { parentId: p.parentId }),
     action: p.action.trim(),
     elementId: p.elementId,
     duration: p.duration,
@@ -130,15 +149,14 @@ export function validate(state, p, id) {
   return {
     ...state,
     tasks: [...state.tasks, planning(task, p)],
-    blocks: [
-      ...state.blocks,
-      { taskId: id, date: p.slot.date, start: p.slot.start },
-    ],
+    blocks: p.slot ? [...state.blocks, { taskId: id, date: p.slot.date, start: p.slot.start }] : state.blocks,
   };
 }
 export function move(state, id, start) {
   const block = state.blocks.find((b) => b.taskId === id);
   const task = state.tasks.find((t) => t.id === id);
+  if (!task || !block || checkFamilies(state).locked(task))
+    throw Error("This task is no longer available.");
   if (!fits(schedule(state, block.date, id), start, task.duration))
     throw Error("Choose a free time between 08:00 and 20:00.");
   return {
@@ -193,6 +211,13 @@ function advance(state, task, now) {
 
 export function toggle(state, id, now = new Date()) {
   const task = state.tasks.find(t => t.id === id);
+  const tree = checkFamilies(state);
+  if (!task || tree.archived(task) || (task.parentId && tree.root(task).done))
+    throw Error("Restore or reopen the parent first.");
+  if (tree.children.get(id)?.some(child => !child.done))
+    throw Error("Finish all subtasks first, then complete the parent.");
+  if ((task.parentId || tree.children.has(id)) && state.focus?.active?.taskId === id)
+    throw Error("Finish the active Focus session first.");
   if (task?.repeat) {
     if (task.done) return state;
     if (state.focus?.active?.taskId === id) throw Error("Finish the active Focus session first.");
@@ -270,7 +295,8 @@ export function snapshot(state, now = new Date()) {
 
   const today = day(now);
   const minute = now.getHours() * 60 + now.getMinutes();
-  const pending = new Map(state.tasks.filter((t) => !t.done).map((t) => [t.id, t]));
+  const tree = taskTree(state);
+  const pending = new Map(state.tasks.filter((t) => !t.done && !tree.archived(t)).map((t) => [t.id, t]));
   const first = state.blocks
     .filter((b) => pending.has(b.taskId) &&
       (b.date > today || (b.date === today && b.start + pending.get(b.taskId).duration > minute)))
@@ -358,8 +384,9 @@ export function weeklyFocusReview(state, now) {
 
 export function dailyFocusReview(state, now) {
   const today = day(now);
-  const titles = new Map((Array.isArray(state?.tasks) ? state.tasks : [])
-    .map(task => [task?.id, task?.action]));
+  const tasks = Array.isArray(state?.tasks) ? state.tasks.filter(Boolean) : [];
+  const tree = taskTree({ tasks });
+  const titles = new Map(tasks.map(task => [task.id, tree.title(task)]));
   const totals = focusTotals();
   const rows = [];
   for (const { id, taskId, outcome, endedAt, actualSeconds } of normalizeFocus(state?.focus).sessions) {
@@ -390,7 +417,7 @@ export function startFocus(state, taskId, now = new Date(), id = crypto.randomUU
   const { active, sessions } = state.focus;
   if (active || sessions.some(s => s.id === id)) throw Error("Focus already started.");
   const task = state.tasks.find(t => t.id === taskId);
-  if (!task || task.done || !durationOK(task.duration))
+  if (!task || task.done || !durationOK(task.duration) || checkFamilies(state).archived(task))
     throw Error("Choose a pending task to start focus.");
   const session = { id, taskId, startedAt: now.toISOString(), plannedMinutes: task.duration };
   return { ...state, focus: { active: session, sessions } };
@@ -404,10 +431,6 @@ export function finishFocus(state, id, outcome, now = new Date()) {
     actualSeconds: elapsedSeconds(active, now), outcome };
   const task = state.tasks.find(t => t.id === active.taskId);
   const focus = { active: null, sessions: [...sessions, entry] };
-  if (outcome === "completed" && task?.repeat && !task.done)
-    return advance({ ...state, focus }, task, now);
-  const tasks = outcome === "completed"
-    ? state.tasks.map(t => t.id === active.taskId && !t.done ? { ...t, done: true } : t)
-    : state.tasks;
-  return { ...state, tasks, focus };
+  const recorded = { ...state, focus };
+  return outcome === "completed" && task && !task.done ? toggle(recorded, task.id, now) : recorded;
 }

@@ -8,6 +8,8 @@ function counts(data) {
     "Notes": data.notes?.length ?? 0,
     "Tags": data.tags?.length ?? 0,
     "Tasks": data.tasks.length,
+    "Subtasks included": data.tasks.filter(t => t.parentId).length,
+    "Archived families": data.tasks.filter(t => t.familyArchived).length,
     "Repeating tasks": data.tasks.filter(t => t.repeat && !t.done).length,
     "Calendar blocks": data.blocks.length,
     "Focus sessions": data.focus?.sessions.length ?? 0,
@@ -63,6 +65,7 @@ export function backupPanel($, refresh) {
     const rows = $("backup-rows");
     rows.replaceChildren();
     for (const [label, count] of Object.entries(current)) {
+      if (!count && !incoming[label] && ["Subtasks included", "Archived families"].includes(label)) continue;
       const row = rows.insertRow();
       const heading = document.createElement("th");
       heading.scope = "row";

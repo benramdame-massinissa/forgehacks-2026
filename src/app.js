@@ -1,3 +1,4 @@
+import { taskTree } from "./subtasks.js";
 import { searchPanel } from "./search-panel.js";
 import { backupPanel } from "./backup-panel.js";
 import { dayPanel } from "./day-panel.js";
@@ -160,7 +161,7 @@ function commit(change, date, feedback = message, expected) {
     if (expected && JSON.stringify(state) !== expected)
       throw Error("Planner changed. Review the latest tasks before continuing.");
     const before = state;
-    const updated = change();
+    let updated = change();
     const completed = before.tasks.find((t, i) => t.repeat && !t.done &&
       updated.tasks[i]?.id === t.id && updated.tasks[i].done);
     if (readCurrent() !== raw) throw Error("Planner changed. Try again.");
@@ -168,6 +169,12 @@ function commit(change, date, feedback = message, expected) {
       // Keep the original journal (including legacy fields) on unrelated edits.
       const saved = { ...updated };
       if (updated.focus === before.focus) saved.focus = JSON.parse(raw).focus;
+      if (saved.focus === undefined) {
+        // Legacy loads append focus after all persisted keys, including new tags.
+        // Match that order on the next stale check without migrating the journal.
+        delete saved.focus;
+        updated = { ...saved, focus: before.focus };
+      }
       save(saved);
       invalidateBackup();
     }
@@ -197,7 +204,7 @@ function commit(change, date, feedback = message, expected) {
   }
 }
 
-const nameForTask = (t) => t.action + (t.example ? " · Example" : "");
+const nameForTask = (t, tree = taskTree(state)) => tree.title(t) + (t.example ? " · Example" : "");
 
 let originalGoal;
 $("edit-goal").onclick = () => {
@@ -396,10 +403,11 @@ $("onboarding").onsubmit = (event) => {
 function startButton(container, task) {
   const button = document.createElement("button");
   button.textContent = "Start focus";
+  const opened = state;
   button.disabled = Boolean(state.focus.active);
   button.onclick = () => {
     const feedback = $("tasks").hidden ? $("focus-message") : message;
-    if (commit(() => startFocus(state, task.id), null, feedback)) {
+    if (commit(() => startFocus(state, task.id), null, feedback, JSON.stringify(opened))) {
       if ($("home").hidden) location.hash = "#/home";
       else $("focus-title").focus();
     }
@@ -422,13 +430,14 @@ function renderFocus() {
   $("focus-panel").hidden = $("back-focus").hidden = !active;
   if (!active) return;
   const task = state.tasks.find(t => t.id === active.taskId);
-  $("focus-title").textContent = "Focusing on " + (task?.action || "Unavailable task");
+  $("focus-title").textContent = "Focusing on " + (task ? taskTree(state).title(task) : "Unavailable task");
   updateTimer();
   const snapshot = JSON.stringify(state);
   for (const button of $("focus-panel").querySelectorAll("button")) {
     button.onclick = () => {
       if (commit(() => {
-        if ((task?.repeat || state.tasks.find(t => t.id === active.taskId)?.repeat) &&
+        if ((task?.repeat || task?.parentId || taskTree(state).children.has(active.taskId) ||
+             state.tasks.find(t => t.id === active.taskId)?.repeat) &&
             JSON.stringify(state) !== snapshot) throw Error("Planner changed. Review before finishing.");
         return finishFocus(state, active.id, button.dataset.outcome);
       }, null, $("focus-message")))
@@ -500,7 +509,8 @@ function actionTime(block) {
 function renderHub(now) {
   const today = day(now);
   const blocks = schedule(state, today);
-  const remaining = state.tasks.filter((task) => !task.done).length;
+  const tree = taskTree(state);
+  const remaining = state.tasks.filter(task => !task.done && !tree.archived(task)).length;
   const active = captureElements(state).length;
   $("today-date").dateTime = today;
   $("today-date").textContent = now.toLocaleDateString("en", {
@@ -521,7 +531,7 @@ function renderSnapshot() {
   renderGuide(now);
   const { next } = snapshot(state, now);
   const first = state.goal &&
-    state.tasks.find((t) => t.id === state.goal.firstTaskId && !t.done);
+    state.tasks.find((t) => t.id === state.goal.firstTaskId && !t.done && !t.familyArchived);
   const combined = first && next && first.id === next.taskId;
   const status = next?.ongoing ? "In progress" : "Next action";
   // Show a goal action once, before any following block.
@@ -613,7 +623,10 @@ editor.onsubmit = (event) => {
 
 function archive(element, archived) {
   const feedback = archived ? $("edit-error") : $("catalog-status");
-  if (commit(() => setArchived(state, element.id, archived), null, feedback)) {
+  const children = state.tasks.filter(t => t.elementId === element.id && t.parentId);
+  if (archived && children.length && !confirm("Archive this PARA element? " + children.length +
+      " subtasks stay linked to their parents. Todo, Calendar and Focus history stay in place. Restore in Archives.")) return;
+  if (commit(() => setArchived(state, element.id, archived), null, feedback, JSON.stringify(state))) {
     closeEditor(element.id);
     $("catalog-status").textContent = element.name + (archived ? " archived." : " restored.");
   }
@@ -629,7 +642,7 @@ const groupHints = {
   Archives: "Inactive elements and their task history",
 };
 
-function linkedWork(element, tasks, expanded) {
+function linkedWork(element, tasks, expanded, tree) {
   const details = document.createElement("details");
   details.dataset.element = element.id;
   details.open = expanded.has(element.id);
@@ -640,7 +653,7 @@ function linkedWork(element, tasks, expanded) {
   for (const task of tasks) {
     const item = document.createElement("li");
     const title = document.createElement("strong");
-    title.textContent = nameForTask(task);
+    title.textContent = nameForTask(task, tree);
     const block = state.blocks.find((b) => b.taskId === task.id);
     const context = document.createElement(block ? "a" : "span");
     const status = task.done ? "Done" : "Open";
@@ -683,7 +696,7 @@ function clearFilters() {
 function renderCatalog() {
   const expanded = new Set(Array.from($("para").querySelectorAll("details[open]"),
     (details) => details.dataset.element));
-  const links = new Map();
+  const links = new Map(), tree = taskTree(state);
   for (const task of state.tasks) {
     if (!links.has(task.elementId)) links.set(task.elementId, []);
     links.get(task.elementId).push(task);
@@ -729,7 +742,7 @@ function renderCatalog() {
         meta.textContent = archived ? origin : "No tasks";
         row.append(meta);
       }
-      if (tasks.length) row.append(linkedWork(element, tasks, expanded));
+      if (tasks.length) row.append(linkedWork(element, tasks, expanded, tree));
       if (!legacy) {
         const button = document.createElement("button");
         button.value = element.id;
@@ -970,6 +983,7 @@ $("review").onsubmit = (event) => {
 const invalidateBackup = backupPanel($, saved => {
   state = saved;
   workspace.reset(false);
+  workspace.clearReceipt();
   lastSeries = null;
   $("show-undo").hidden = $("series-result").hidden = $("adjust-undo").hidden = true;
   $("adjust-status").textContent = "";

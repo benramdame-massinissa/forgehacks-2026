@@ -1,3 +1,4 @@
+import { checkFamilies } from "./subtasks.js";
 import { tagIndex } from "./tags.js";
 import { activeGroups, durationOK, fits, nextDate, normalizeFocus, priorities, validDeadline } from "./domain.js";
 import { lessons, resourceId } from "./guide.js";
@@ -94,7 +95,7 @@ export function validateWorkspace(data) {
     "Invalid note dates or revision.");
   }
   for (const t of tasks) {
-    fields(t, "task", ["tagIds", "id", "elementId", "action", "duration", "priority", "deadline", "repeat",
+    fields(t, "task", ["parentId", "familyArchived", "tagIds", "id", "elementId", "action", "duration", "priority", "deadline", "repeat",
       "previousId", "seriesId", "planWarning", "sourceNoteId", "sourceRevision", "sourceAction"],
     ["done", "stopped", "example"]);
     identify(work, t, "task");
@@ -112,6 +113,7 @@ export function validateWorkspace(data) {
   }
   tagIndex(data);
   checkSeries(work);
+  checkFamilies(data);
   const booked = new Set();
   for (const b of blocks) {
     fields(b, "Calendar block", ["id", "taskId", "date", "start"]);
@@ -130,7 +132,7 @@ export function validateWorkspace(data) {
   if ("focus" in data) checkFocus(focus, work);
   if ("goal" in data) {
     fields(goal, "goal", ["objective", "firstTaskId", "endDate"]);
-    check(text(goal.objective) && validDeadline(goal.endDate) && work.has(goal.firstTaskId),
+    check(text(goal.objective) && validDeadline(goal.endDate) && work.has(goal.firstTaskId) && !work.get(goal.firstTaskId).parentId,
       "Invalid goal, end date or first task link.");
   }
   if ("onboarding" in data)
