@@ -6,6 +6,7 @@ function counts(data) {
   return {
     "PARA elements": data.elements.length,
     "Notes": data.notes?.length ?? 0,
+    "Tags": data.tags?.length ?? 0,
     "Tasks": data.tasks.length,
     "Repeating tasks": data.tasks.filter(t => t.repeat && !t.done).length,
     "Calendar blocks": data.blocks.length,

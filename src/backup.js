@@ -1,3 +1,4 @@
+import { tagIndex } from "./tags.js";
 import { activeGroups, durationOK, fits, nextDate, normalizeFocus, priorities, validDeadline } from "./domain.js";
 import { lessons, resourceId } from "./guide.js";
 
@@ -73,7 +74,7 @@ function checkFocus(focus, tasks) {
 }
 
 export function validateWorkspace(data) {
-  fields(data, "workspace", ["elements", "tasks", "notes", "blocks", "focus", "onboarding", "goal", "guide"]);
+  fields(data, "workspace", ["tags", "elements", "tasks", "notes", "blocks", "focus", "onboarding", "goal", "guide"]);
   const { elements, notes = [], tasks, blocks, focus, goal, guide, onboarding } = data;
   check([elements, notes, tasks, blocks].every(Array.isArray), "Expected lists of PARA elements, tasks, notes and blocks.");
   const owners = new Map(), sources = new Map(), work = new Map(), blockIds = new Map();
@@ -84,7 +85,7 @@ export function validateWorkspace(data) {
       "Invalid PARA name or group.");
   }
   for (const n of notes) {
-    fields(n, "note", ["id", "title", "body", "elementId", "createdAt", "updatedAt", "filingRevision"]);
+    fields(n, "note", ["tagIds", "id", "title", "body", "elementId", "createdAt", "updatedAt", "filingRevision"]);
     identify(sources, n, "note");
     check(owners.has(n.elementId), "Note refers to a missing PARA element.");
     check(text(n.title) && !/[\r\n]/.test(n.title) && text(n.body), "Invalid note title or body.");
@@ -93,7 +94,7 @@ export function validateWorkspace(data) {
     "Invalid note dates or revision.");
   }
   for (const t of tasks) {
-    fields(t, "task", ["id", "elementId", "action", "duration", "priority", "deadline", "repeat",
+    fields(t, "task", ["tagIds", "id", "elementId", "action", "duration", "priority", "deadline", "repeat",
       "previousId", "seriesId", "planWarning", "sourceNoteId", "sourceRevision", "sourceAction"],
     ["done", "stopped", "example"]);
     identify(work, t, "task");
@@ -109,6 +110,7 @@ export function validateWorkspace(data) {
       "Missing source note or invalid source revision.");
     }
   }
+  tagIndex(data);
   checkSeries(work);
   const booked = new Set();
   for (const b of blocks) {

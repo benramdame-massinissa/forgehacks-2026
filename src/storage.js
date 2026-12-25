@@ -1,3 +1,4 @@
+import { tagIndex } from "./tags.js";
 import { day, elements, normalizeFocus } from "./domain.js";
 export const demoKey = "sophia.demo.v1";
 export const modeKey = "sophia.workspace";
@@ -14,6 +15,7 @@ export const personalKey = "sophia.v1";
 export const key = inDemo ? demoKey : personalKey;
 
 export function save(state, storage = localStorage) {
+  tagIndex(state);
   storage.setItem(key, JSON.stringify(state));
   return state;
 }
@@ -21,6 +23,7 @@ export function load(storage = localStorage, initialize = true) {
   const value = storage.getItem(key);
   if (value) {
     const state = JSON.parse(value);
+    tagIndex(state);
     if (!Array.isArray(state.elements)) {
       state.elements = structuredClone(elements);
       if (initialize && !inDemo) save(state, storage);
@@ -51,11 +54,12 @@ export function starterPlanner() {
 
 // Preserve legacy fields during targeted updates.
 export function updatePlanner(change, storage = localStorage) {
-  const raw = storage.getItem(key);
-  if (!raw) throw Error("Planner unavailable. Reload to continue.");
-  const next = change(JSON.parse(raw));
-  if (storage.getItem(key) !== raw) throw Error("Planner changed. Try again.");
-  save(next, storage);
+  const raw = readCurrent(storage);
+  const state = JSON.parse(raw);
+  tagIndex(state);
+  const next = change(state);
+  if (readCurrent(storage) !== raw) throw Error("Planner changed. Try again.");
+  if (next !== state) save(next, storage);
   return load(storage, false);
 }
 export { updatePlanner as updateNotebook };
