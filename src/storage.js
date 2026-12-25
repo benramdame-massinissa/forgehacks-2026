@@ -1,3 +1,4 @@
+import { checkFamilies } from "./subtasks.js";
 import { tagIndex } from "./tags.js";
 import { day, elements, normalizeFocus } from "./domain.js";
 export const demoKey = "sophia.demo.v1";
@@ -16,6 +17,7 @@ export const key = inDemo ? demoKey : personalKey;
 
 export function save(state, storage = localStorage) {
   tagIndex(state);
+  checkFamilies(state);
   storage.setItem(key, JSON.stringify(state));
   return state;
 }
@@ -24,6 +26,7 @@ export function load(storage = localStorage, initialize = true) {
   if (value) {
     const state = JSON.parse(value);
     tagIndex(state);
+    checkFamilies(state);
     if (!Array.isArray(state.elements)) {
       state.elements = structuredClone(elements);
       if (initialize && !inDemo) save(state, storage);
@@ -57,6 +60,7 @@ export function updatePlanner(change, storage = localStorage) {
   const raw = readCurrent(storage);
   const state = JSON.parse(raw);
   tagIndex(state);
+  checkFamilies(state);
   const next = change(state);
   if (readCurrent(storage) !== raw) throw Error("Planner changed. Try again.");
   if (next !== state) save(next, storage);

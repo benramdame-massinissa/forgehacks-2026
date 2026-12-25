@@ -1,3 +1,4 @@
+import { taskTree } from "./subtasks.js";
 import { day, durationOK, fits, priorities, validDeadline } from "./domain.js";
 import { candidates, confirmSlot, problem, suggestOn } from "./replan.js";
 
@@ -26,10 +27,12 @@ export function planDay(state, date, now, skipped = new Set(), edits = new Map()
     if (!problem(state, choice, slot, now)) draft.blocks.push({ ...slot, taskId: id });
   }
   let reserved = pinned.size;
+  const tree = taskTree(state);
   const eligible = new Set(choices.map(c => c.task.id));
   for (const task of state.tasks) {
-    if (task.done || eligible.has(task.id)) continue;
-    const reason = task.id === state.focus?.active?.taskId ? "Focus in progress"
+    if (task.done || tree.archived(task) || eligible.has(task.id)) continue;
+    const reason = tree.children.has(task.id) ? "Plan its subtasks separately"
+      : task.id === state.focus?.active?.taskId ? "Focus in progress"
       : !durationOK(task.duration) ? "Check duration" : "Add a valid deadline";
     excluded.push({ task, reason });
   }

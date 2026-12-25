@@ -1,3 +1,4 @@
+import { taskTree } from "./subtasks.js";
 import { adjustments } from "./adjust.js";
 import { badges } from "./tasks.js";
 import { validDeadline, clock, day, fits, schedule, weekOf } from "./domain.js";
@@ -45,7 +46,7 @@ function button(name, label, click) {
 export function calendarWorkspace(read, open, apply) {
   const $ = id => document.getElementById(id);
   const view = $("view"), filter = $("cal-filter"), grid = $("cal-grid"), strip = $("week");
-  let mode = "week", today, selected, elements;
+  let mode = "week", today, selected, elements, tree;
   const adjust = adjustments(read, apply);
 
   function saved(id) {
@@ -74,7 +75,7 @@ export function calendarWorkspace(read, open, apply) {
     const element = elements.get(task.elementId);
     const group = element?.archived ? "Archives" : element?.group;
     const name = element?.name ?? "Unknown element";
-    const title = (task.done ? "✓ " : "") + task.action + (task.example ? " · Example" : "");
+    const title = (task.done ? "✓ " : "") + tree.title(task) + (task.example ? " · Example" : "");
     const time = clock(start) + "–" + clock(start + task.duration);
     const meta = [group, name, task.done && "Done"].filter(Boolean).join(" · ");
     const flags = badges(task, date);
@@ -93,7 +94,7 @@ export function calendarWorkspace(read, open, apply) {
       card.style.top = (start - 480) / 720 * 100 + "%";
       card.style.height = task.duration / 720 * 100 + "%";
       if (task.duration < 45) card.classList.add("short");
-      adjust.attach(card, block);
+      if (!tree.locked(task)) adjust.attach(card, block);
     }
     return card;
   }
@@ -181,6 +182,7 @@ export function calendarWorkspace(read, open, apply) {
     adjust.cancel();
     $("adjust-guide").hidden = mode === "month";
     const state = read();
+    tree = taskTree(state);
     elements = new Map(state.elements.filter(Boolean).map(e => [e.id, e]));
     const choice = filter.value;
     filter.replaceChildren(...Array.from($("task-element").options, option => option.cloneNode(true)));

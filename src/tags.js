@@ -55,7 +55,7 @@ export function assignTags(state, type, id, names) {
   if (found.length !== 1) throw Error("Item unavailable. Reopen it before tagging.");
   const item = found[0];
   const owner = state.elements.find(e => e.id === item.elementId);
-  if (!owner || owner.archived || owner.group === "Archives" || (item.done && item.repeat))
+  if (item.parentId || item.familyArchived || !owner || owner.archived || owner.group === "Archives" || (item.done && item.repeat))
     throw Error("Cannot tag a read-only item.");
   const next = { ...state, tags, [type]: state[type].map(row =>
     row === item ? { ...item, tagIds: [...tagIds] } : row) };

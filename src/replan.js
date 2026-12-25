@@ -1,3 +1,4 @@
+import { checkFamilies, taskTree } from "./subtasks.js";
 import { day, durationOK, fits, priorities, schedule, validDeadline } from "./domain.js";
 
 const timeNow = now => now.getHours() * 60 + now.getMinutes();
@@ -5,21 +6,22 @@ const same = (a, b) => a?.date === b?.date && a?.start === b?.start;
 const passed = (slot, now) => slot.date < day(now) ||
   (slot.date === day(now) && slot.start <= timeNow(now));
 
-function eligible(state, task) {
-  return task && !task.done && validDeadline(task.deadline) && durationOK(task.duration) &&
-    task.id !== state.focus?.active?.taskId;
+function eligible(state, task, tree = taskTree(state)) {
+  return task && !task.done && !tree.children.has(task.id) && !tree.archived(task) &&
+    validDeadline(task.deadline) && durationOK(task.duration) && task.id !== state.focus?.active?.taskId;
 }
 
 export function candidates(state, now = new Date()) {
   const blocks = new Map(state.blocks.map(b => [b.taskId, b]));
-  return state.tasks.filter(task => eligible(state, task)).map(task => {
+  const tree = checkFamilies(state);
+  return state.tasks.filter(task => eligible(state, task, tree)).map(task => {
     const block = blocks.get(task.id);
     const issue = !block ? "Unscheduled"
       : !validDeadline(block.date) ? "Invalid day"
       : passed(block, now) ? "Start passed"
       : block.date > task.deadline ? "After deadline"
       : !fits(schedule(state, block.date, task.id), block.start, task.duration) ? "Conflict" : "";
-    return { task, block, issue };
+    return { task, block, issue, ...(task.parentId && { parent: tree.root(task) }) };
   }).sort((a, b) => Boolean(b.issue) - Boolean(a.issue) ||
     priorities.indexOf(b.task.priority) - priorities.indexOf(a.task.priority) ||
     a.task.deadline.localeCompare(b.task.deadline));
@@ -62,10 +64,12 @@ export function problem(state, choice, slot, now = new Date(), restoreIssue = ""
   return conflict ? "Conflicts with " + conflict.task.action + "." : "";
 }
 
-function checkSelection(state, task, expected) {
+function checkSelection(state, task, expected, parent) {
   const matches = state.tasks.filter(t => t.id === task.id);
   const blocks = state.blocks.filter(b => b.taskId === task.id);
-  if (matches.length !== 1 || !eligible(state, matches[0]) || blocks.length > 1 ||
+  const tree = checkFamilies(state);
+  if ((task.parentId && JSON.stringify(tree.root(task)) !== JSON.stringify(parent)) ||
+      matches.length !== 1 || !eligible(state, matches[0], tree) || blocks.length > 1 ||
       JSON.stringify(matches[0]) !== JSON.stringify(task) ||
       JSON.stringify(blocks[0]) !== JSON.stringify(expected))
     throw Error("Task or schedule changed. Refresh the suggestion.");
@@ -73,7 +77,7 @@ function checkSelection(state, task, expected) {
 
 export function confirmSlot(state, choice, slot, now = new Date()) {
   const { task, block } = choice;
-  checkSelection(state, task, block);
+  checkSelection(state, task, block, choice.parent);
   const error = problem(state, choice, slot, now);
   if (error) throw Error(error);
   const next = { ...block, taskId: task.id, date: slot.date, start: slot.start };
@@ -82,8 +86,8 @@ export function confirmSlot(state, choice, slot, now = new Date()) {
     : [...state.blocks, next] };
 }
 
-export function undoSlot(state, { task, block, applied, issue, restoreOriginal }, now = new Date()) {
-  checkSelection(state, task, applied);
+export function undoSlot(state, { task, block, applied, issue, restoreOriginal, parent }, now = new Date()) {
+  checkSelection(state, task, applied, parent);
   if (!applied) throw Error("No change to undo.");
   if (block) {
     const error = problem(state, { task, block: applied }, block, now, restoreOriginal ? issue : "");

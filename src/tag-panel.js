@@ -1,3 +1,4 @@
+import { taskTree } from "./subtasks.js";
 import { assignTags, changeTag, fold, tagIndex, tagName, tagNames } from "./tags.js";
 
 function node(type, text = "") {
@@ -105,7 +106,7 @@ export function tagManager($, read, commit, deleted) {
     name.value = snapshot.tags?.find(t => t.id === id)?.name ?? "";
     for (const control of [name, choice, $("tag-delete"), $("tag-rename")]) control.disabled = !id;
     const count = rows => (rows ?? []).filter(row => row.tagIds?.includes(id)).length;
-    usage.textContent = id ? count(snapshot.tasks) + " tasks · " + count(snapshot.notes) +
+    usage.textContent = id ? count(snapshot.tasks.map(taskTree(snapshot).root)) + " tasks · " + count(snapshot.notes) +
       " notes · Includes archived items" : "Add a tag while editing a task or note.";
     status.textContent = "";
   }

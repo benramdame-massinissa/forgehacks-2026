@@ -52,6 +52,9 @@ def exercise(browser, width):
     def switch():
         with p.expect_navigation():
             act("#switch-workspace")
+        # A hash change can precede the actual reload. Wait for app.js to finish
+        # initializing before measuring network traffic from the backup actions.
+        p.wait_for_selector('nav a[href="#/home"][aria-current="page"]')
         p.wait_for_selector("#backup-open")
 
     original = raw()

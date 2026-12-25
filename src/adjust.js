@@ -1,3 +1,4 @@
+import { taskTree } from "./subtasks.js";
 import { clock, durationOK, fits, schedule, validDeadline } from "./domain.js";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -10,6 +11,9 @@ export function issue(state, source, target) {
   if (links.length > 1) return "Multiple blocks share this task. Review the links before changing it.";
   if (!task.id || tasks.length !== 1 || !same(tasks[0], task) || !same(links[0], block))
     return "This block or task changed. Reload Calendar and try again.";
+  const tree = taskTree(state);
+  if (tree.archived(task) || (task.parentId && tree.root(task).done))
+    return "Restore or reopen the parent first.";
   if (task.done && task.repeat) return "Completed occurrences are read-only.";
   if (state.focus?.active?.taskId === task.id) return "Finish Focus before changing this block.";
   const { date, start, duration } = target;
