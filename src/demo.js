@@ -61,7 +61,15 @@ export function demoPlanner(now = new Date()) {
     tags,
     elements, notes, tasks, blocks, onboarding: "confirmed",
     goal: { objective: "Publish a campus sound map with 12 original recordings",
-      firstTaskId: "steps", endDate: date(84) },
+      firstTaskId: "steps", endDate: date(84),
+      milestones: [
+        { id: "walk", title: "Choose the pilot route", due: date(0), completedOn: date(0),
+          taskIds: ["route"], elementIds: ["atlas"] },
+        { id: "pilot", title: "Map the first three sounds", due: date(5),
+          taskIds: ["steps", "pins"], elementIds: ["atlas", "field"] },
+        { id: "launch", title: "Share the map on student radio", due: date(84),
+          taskIds: ["cue", "credits"], elementIds: ["radio"] },
+      ] },
     focus: { active: null, sessions: [] },
   };
   const end = new Date(Math.min(now.getTime(), new Date(date(0) + "T09:00").getTime()));

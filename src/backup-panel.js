@@ -16,6 +16,7 @@ function counts(data) {
     "Focus sessions": data.focus?.sessions.length ?? 0,
     "Active timers": Number(!!data.focus?.active),
     "Goals": Number(!!data.goal),
+    "Milestones": data.goal?.milestones?.length ?? 0,
     "Field guides": Number(!!data.guide),
   };
 }
@@ -66,7 +67,7 @@ export function backupPanel($, refresh) {
     const rows = $("backup-rows");
     rows.replaceChildren();
     for (const [label, count] of Object.entries(current)) {
-      if (!count && !incoming[label] && ["Reminders", "Subtasks included", "Archived families"].includes(label)) continue;
+      if (!count && !incoming[label] && ["Milestones", "Reminders", "Subtasks included", "Archived families"].includes(label)) continue;
       const row = rows.insertRow();
       const heading = document.createElement("th");
       heading.scope = "row";

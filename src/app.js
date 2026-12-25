@@ -1,3 +1,5 @@
+import { milestonePanel } from "./milestone-panel.js";
+import { milestoneLinks } from "./milestones.js";
 import { reminderPanel } from "./reminder-panel.js";
 import { reconcileReminders } from "./reminders.js";
 import { taskTree } from "./subtasks.js";
@@ -459,6 +461,7 @@ function focusSummary({ counts, totalSeconds }) {
 function renderFocusReview() {
   const now = new Date();
   const week = weeklyFocusReview(state, now);
+  milestones.render(day(now), week.days);
   $("weekly-empty").hidden = Object.values(week.counts).some(Boolean);
   $("weekly-total").textContent = focusSummary(week);
   $("weekly-days").replaceChildren(...week.days.map(entry => {
@@ -494,6 +497,13 @@ const workspace = taskWorkspace(() => state, commit, startButton);
 const calendar = calendarWorkspace(() => state, workspace.open, applyUpdate);
 
 const reminders = reminderPanel($, applyUpdate);
+const milestones = milestonePanel($, () => state, commit, (type, row) => {
+  if (type === "para" && !editor.hidden) {
+    visitSection("para");
+    return spotlight($("edit-name"));
+  }
+  reveal({ type, row }, readCurrent());
+});
 
 function render() {
   reminders.refresh();
@@ -702,6 +712,7 @@ function renderCatalog() {
   const expanded = new Set(Array.from($("para").querySelectorAll("details[open]"),
     (details) => details.dataset.element));
   const links = new Map(), tree = taskTree(state);
+  const goals = milestoneLinks(state, "elementIds");
   for (const task of state.tasks) {
     if (!links.has(task.elementId)) links.set(task.elementId, []);
     links.get(task.elementId).push(task);
@@ -738,6 +749,12 @@ function renderCatalog() {
       const row = document.createElement("section");
       const name = document.createElement("div");
       name.textContent = element.name;
+      for (const title of goals.get(element.id) ?? []) {
+        const link = document.createElement("small");
+        link.className = "milestone-tag";
+        link.textContent = "Milestone · " + title;
+        name.append(link);
+      }
       const tasks = links.get(element.id) ?? [];
       const legacy = !activeGroups.includes(element.group);
       row.append(name);
@@ -775,6 +792,7 @@ render();
 window.addEventListener("storage", (event) => {
   if (event.key !== key && event.key !== null) return;
   invalidateBackup();
+  milestones.changedElsewhere();
   try {
     state = load(localStorage, false);
     render();
@@ -987,6 +1005,7 @@ $("review").onsubmit = (event) => {
 // old records, even if a restored planner happens to use the same IDs.
 const invalidateBackup = backupPanel($, saved => {
   reminders.disable();
+  milestones.reset();
   state = saved;
   workspace.reset(false);
   workspace.clearReceipt();

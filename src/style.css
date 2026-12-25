@@ -1896,3 +1896,81 @@ body:has(#reminder-dialog[open]) { overflow: hidden; }
   #reminder-rows .reminder-actions { display: grid; grid-template-columns: repeat(2, 1fr); }
   #reminder-dialog .reminder-actions button { padding-inline: 8px; }
 }
+
+/* Goal milestones */
+#milestones { border-top: 1px solid #dfe4dc; margin-top: 20px; padding-top: 20px; }
+.milestone-head, #milestone-list article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.milestone-head h3, #weekly-milestones h3 { margin: 0; font: 24px Georgia, serif; }
+#milestone-progress, #milestone-status, #weekly-progress { font-size: 15px; color: #42655a; }
+#milestone-status:not(:empty) { display: inline-block; margin: 12px 10px 0 0; }
+#milestone-list { margin-top: 14px; display: grid; gap: 10px; }
+#milestone-list p { background: #edf3e9; margin: 0; padding: 18px; border-radius: 12px; }
+#milestone-list article {
+  border-radius: 4px 14px 14px 4px;
+  background: #f0f3ed;
+  border-left: 4px solid #86a79c;
+  padding: 14px 18px;
+}
+#milestone-list article > div:first-child { flex: 1 1 300px; min-width: 0; }
+#milestone-list article.complete { background: #e6f4dd; border-color: #428051; }
+#milestone-list article.late { background: #fff0dd; border-color: #be591e; }
+.milestone-date { font-size: 14px; color: #405f57; }
+#milestone-list .late strong { color: #923514; }
+#milestone-list h4 { font-size: 17px; margin: 3px 0 0; }
+#milestone-list details button { display: block; text-align: left; max-width: 100%; }
+#milestones button, #milestones summary { min-height: 44px; }
+#milestones summary { padding: 12px 0; font-size: 14px; }
+#milestones .guide-actions button { padding: 10px 14px; font-size: 14px; }
+#weekly-milestones { margin-top: 20px; padding-top: 18px; border-top: 1px solid #dfe4dc; overflow-wrap: anywhere; }
+#weekly-targets { padding-left: 20px; }
+#weekly-targets li { margin-bottom: 12px; }
+.planning .milestone-tag { background: #e6f4dd; overflow-wrap: anywhere; }
+body:has(#milestone-dialog[open]) { overflow: hidden; }
+#milestone-dialog {
+  width: min(580px, 94vw);
+  max-width: none;
+  max-height: 92dvh;
+  border: none;
+  border-radius: 20px;
+  color: #173c36;
+  --edge: clamp(16px, 3vw, 26px);
+  padding: var(--edge) var(--edge) 0;
+  overflow-wrap: anywhere;
+  scroll-padding-bottom: 100px;
+}
+#milestone-dialog::backdrop { background: #092d28a3; backdrop-filter: blur(4px); }
+#milestone-heading { font: 28px Georgia, serif; }
+#milestone-form h3 { font-size: 17px; margin: 18px 0 0; }
+#milestone-form > label { display: block; font-size: 14px; font-weight: 600; margin-top: 12px; }
+#milestone-form > label input { min-height: 44px; font: 16px system-ui; }
+#milestone-form fieldset { margin: 14px 0; border: 1px solid #ccd7d3; border-radius: 12px; min-width: 0; padding: 6px 10px; }
+#milestone-form small[hidden] { display: none; }
+#para section .milestone-tag { padding: 2px 0; overflow-wrap: anywhere; }
+#milestone-form legend { font-size: 14px; font-weight: bold; }
+#milestone-form fieldset div { max-height: 160px; overflow-y: auto; }
+#milestone-form fieldset label:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  cursor: pointer;
+}
+#milestone-form fieldset input { flex: none; margin: 4px; }
+#milestone-form fieldset label:has(:checked) { background: #eff6e7; border-radius: 8px; }
+.milestone-footer { position: sticky; bottom: 0; background: white; border-top: 1px solid #dae2dc; padding: 14px 0; }
+#milestone-error:not(:empty) { color: #923514; margin-bottom: 12px; }
+.milestone-footer button { min-height: 44px; font-size: 14px; padding: 10px 12px; }
+#milestone-cancel, #milestone-delete { background: white; }
+#milestone-delete { margin-left: auto; color: #923514; }
+@media (max-width: 520px) {
+  #milestone-list article { padding: 12px; gap: 6px; }
+  .milestone-footer .guide-actions { gap: 4px; }
+  .milestone-footer button { padding-inline: 8px; }
+}

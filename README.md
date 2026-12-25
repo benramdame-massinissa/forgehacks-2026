@@ -8,6 +8,19 @@ Each approved action creates one linked task and reserves time for it. Focus rec
 
 **Hackathon scope.** The PARA method, the “second brain” concept and Massi and Jabran’s early product ideas all predate the hackathon. The initial commit (`5c30606`) contained only a README describing the project. During the hackathon, the team implemented the planner and its tests in this repository across US-1 through US-18. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
 
+## Goal milestones · US-30
+
+On **Home**, confirm your 12-week goal and choose **Add milestone**. Give the step a title and a due date. Use **Find work** to select saved tasks, subtasks or PARA elements. Each selection is independent. A PARA link adds no tasks automatically. Open a milestone’s counts to jump to the linked work in Todo or P.A.R.A. Fresh Demo workspaces include three examples.
+
+- **Dates** follow the device’s local calendar. The goal starts 84 calendar days before its saved deadline. Before the start, Home shows the start date. Days 1–7 are week 1, and days 78–84 are week 12. The next date is the deadline and shows **Due today**. Later dates show **Cycle ended**. Milestones can be due from the start through the deadline, inclusive. You can still record late completion.
+- **Progress** counts explicitly completed milestones. With none saved, Home says **No milestones yet**. A task counts once per milestone, including a subtask or a specific repeat occurrence. Later occurrences start without the link. Archived tasks and elements stay in the totals and are identified separately. Restore them to add new links. Completing work never changes milestone status automatically.
+- **Mark complete** records the local completion date. **Reopen** clears it. Undo the latest status change in this tab before another saved edit, import, reload or workspace switch. **Edit** lets you change dates, titles or links. Confirming **Delete** permanently removes only that milestone and its links. Tasks, notes, PARA elements, Calendar reservations and Focus history stay in place.
+- **Review week** shows the overall count and a read-only list of milestones due or completed this local Monday–Sunday, each listed once. Reopening removes the completion date from review.
+
+The optional `goal.milestones` list stays in the active `sophia.v1` or `sophia.demo.v1` planner and travels with JSON backups and rollback. Older files without milestones still load. Invalid dates, duplicate IDs, broken or repeated links and unknown milestone fields block import. Use one editing tab at a time. Storage checks can detect a changed planner but cannot lock other tabs.
+
+Run `TZ=America/New_York node --test tests/milestones.test.js` and, with the local server running, `python3 tests/milestones_browser.py`. Set `MILESTONE_SHOTS` to a directory outside the repository to capture synthetic editor, linked work and review examples at 1280, 768 and 375 px. Both suites run in `sh tests/check.sh`.
+
 ## Local reminders · US-29
 
 Open **Reminders** (the bell) from any view. Choose **Add reminder** and pick an open task or subtask. Each occurrence has room for one reminder. A number on the bell shows how many need attention. Open the list to see task names, times and status.
