@@ -16,6 +16,10 @@
       </defs>
     </svg>
     <div class="global-tools">
+      <button id="reminder-open" aria-label="Reminders" aria-haspopup="dialog" title="Reminders">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4z M10 21h4"/></svg>
+        <span>Reminders</span><b id="reminder-count" hidden></b>
+      </button>
       <button id="search-open" aria-label="Search workspace" aria-haspopup="dialog"
         aria-keyshortcuts="Alt+K Control+K Meta+K" title="Search workspace (Alt+K)">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
@@ -33,6 +37,55 @@
       <a href="#/para"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#grid"/></svg>P.A.R.A</a>
     </nav>
   </header>
+  <dialog id="reminder-dialog" aria-labelledby="reminder-heading">
+    <div class="search-head">
+      <div>
+        <span id="reminder-workspace"></span>
+        <h2 id="reminder-heading">Reminders</h2>
+      </div>
+      <button id="reminder-close" aria-label="Close reminders" autofocus>×</button>
+    </div>
+    <div class="reminder-body">
+      <div id="reminder-status" role="status"></div>
+      <div id="reminder-list">
+        <div class="reminder-line">
+          <span id="reminder-summary"></span>
+          <button id="reminder-add">＋ Add reminder</button>
+        </div>
+        <div id="reminder-rows"></div>
+        <div class="alert-options">
+          <div class="reminder-line">
+            <strong>Browser alerts</strong>
+            <button id="alert-toggle"></button>
+          </div>
+          <div role="status" id="alert-status"></div>
+          <small>Only while this page is open and visible. Alerts may be delayed. Reloading or switching workspaces turns them off.</small>
+        </div>
+      </div>
+      <form id="reminder-form" hidden>
+        <label>Open task or subtask<select id="reminder-task" required></select></label>
+        <label>Remind me
+          <select id="reminder-mode">
+            <option value="fixed">At a specific time</option>
+            <option value="start">Before Calendar start</option>
+            <option value="deadline">Before deadline day at 09:00</option>
+          </select>
+        </label>
+        <label id="fixed-field">Local date and time
+          <input id="reminder-at" type="datetime-local" required />
+        </label>
+        <label id="offset-field">Minutes before · 0 to 10,080
+          <input id="reminder-offset" type="number" min="0" max="10080" required />
+        </label>
+        <div id="reminder-preview" role="status"></div>
+        <small>One per task. Completing or archiving the task cancels it. Repeats start without reminders.</small>
+        <div class="reminder-actions">
+          <button type="button" class="quiet" id="reminder-cancel">Cancel</button>
+          <button id="reminder-save">Save reminder</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
   <dialog id="search-dialog" aria-labelledby="search-title">
     <div class="search-head">
       <div>

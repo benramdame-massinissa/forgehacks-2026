@@ -1,3 +1,4 @@
+import { checkReminders, reconcileReminders } from "./reminders.js";
 import { checkFamilies } from "./subtasks.js";
 import { tagIndex } from "./tags.js";
 import { day, elements, normalizeFocus } from "./domain.js";
@@ -18,6 +19,7 @@ export const key = inDemo ? demoKey : personalKey;
 export function save(state, storage = localStorage) {
   tagIndex(state);
   checkFamilies(state);
+  checkReminders(state);
   storage.setItem(key, JSON.stringify(state));
   return state;
 }
@@ -27,6 +29,7 @@ export function load(storage = localStorage, initialize = true) {
     const state = JSON.parse(value);
     tagIndex(state);
     checkFamilies(state);
+    checkReminders(state);
     if (!Array.isArray(state.elements)) {
       state.elements = structuredClone(elements);
       if (initialize && !inDemo) save(state, storage);
@@ -61,7 +64,8 @@ export function updatePlanner(change, storage = localStorage) {
   const state = JSON.parse(raw);
   tagIndex(state);
   checkFamilies(state);
-  const next = change(state);
+  checkReminders(state);
+  const next = reconcileReminders(state, change(state));
   if (readCurrent(storage) !== raw) throw Error("Planner changed. Try again.");
   if (next !== state) save(next, storage);
   return load(storage, false);
