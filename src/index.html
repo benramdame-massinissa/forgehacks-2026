@@ -169,6 +169,29 @@
       <button id="series-undo" hidden>Undo completion</button>
       <button id="series-dismiss" aria-label="Dismiss recurrence message">×</button>
     </div>
+    <dialog id="milestone-dialog" aria-labelledby="milestone-heading">
+      <form id="milestone-form" autocomplete="off">
+        <h2 id="milestone-heading"></h2>
+        <label>What will be ready?
+          <input id="milestone-title" maxlength="120" placeholder="Finish the first case study" required autofocus>
+        </label>
+        <label>Due date<input type="date" id="milestone-due" required aria-describedby="milestone-range"></label>
+        <small id="milestone-range"></small>
+        <h3>Link work</h3>
+        <small>Optional. Choose each task and PARA element separately. Mark the milestone complete yourself.</small>
+        <label>Find work<input type="search" id="milestone-search" placeholder="Task or PARA name"></label>
+        <fieldset><legend id="milestone-task-count"></legend><div id="milestone-tasks"></div></fieldset>
+        <fieldset><legend id="milestone-element-count"></legend><div id="milestone-elements"></div></fieldset>
+        <div class="milestone-footer">
+          <div role="alert" id="milestone-error"></div>
+          <div class="guide-actions">
+            <button id="milestone-save">Save milestone</button>
+            <button id="milestone-cancel" type="button">Cancel</button>
+            <button id="milestone-delete" type="button">Delete</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
     <section id="home">
       <div class="today">
         <div class="today-head">
@@ -281,6 +304,18 @@
           <p id="first-step"></p>
           <div id="first-focus"></div>
         </div>
+        <div id="milestones" hidden>
+          <div class="milestone-head">
+            <div>
+              <h3>Milestones</h3>
+              <div id="milestone-progress" role="status"></div>
+            </div>
+            <button id="milestone-add" aria-haspopup="dialog">＋ Add milestone</button>
+          </div>
+          <div id="milestone-status" role="status"></div>
+          <button id="milestone-undo" class="quiet" hidden>Undo completion</button>
+          <div id="milestone-list"></div>
+        </div>
         <div role="alert" id="goal-message"></div>
       </div>
 
@@ -293,6 +328,11 @@
           <p id="weekly-empty">No focus sessions finished this week yet.</p>
           <p id="weekly-total"></p>
           <ul id="weekly-days"></ul>
+          <div id="weekly-milestones" hidden>
+            <h3>Goal milestones</h3>
+            <p id="weekly-progress"></p>
+            <ul id="weekly-targets"></ul>
+          </div>
         </details>
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { milestoneLinks } from "./milestones.js";
 import { archiveFamily, progressLabel, taskTree } from "./subtasks.js";
 import { filterControls, matchesFilters } from "./filters.js";
 import { fold, tagIndex, tagNames } from "./tags.js";
@@ -299,7 +300,7 @@ export function taskWorkspace(read, commit, startButton) {
     if (panel.childElementCount) item.append(panel);
   }
 
-  function row(task, block, element, names, tree) {
+  function row(task, block, element, names, tree, milestones) {
     const item = node("div", "row", "");
     item.dataset.id = task.id;
     const check = document.createElement("input");
@@ -337,6 +338,7 @@ export function taskWorkspace(read, commit, startButton) {
     const when = block ? (block.date === today ? "Today" : format(block.date)) + " · " + clock(block.start) : "Unscheduled";
     meta.append(node("span", "when", when), node("span", "length", task.duration + " min"), category);
     const flags = badges(task, block?.date, today);
+    for (const title of milestones ?? []) flags.append(node("span", "milestone-tag", "Milestone · " + title));
     const heading = node("span", "task-heading", "");
     if (task.parentId) {
       const root = tree.root(task);
@@ -376,6 +378,7 @@ export function taskWorkspace(read, commit, startButton) {
     const elements = new Map(state.elements.filter(Boolean).map(e => [e.id, e]));
     const query = fold(search.value);
     const index = tagIndex(state), tree = taskTree(state);
+    const goals = milestoneLinks(state, "taskIds");
     const selected = filters.read();
     filter.classList.toggle("filtered", !!filter.value);
     const active = !!query || !!filter.value || !!Object.keys(selected).length;
@@ -442,7 +445,8 @@ export function taskWorkspace(read, commit, startButton) {
         return (a.block?.date ?? "").localeCompare(b.block?.date ?? "") ||
           (a.block?.start ?? 0) - (b.block?.start ?? 0);
       });
-      for (const { task, block, element, names } of entries) section.append(row(task, block, element, names, tree));
+      for (const { task, block, element, names } of entries)
+        section.append(row(task, block, element, names, tree, goals.get(task.id)));
       list.append(section);
     }
     if (!count && !groups.Archived.length) {

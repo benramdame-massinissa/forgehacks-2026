@@ -40,7 +40,8 @@ def exercise(browser, width):
         else:
             expect(p.locator("#backup-title")).to_be_focused()
             expect(p.locator("#backup-review")).to_be_visible()
-            expect(p.locator("#backup-rows tr")).to_have_count(10)
+            expect(p.locator("#backup-rows tr")).to_have_count(11)
+            expect(p.locator("#backup-rows")).to_contain_text("Milestones")
 
     def shot(stage):
         assert p.evaluate("""document.documentElement.scrollWidth <= innerWidth &&

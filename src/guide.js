@@ -32,13 +32,7 @@ export function dailyLesson(start, now = new Date()) {
   return Number.isInteger(index) && lessons[index] ? index : null;
 }
 
-export function cycle(end, now = new Date()) {
-  const left = distance(day(now), end);
-  if (!Number.isInteger(left) || left > 84) return "";
-  if (left <= 0) return left ? "Cycle ended" : "Due today";
-  return "Week " + (1 + Math.floor((84 - left) / 7)) + " of 12 · " +
-    left + (left === 1 ? " day" : " days") + " left";
-}
+export { cycle } from "./milestones.js";
 
 export function reviseGoal(state, objective, original) {
   if (!objective.trim()) throw Error("Enter your 12-week goal.");

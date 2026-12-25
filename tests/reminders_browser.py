@@ -146,6 +146,7 @@ def exercise(browser, width):
     expect(p.locator("#reminder-open")).to_be_focused()
     p.reload()
     act(todo)
+    expect(p.locator(todo)).to_have_attribute("aria-current", "page")
     act(root + " .task-edit")
     p.fill("#task-due", "2028-02-29")
     p.select_option("#repeat", "daily")
@@ -206,6 +207,7 @@ def exercise(browser, width):
     act("#series-undo")
     assert state()["reminders"] == []
     act(todo)
+    expect(p.locator(todo)).to_have_attribute("aria-current", "page")
     act(root + " .add-subtask")
     p.fill("#task-title", "Sketch layout")
     act("#save-task")
@@ -226,6 +228,9 @@ def exercise(browser, width):
     p.once("dialog", lambda d: d.accept())
     with p.expect_navigation():
         act("#switch-workspace")
+    # The route change can finish before the new document binds its controls.
+    expect(p.locator("#workspace-name")).to_have_text("Demo workspace")
+    expect(p.locator('nav a[href="#/home"]')).to_have_attribute("aria-current", "page")
     act("#reminder-open")
     expect(rows).to_contain_text("No reminders yet")
     act("#reminder-add")
@@ -237,6 +242,8 @@ def exercise(browser, width):
     act("#reminder-close")
     with p.expect_navigation():
         act("#switch-workspace")
+    expect(p.locator("#workspace-name")).to_have_text("Personal workspace")
+    expect(p.locator("#reminder-open")).to_have_attribute("aria-label", "Reminders · 1 due")
     act("#reminder-open")
     expect(rows).to_contain_text("volleyball")
     assert raw() == personal and p.evaluate("[requests,shown.length]") == [0, 0]

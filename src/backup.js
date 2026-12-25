@@ -1,3 +1,4 @@
+import { checkMilestones } from "./milestones.js";
 import { checkReminders } from "./reminders.js";
 import { checkFamilies } from "./subtasks.js";
 import { tagIndex } from "./tags.js";
@@ -133,10 +134,11 @@ export function validateWorkspace(data) {
   });
   if ("focus" in data) checkFocus(focus, work);
   if ("goal" in data) {
-    fields(goal, "goal", ["objective", "firstTaskId", "endDate"]);
+    fields(goal, "goal", ["objective", "firstTaskId", "endDate", "milestones"]);
     check(text(goal.objective) && validDeadline(goal.endDate) && work.has(goal.firstTaskId) && !work.get(goal.firstTaskId).parentId,
       "Invalid goal, end date or first task link.");
   }
+  checkMilestones(data);
   if ("onboarding" in data)
     check(onboarding === (goal ? "confirmed" : "dismissed"), "Invalid onboarding status or missing goal.");
   if ("guide" in data) {
