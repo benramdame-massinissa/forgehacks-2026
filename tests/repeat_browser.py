@@ -123,9 +123,12 @@ def exercise(browser, width):
     assert result["blocks"][-1]["start"] == 660
     p.evaluate("window.scrollTo(0,0)")
     shot("after")
-    p.click("#series-dismiss")
-    p.click("#show-undo")
-    p.click("#series-undo")
+    # Mouse clicks do not reset Chromium's touch tap count. Keep the
+    # intervening actions on touch so the next completion is a fresh tap.
+    activate = p.tap if width == 375 else p.click
+    activate("#series-dismiss")
+    activate("#show-undo")
+    activate("#series-undo")
     assert read() == baseline
     complete()
     stale = read()

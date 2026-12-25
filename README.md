@@ -8,6 +8,16 @@ Each approved action creates one linked task and reserves time for it. Focus rec
 
 **Hackathon scope.** The PARA method, the “second brain” concept and Massi and Jabran’s early product ideas all predate the hackathon. The initial commit (`5c30606`) contained only a README describing the project. During the hackathon, the team implemented the planner and its tests in this repository across US-1 through US-18. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
 
+## Global search and quick capture · US-26
+
+Choose **Search** in the header or press **Alt+K** (also Ctrl/Cmd+K). Search looks only at saved items in the workspace named in the dialog. Try `campus` or `concert` in Demo. Results include tasks, note titles and bodies, PARA elements and Calendar blocks. You can also search by linked element, date (`YYYY-MM-DD`) or local time (`HH:MM`). Archived links are marked. The search is literal and case-insensitive, with normalized whitespace and Unicode.
+
+Use **↑** and **↓** to move, **Enter** to open or **Esc** to return. You can also tap a result. Each group shows up to five results and its total. Exact titles come first, then title prefixes, other title matches and finally details or note text. Ties follow saved order. Narrow your query to find more. Opening a result reveals its Todo row, notebook page, PARA card or dated Calendar entry, clearing filters as needed. Searching and opening results do not save anything. If the workspace changes, type again to refresh.
+
+Choose **＋ Capture** or press **Alt+C** from Home, Todo, Calendar or P.A.R.A. This opens guided capture in Todo. A fresh quick capture uses **Offline demo · Rules only**. Existing text and edited proposals resume in place. Enter a thought, choose **Propose**, review or edit the action, element and time, then choose **Validate** to save. Opening capture never submits a request. The shortcuts leave text fields and open dialogs alone. Finish a PARA edit before opening another element or note.
+
+Run `node --test tests/search.test.js` and, with the local server running, `python3 tests/search_browser.py`. Set `SEARCH_SHOTS` to an output directory for synthetic screenshots. The Chromium test covers 1280, 768 and 375 px. At 1280 px it extends Demo after one validated capture to 509 tasks, 255 notes, 55 elements and 307 blocks, checks the data with the backup validator, and reloads. It measures opening the dialog separately. After one warm-up pass it repeats five searches five times, reporting the median and nearest-rank p95 from input dispatch through synchronous layout with `performance.now()`. This excludes typing, painting and startup. Results depend on the machine and load.
+
 ## Workspace export and import · US-25
 
 Open **Export & import** in the workspace bar. **Download JSON** saves a local, unencrypted copy of the current saved planner. Keep it private. User-entered content, including anything typed into a note, is included. Drafts, provider configuration, other storage keys and the other workspace are excluded.
@@ -93,7 +103,7 @@ For another run, use a new profile. Repeating an approved suggestion from the sa
 
 ## Try it
 
-Home brings together the local date, next scheduled action, 12-week goal and focus reviews. **Quick capture** focuses the Tasks capture field, preserving any draft. It sends nothing and creates nothing. The three shortcuts show unfinished tasks, today’s scheduled blocks and active PARA elements. The Calendar shortcut returns to today. The four top links (Home, Todo, Calendar and P.A.R.A) stay visible and remember the selected calendar day. Use the links or browser Back and Forward to switch sections. Guided capture drafts and proposal edits stay in memory while navigating. Leaving Tasks closes the quick editor. Reload keeps saved data and the selected section, and discards unvalidated drafts.
+Home brings together the local date, next scheduled action, 12-week goal and focus reviews. **Quick capture** resumes the capture field or edited proposal in Todo. It sends nothing and creates nothing. The three shortcuts show unfinished tasks, today’s scheduled blocks and active PARA elements. The Calendar shortcut returns to today. The four top links (Home, Todo, Calendar and P.A.R.A) stay visible and remember the selected calendar day. Use the links or browser Back and Forward to switch sections. Guided capture drafts and proposal edits stay in memory while navigating. Leaving Tasks closes the quick editor. Reload keeps saved data and the selected section, and discards unvalidated drafts.
 
 **Calendar** shows scheduled blocks in local time. Choose Month, Week (Monday–Sunday) or Day. Use the arrows, Today or the date picker to move around. The PARA filter includes historical links. Browsing, changing views and filtering stay in memory. Period totals reflect the filter, while conflict checks always include all blocks.
 

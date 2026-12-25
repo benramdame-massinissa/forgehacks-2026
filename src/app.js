@@ -1,3 +1,4 @@
+import { searchPanel } from "./search-panel.js";
 import { backupPanel } from "./backup-panel.js";
 import { dayPanel } from "./day-panel.js";
 import { lessons, guideChange, dailyLesson, cycle, reviseGoal, saveGuide, resourceId } from "./guide.js";
@@ -7,7 +8,7 @@ import { updatePlanner } from "./storage.js";
 import { calendarWorkspace } from "./calendar.js";
 import { taskWorkspace } from "./tasks.js";
 import {
-  dailyFocusReview,
+  normalizeFocus, dailyFocusReview,
   weeklyFocusReview,
   focusDuration,
   elapsedSeconds,
@@ -508,12 +509,6 @@ function renderHub(now) {
 }
 
 $("hub-calendar").onclick = () => calendar.jump(day());
-let quickCapture = false;
-$("quick-capture").onclick = () => {
-  quickCapture = true;
-  location.hash = "#/tasks";
-};
-
 function renderSnapshot() {
   const now = new Date();
   renderHub(now);
@@ -788,16 +783,55 @@ function navigate(focus) {
   const heading = sections.get(route).querySelector("h1");
   document.title = heading.textContent + " · Sophia";
   updateTimer();
-  if (quickCapture && route === "#/tasks") {
-    quickCapture = false;
-    $("assistant").open = true;
-    $("raw").focus();
-  } else if (focus && route === "#/home" && state.focus.active) $("focus-title").focus();
+  if (focus && route === "#/home" && state.focus.active) $("focus-title").focus();
   else if (focus) heading.focus({ preventScroll: true });
   if (focus) window.scrollTo(0, 0);
 }
 navigate(false);
 window.addEventListener("hashchange", () => navigate(true));
+
+// Update the route synchronously so a later hashchange cannot steal focus
+// from the destination or close a newly opened notebook.
+function visitSection(name) {
+  const hash = "#/" + name;
+  if (location.hash === hash) return;
+  history.pushState(null, "", hash);
+  navigate(false);
+}
+
+function spotlight(target) {
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "center" });
+}
+
+function reveal({ type, row, owner }, saved) {
+  // A change from another tab can be visible in storage before its event.
+  const current = JSON.parse(saved);
+  current.focus = normalizeFocus(current.focus);
+  if (JSON.stringify(state) !== JSON.stringify(current)) {
+    state = current;
+    render();
+  }
+  visitSection(type === "notes" ? "para" : type);
+  if (type === "tasks") return spotlight(workspace.reveal(row.id));
+  if (type === "calendar") return spotlight(calendar.reveal(row));
+  clearFilters();
+  if (type === "notes") return book.open(owner, row);
+  const link = [...$("para").querySelectorAll(".open-book")].find(b => b.dataset.owner === row.id);
+  const section = link.closest("section");
+  section.tabIndex = -1;
+  section.setAttribute("aria-label", row.name);
+  spotlight(section);
+}
+
+function quickCapture() {
+  visitSection("tasks");
+  $("assistant").open = true;
+  if (!$("review").hidden) return spotlight($("action"));
+  if (!$("raw").value) $("mode").value = "offline";
+  spotlight($("raw"));
+}
+searchPanel($, reveal, quickCapture);
 
 // Refresh only the read-only sections when a scheduled start passes.
 function refreshAtMinute() {

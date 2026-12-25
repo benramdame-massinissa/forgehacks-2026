@@ -361,6 +361,16 @@ export function taskWorkspace(read, commit, startButton) {
 
   return {
     open,
+    reveal(id) {
+      const find = () => [...list.querySelectorAll("[data-id]")].find(row => row.dataset.id === id);
+      if (!find()) reset();
+      const item = find();
+      const done = item.closest("details");
+      if (done) done.open = true;
+      // Completed recurring tasks have no enabled edit button.
+      item.tabIndex = -1;
+      return item.querySelector(".task-edit:enabled") ?? item;
+    },
     refreshDay() { if (today !== day()) draw(); },
     render() {
       const state = read();

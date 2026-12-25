@@ -31,3 +31,4 @@ python3 tests/day_browser.py
 python3 tests/adjust_browser.py
 python3 tests/repeat_browser.py
 python3 tests/backup_browser.py
+python3 tests/search_browser.py
