@@ -226,6 +226,9 @@ def exercise(browser, width):
     p.once("dialog", lambda d: d.accept())
     with p.expect_navigation():
         act("#switch-workspace")
+    # The route change can finish before the new document binds its controls.
+    expect(p.locator("#workspace-name")).to_have_text("Demo workspace")
+    expect(p.locator('nav a[href="#/home"]')).to_have_attribute("aria-current", "page")
     act("#reminder-open")
     expect(rows).to_contain_text("No reminders yet")
     act("#reminder-add")
@@ -237,6 +240,8 @@ def exercise(browser, width):
     act("#reminder-close")
     with p.expect_navigation():
         act("#switch-workspace")
+    expect(p.locator("#workspace-name")).to_have_text("Personal workspace")
+    expect(p.locator("#reminder-open")).to_have_attribute("aria-label", "Reminders · 1 due")
     act("#reminder-open")
     expect(rows).to_contain_text("volleyball")
     assert raw() == personal and p.evaluate("[requests,shown.length]") == [0, 0]
