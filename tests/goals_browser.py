@@ -197,7 +197,8 @@ def exercise(browser, width):
     act("#goal-add")
     p.fill("#revised", "Walk 30 km")
     act("#goal-save")
-    act(first + ".choose-goal")
+    act("#other-goals article:last-child .choose-goal")
+    expect(primary).to_have_text("Walk 30 km")
     assert raw() == personal_copy
     demo_copy = raw(demo)
     assert json.loads(demo_copy)["focus"] == demo_before["focus"]

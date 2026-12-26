@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { exportFile, importFile, validateWorkspace } from "../src/backup.js";
-import { demoPlanner } from "../src/demo.js";
+import { legacyDemo } from "./fixtures/legacy-demo.js";
 import { startFocus, toggle } from "../src/domain.js";
 import { saveGuide } from "../src/guide.js";
 import { changeNote } from "../src/notes.js";
@@ -9,7 +9,7 @@ import { starterPlanner, replaceCurrent, personalKey, VerificationError } from "
 
 const now = new Date("2028-02-28T08:30:00");
 function sample() {
-  const data = demoPlanner(now);
+  const data = legacyDemo(now);
   data.tasks[1].repeat = { frequency: "daily", until: "", calendar: true, weekdays: [] };
   data.blocks[0].id = "original";
   data.notes[0].filingRevision = 1;
@@ -19,7 +19,7 @@ function sample() {
 test("lossless v1 export of demo, legacy planner, active Focus, archives, guide and recurrence", () => {
   const legacy = starterPlanner();
   delete legacy.focus;
-  for (const data of [legacy, starterPlanner(), demoPlanner(now), sample(), { tasks: [], elements: [], blocks: [] }]) {
+  for (const data of [legacy, starterPlanner(), legacyDemo(now), sample(), { tasks: [], elements: [], blocks: [] }]) {
     const raw = JSON.stringify(data);
     const file = exportFile(raw, "demo");
     assert.deepEqual(importFile(file), { version: 1, workspace: "demo", schema: "sophia.v1", data });

@@ -300,10 +300,10 @@ def exercise(browser, width):
     with p.expect_navigation():
         act("#switch-workspace")
     act(todo)
-    act('[data-id="steps"] .add-subtask')
+    act('[data-id="cards"] .add-subtask')
     fill("#task-title", "Demo only")
     act("#save-task")
-    assert json.loads(raw("sophia.demo.v1"))["tasks"][-1]["parentId"] == "steps"
+    assert json.loads(raw("sophia.demo.v1"))["tasks"][-1]["parentId"] == "cards"
     with p.expect_navigation():
         act("#switch-workspace")
     act(todo)

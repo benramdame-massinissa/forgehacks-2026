@@ -1,4 +1,5 @@
 import os
+from legacy_demo import seed_legacy_demo
 from playwright.sync_api import sync_playwright, expect
 
 
@@ -67,6 +68,7 @@ def exercise(browser, width):
     p.reload()
     personal = p.evaluate("localStorage['sophia.v1']")
     p.once("dialog", lambda d: d.accept())
+    seed_legacy_demo(p)
     with p.expect_navigation():
         p.press("#switch-workspace", "Enter")
     p.evaluate("location.hash='/tasks'")

@@ -1,6 +1,7 @@
 """US-27 from the app entry point, isolated synthetic data only."""
 import json
 import os
+from legacy_demo import seed_legacy_demo
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -54,6 +55,7 @@ def exercise(browser, width):
         picker.value.set_files(dict(name="synthetic.json", mimeType="application/json", buffer=data))
 
     personal = raw("sophia.v1")
+    seed_legacy_demo(p)
     switch()
     demo = raw()
     act('nav a[href="#/tasks"]')

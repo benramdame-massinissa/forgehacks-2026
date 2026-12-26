@@ -1,5 +1,6 @@
 import json
 import os
+from legacy_demo import seed_legacy_demo
 from playwright.sync_api import sync_playwright, expect
 
 
@@ -29,6 +30,7 @@ def exercise(browser, width):
     p.get_by_role("button", name="Confirm", exact=True).click()
     personal = raw("sophia.v1")
     p.once("dialog", lambda d: d.accept())
+    seed_legacy_demo(p)
     with p.expect_navigation():
         p.click("#switch-workspace")
     p.click('nav a[href="#/tasks"]')

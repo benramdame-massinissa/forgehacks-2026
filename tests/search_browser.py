@@ -1,5 +1,6 @@
 """Search and capture via the local app in isolated synthetic browser contexts."""
 import os
+from legacy_demo import seed_legacy_demo
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -51,6 +52,7 @@ def exercise(browser, width):
     expect(status).to_contain_text("No matches")
     press("Escape")
     expect(p.locator("#search-open")).to_be_focused()
+    seed_legacy_demo(p)
     switch()
     expect(p.locator("#workspace-name")).to_have_text("Demo workspace")
     p.evaluate("""() => {

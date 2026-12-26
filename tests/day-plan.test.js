@@ -87,7 +87,7 @@ test("two linked demo approvals at every hour across year rollover", () => {
     const target = day(time, 3);
     const seed = demoPlanner(time);
     let state = seed;
-    for (const id of ["lab", "levels"]) {
+    for (const id of ["questions", "graph"]) {
       const { rows } = planDay(state, target, time);
       assert.equal(rows[0].task.id, id);
       assert.ok(rows[0].task.sourceNoteId);

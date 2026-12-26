@@ -87,7 +87,7 @@ In **Todo → Add task**, an existing task or a notebook’s **New note** or **E
 
 **Todo → Manage tags** shows the current workspace and usage counts. Rename keeps all assignments. A conflicting name is rejected. Delete asks for confirmation before removing that tag from all tasks and notes in this workspace, including archives and recurring history. The items and their other tags stay. Archived notes and completed recurring occurrences remain read-only. Restore an archived element to edit its items’ tags. New recurring occurrences inherit tags and can be retagged independently. A tag change expires an earlier recurrence undo or import rollback.
 
-Try **Fieldwork** in a fresh Demo. In Todo or **Search**, combine one choice per filter with optional text. All conditions must match. Text can match tag names, including a leading #. Highlighted choices show active filters. **Reset** clears the search and filters. Todo also resets sorting. Search starts fresh each time it opens.
+Try **Exam prep** in a fresh Demo. In Todo or **Search**, combine one choice per filter with optional text. All conditions must match. Text can match tag names, including a leading #. Highlighted choices show active filters. **Reset** clears the search and filters. Todo also resets sorting. Search starts fresh each time it opens.
 
 | Filter | Matching saved records |
 | --- | --- |
@@ -103,13 +103,13 @@ Run `TZ=America/New_York node --test tests/tags.test.js` and, with the local ser
 
 ## Global search and quick capture · US-26
 
-Choose **Search** in the header or press **Alt+K** (also Ctrl/Cmd+K). Search looks only at saved items in the workspace named in the dialog. Try `campus` or `concert` in Demo. Results include tasks, note titles and bodies, PARA elements and Calendar blocks. You can also search by linked element, date (`YYYY-MM-DD`) or local time (`HH:MM`). Archived links are marked. The search is literal and case-insensitive, with normalized whitespace and Unicode.
+Choose **Search** in the header or press **Alt+K** (also Ctrl/Cmd+K). Search looks only at saved items in the workspace named in the dialog. Try `probability` or `commute` in Demo. Results include tasks, note titles and bodies, PARA elements and Calendar blocks. You can also search by linked element, date (`YYYY-MM-DD`) or local time (`HH:MM`). Archived links are marked. The search is literal and case-insensitive, with normalized whitespace and Unicode.
 
 Use **↑** and **↓** to move, **Enter** to open or **Esc** to return. You can also tap a result. Each group initially shows up to five results and its total. Exact titles come first, then title prefixes, other title matches and finally details or note text. Ties follow saved order. Narrow your query or choose **Show all** to see more. Opening a result reveals its Todo row, notebook page, PARA card or dated Calendar entry, clearing filters as needed. Searching and opening results do not save anything. If the workspace changes, type again to refresh.
 
 Choose **＋ Capture** or press **Alt+C** from Home, Todo, Calendar or P.A.R.A. This opens guided capture in Todo. A fresh quick capture uses **Offline demo · Rules only**. Existing text and edited proposals resume in place. Enter a thought, choose **Propose**, review or edit the action, element and time, then choose **Validate** to save. Opening capture never submits a request. The shortcuts leave text fields and open dialogs alone. Finish a PARA edit before opening another element or note.
 
-Run `node --test tests/search.test.js` and, with the local server running, `python3 tests/search_browser.py`. Set `SEARCH_SHOTS` to an output directory for synthetic screenshots. The Chromium test covers 1280, 768 and 375 px. At 1280 px it extends Demo after one validated capture to 509 tasks, 255 notes, 55 elements and 307 blocks, checks the data with the backup validator, and reloads. It measures opening the dialog separately. After one warm-up pass it repeats five searches five times, reporting the median and nearest-rank p95 from input dispatch through synchronous layout with `performance.now()`. This excludes typing, painting and startup. Results depend on the machine and load.
+Run `node --test tests/search.test.js` and, with the local server running, `python3 tests/search_browser.py`. Set `SEARCH_SHOTS` to an output directory for synthetic screenshots. The Chromium test covers 1280, 768 and 375 px. At 1280 px it extends the legacy Demo fixture after one validated capture to 509 tasks, 255 notes, 55 elements and 307 blocks, checks the data with the backup validator, and reloads. It measures opening the dialog separately. After one warm-up pass it repeats five searches five times, reporting the median and nearest-rank p95 from input dispatch through synchronous layout with `performance.now()`. This excludes typing, painting and startup. Results depend on the machine and load.
 
 ## Workspace export and import · US-25
 
@@ -143,7 +143,7 @@ Release over a column to review, then confirm. Escape or dropping outside cancel
 
 ## Plan my day · US-22
 
-Open **Todo → Plan my day**. Pick a local date. The panel starts on today, or tomorrow from 20:00. In a fresh demo, choose three days from today to try **Write up the listening comparison** and **Check peak levels in both recordings** at any hour. Previously saved demos keep their existing tasks until you reset the sample.
+Open **Todo → Plan my day**. Pick a local date. The panel starts on today, or tomorrow from 20:00. In a fresh demo, choose three days from today to try **Prepare two questions for office hours** and **Sketch the market at both price ceilings** at any hour. Previously saved demos keep their existing tasks until you reset the sample.
 
 Sophia considers pending tasks with a deadline, a valid duration and no active Focus session for that task. It offers unscheduled tasks, missed starts and single blocks with a conflict or a date after the deadline. Valid future bookings stay in place. The editor and US-20 expect at most one block per task. Multiple linked blocks are reported and left untouched. Open **Not proposed** to see reasons.
 
@@ -153,11 +153,19 @@ Edit a date or time to check conflicts immediately. **Refresh** recalculates aro
 
 Run `node --test tests/day-plan.test.js` for the planning rules. With the local server running, `python3 tests/day_browser.py` exercises Todo through Calendar at desktop, phone and tablet sizes.
 
-## Explore the demo workspace · US-21
+## Explore the demo workspace · US-21 and US-34
 
 Choose **Open demo workspace** above Home during onboarding or later. A fresh planner opens the sample in one click. If you have personal changes, confirm the switch or cancel to stay where you are. Save drafts before switching because the page reloads.
 
-Try **P.A.R.A → Campus sound map** to read the recording brief. Find the library recording on the calendar, then use Todo to replan **Write up the listening comparison**. Home shows a sample completed Focus session. Dates follow the local day when you first open or explicitly reload the sample.
+Maya is a fictional student. Her primary goal is **Get 16/20 on the Probability and Statistics exam**. The same 12-week cycle includes a Microeconomics final, a 5 km run with a friend and saving €120 for bike repairs. The grades are targets. All tasks, notes and Focus history in the sample are examples.
+
+1. Choose **See the plan** on Home. Open a timed session in Calendar or the unscheduled office hours task in Todo. Use **Jump to a scheduled day** to see later practice and the exam.
+2. Under **Linked P.A.R.A**, open **Practice questions** and its note. Try both cards, then check the worked answers. Return to Home and choose **Start focus session**. Completing the cards moves the answer check from **Then** to the next action.
+3. Try **Plan my day** in Todo, check the two local reminders or look at the unplanned **Library printing** note in **Everyday spending**. Home shows the cycle vision, all four goals, milestones and Focus reviews.
+
+Dates are set on first opening or confirmed **Reload sample**. The example cycle starts with a completed 25-minute session at 08:00 local time. If you open before 08:25, that session is at 17:00 the previous day and belongs to that day’s review. From 17:00 on, the cards and answer check move to tomorrow morning. Reopening keeps the saved dates and edits, including older demos.
+
+With the local server running, use `python3 tests/student_demo_browser.py` for the student walkthrough, older backup restore and isolation at 1280, 768 and 375 px. Set `STUDENT_SHOTS` to a private directory outside the repository to capture Home, plan and study note screenshots. Run `node --test tests/demo.test.js tests/day-plan.test.js` for local dates, links and day planning.
 
 **Return to personal workspace** takes one click. Sophia keeps the personal planner in `sophia.v1` and edits the sample in `sophia.demo.v1`. Isolation avoids replacing personal data or relying on a backup to recover it. The active choice lives in this tab’s session storage. Reloading or reopening the demo keeps your edits. Tabs on the same origin share saved demo content.
 

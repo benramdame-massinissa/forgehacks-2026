@@ -26,6 +26,9 @@ def exercise(browser, width):
         with p.expect_navigation():
             p.press("#switch-workspace", "Enter")
         expect(p.locator("#workspace-name")).to_have_text(name + " workspace")
+        # Personal is also the static HTML label. Wait for app.js to bind the
+        # controls and select Home before a second keyboard switch.
+        expect(p.locator('nav a[href="#/home"]')).to_have_attribute("aria-current", "page")
         assert raw("sophia.v1") == personal
 
     assert raw() is None
@@ -62,26 +65,26 @@ def exercise(browser, width):
     shot("home")
     p.click('nav a[href="#/tasks"]')
     p.click("#replan summary")
-    p.select_option("#replan-task", "lab")
+    p.select_option("#replan-task", "questions")
     expect(p.locator("#replan-current")).to_contain_text("Unscheduled")
     assert raw() == seed
     p.click("#replan-confirm")
     edited = raw()
-    assert any(b["taskId"] == "lab" for b in json.loads(edited)["blocks"])
+    assert any(b["taskId"] == "questions" for b in json.loads(edited)["blocks"])
     p.reload()
     assert raw() == edited and raw("sophia.v1") == personal
     p.click('nav a[href="#/calendar"]')
-    expect(p.locator("#day")).to_contain_text("Record the library steps")
+    expect(p.locator("#day")).to_contain_text("Outline the exam topics")
     shot("calendar")
     p.click('nav a[href="#/para"]')
-    p.click('.open-book[data-owner="atlas"]')
+    p.click('.open-book[data-owner="practice"]')
     p.locator("#entries button").first.click()
-    expect(p.locator("#reading")).to_contain_text("Record the library steps")
+    expect(p.locator("#reading")).to_contain_text("3/9 = 1/3")
     shot("note")
     p.click("#leave-book")
-    p.click('.open-book[data-owner="winter"]')
+    p.click('.open-book[data-owner="survey"]')
     p.locator("#entries button").first.click()
-    expect(p.locator("#reading")).to_contain_text("stage plot")
+    expect(p.locator("#reading")).to_contain_text("bike racks")
     expect(p.locator("#revise")).to_be_hidden()
     p.click("#leave-book")
     switch("Personal")
@@ -106,6 +109,8 @@ def exercise(browser, width):
         p.once("dialog", lambda d: d.accept())
         with p.expect_navigation():
             p.click("#" + button)
+        expect(p.locator("#workspace-name")).to_have_text("Demo workspace")
+        expect(p.locator('nav a[href="#/home"]')).to_have_attribute("aria-current", "page")
         assert raw("sophia.v1") == personal
         if button == "empty-demo":
             assert not any(json.loads(raw())[k] for k in ["tasks", "notes", "blocks", "elements"])

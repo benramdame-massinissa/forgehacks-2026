@@ -232,13 +232,15 @@ def exercise(browser, width):
     expect(p.locator("#workspace-name")).to_have_text("Demo workspace")
     expect(p.locator('nav a[href="#/home"]')).to_have_attribute("aria-current", "page")
     act("#reminder-open")
-    expect(rows).to_contain_text("No reminders yet")
+    expect(rows).to_contain_text("Upcoming · 2")
+    seeded = json.loads(raw("sophia.demo.v1"))["reminders"]
     act("#reminder-add")
     p.fill("#reminder-at", "2028-02-27T12:00")
     act("#reminder-save")
     act("#alert-toggle")
     p.wait_for_function("shown.length === 1")
-    assert raw() == personal and len(json.loads(raw("sophia.demo.v1"))["reminders"]) == 1
+    saved = json.loads(raw("sophia.demo.v1"))["reminders"]
+    assert raw() == personal and len(saved) == 3 and saved[:-1] == seeded
     act("#reminder-close")
     with p.expect_navigation():
         act("#switch-workspace")

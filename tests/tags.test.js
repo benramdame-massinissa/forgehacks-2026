@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { assignTags, changeTag, tagIndex, tagNames } from "../src/tags.js";
 import { setArchived, toggle } from "../src/domain.js";
-import { demoPlanner } from "../src/demo.js";
+import { legacyDemo } from "./fixtures/legacy-demo.js";
 import { exportFile, importFile, validateWorkspace } from "../src/backup.js";
 import { starterPlanner, load } from "../src/storage.js";
 import { searchIndex } from "../src/search.js";
 import { approved } from "../src/note-plan.js";
 
 const now = new Date("2028-02-28T07:00:00");
-const sample = () => demoPlanner(now);
+const sample = () => legacyDemo(now);
 const names = (state, item) => tagNames(tagIndex(state), item);
 
 test("legacy planners load without writes and round-trip with and without tags", () => {

@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { demoPlanner } from "../src/demo.js";
+import { legacyDemo } from "./fixtures/legacy-demo.js";
 import { searchIndex, limit } from "../src/search.js";
 
-const sample = () => demoPlanner(new Date("2028-02-28T12:00:00"));
+const sample = () => legacyDemo(new Date("2028-02-28T12:00:00"));
 const empty = { elements: [], tasks: [], blocks: [] };
 const lookup = (state, query) => searchIndex(state)(query);
 const hits = (state, query) => lookup(state, query).groups.flatMap(g => g.hits);
