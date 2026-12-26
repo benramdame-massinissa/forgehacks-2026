@@ -1,4 +1,5 @@
 import { milestonePanel } from "./milestone-panel.js";
+import { goalPlanPanel } from "./goal-plan.js";
 import { goalPanel } from "./goal-panel.js";
 import { addGoal, setVision, workLabels } from "./goals.js";
 import { reminderPanel } from "./reminder-panel.js";
@@ -258,6 +259,7 @@ function renderGuide(now) {
   const guide = state.guide;
   $("cycle").textContent = cycle(state.goal?.endDate, now);
   $("setup").hidden = Boolean(guide?.open && guide.index !== 0);
+  $("choose-outcome").hidden = $("setup").hidden;
   $("invitation").hidden = Boolean(guide?.open);
   $("guide").hidden = !guide?.open;
   if (!guide?.open) {
@@ -331,7 +333,8 @@ function renderGoal() {
   const confirmed = Boolean(state.goal);
   const dismissed = !confirmed && state.onboarding === "dismissed" && !reopened;
   $("reopen").hidden = !dismissed;
-  $("goal-summary").hidden = !confirmed;
+  $("goal-summary").hidden = $("cycle-summary").hidden = !confirmed;
+  $("no-goal").hidden = confirmed;
   const form = $("onboarding");
   if (confirmed || dismissed) {
     form.hidden = true;
@@ -352,7 +355,7 @@ $("goal-only").onclick = () => {
   }
   if (commit(() => addGoal(state, crypto.randomUUID(), {
     objective, vision, area: $("first-area").value, taskIds: [], elementIds: [],
-  }), null, $("goal-message"), JSON.stringify(state))) $("edit-goal").focus();
+  }), null, $("goal-message"), JSON.stringify(state))) $("see-plan").focus();
 };
 
 $("first-element").onchange = () => { $("element-note").textContent = ""; };
@@ -363,6 +366,7 @@ $("reopen").onclick = (event) => {
   renderGoal();
   $("objective").focus();
 };
+$("choose-outcome").onclick = () => $("reopen").click();
 $("skip").onclick = () => {
   reopened = false;
   commit(() => {
@@ -387,6 +391,7 @@ $("onboarding").onsubmit = (event) => {
     const updated = setVision(next, vision);
     return { ...updated, goal: { ...updated.goal, area } };
   }, proposal.slot.date, $("goal-message"));
+  if (saved) $("see-plan").focus();
   if (!saved && !$("onboarding").hidden) {
     populateElements(proposal.elementId, true);
     if (!goalElements(state).length) return;
@@ -401,7 +406,7 @@ $("onboarding").onsubmit = (event) => {
 
 function startButton(container, task) {
   const button = document.createElement("button");
-  button.textContent = "Start focus";
+  button.textContent = container === $("next-focus") ? "Start focus session" : "Start focus";
   const opened = state;
   button.disabled = Boolean(state.focus.active);
   button.onclick = () => {
@@ -500,6 +505,7 @@ function revealWork(type, row) {
   reveal({ type, row }, readCurrent());
 }
 const milestones = milestonePanel($, () => state, commit, revealWork);
+const goalPlan = goalPlanPanel($, () => state, revealWork, refreshPlanner);
 const cyclePanel = goalPanel($, () => state, commit, revealWork);
 
 function render() {
@@ -541,35 +547,19 @@ function renderSnapshot() {
   const now = new Date();
   renderHub(now);
   renderGuide(now);
-  const { next } = snapshot(state, now);
-  const first = state.goal &&
-    state.tasks.find((t) => t.id === state.goal.firstTaskId && !t.done && !t.familyArchived);
-  const combined = first && next && first.id === next.taskId;
-  const status = next?.ongoing ? "In progress" : "Next action";
-  // Show a goal action once, before any following block.
-  const destination = $(combined ? "goal-next" : "primary-goal");
-  if ($("first-step").parentElement !== destination)
-    destination.append($("first-step"), $("first-focus"));
-  $("first-step").hidden = !first;
-  $("first-step").textContent = first ? "First action · " +
-    (combined ? status + " · " : "") + nameForTask(first) +
-    (combined ? " · " + actionTime(next) : "") : "";
-
-  $("first-focus").replaceChildren();
-  $("next-focus").replaceChildren();
-  if (next) startButton($(combined ? "first-focus" : "next-focus"), next.task);
-
-  const following = combined ? snapshot({
-    ...state, blocks: state.blocks.filter((b) => b.taskId !== first.id),
-  }, now).next : next;
+  goalPlan.refresh(now);
+  const { next, following } = snapshot(state, now);
   $("next").replaceChildren();
-  $("next").hidden = Boolean(combined && !following);
-  if (following) {
-    row("next", (combined ? "Then" : status) + " · " + nameForTask(following.task),
-      actionTime(following));
-  } else if (!combined) {
+  $("next-focus").replaceChildren();
+  if (next) {
+    row("next", (next.ongoing ? "In progress · " : "") + nameForTask(next.task), actionTime(next));
+    startButton($("next-focus"), next.task);
+  } else {
     $("next").textContent = "No upcoming action";
   }
+  $("then").hidden = !following;
+  $("then").replaceChildren();
+  if (following) row("then", "Then · " + nameForTask(following.task), actionTime(following));
 }
 
 const editor = $("editor");
@@ -788,6 +778,10 @@ function renderCatalog() {
 render();
 window.addEventListener("storage", (event) => {
   if (event.key !== key && event.key !== null) return;
+  refreshPlanner();
+});
+
+function refreshPlanner() {
   invalidateBackup();
   milestones.changedElsewhere();
   cyclePanel.reset();
@@ -796,9 +790,10 @@ window.addEventListener("storage", (event) => {
     render();
     book.refresh();
   } catch {
+    goalPlan.unavailable();
     $("catalog-status").textContent = "Cannot refresh planner. Check browser storage.";
   }
-});
+}
 
 const sections = new Map([
   ["#/home", $("home")],

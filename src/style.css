@@ -178,24 +178,48 @@ nav [aria-current]:focus-visible { outline-color: #123f39; }
   flex-wrap: wrap;
   gap: 12px;
 }
-.today h1 {
-  font-size: clamp(40px, 5vw, 64px);
-  letter-spacing: -.04em;
-  line-height: 1.05;
-  margin: 0;
+.today h1 { font-size: 32px; letter-spacing: -.03em; margin: 0; }
+.today time { color: #d3e6dc; }
+.today .eyebrow { color: #d6fa89; letter-spacing: .11em; }
+#no-goal p, #home #primary-goal h2 {
+  font: normal clamp(28px, 3.4vw, 46px)/1.12 Georgia, serif;
+  letter-spacing: -.02em;
+  max-width: 41ch;
+  text-wrap: balance;
+  margin: 8px 0 18px;
 }
-.today time { display: block; color: #d3e6dc; margin-top: 5px; }
-.today-action:has(#next:not([hidden])) {
+#primary-due:not([hidden]) {
+  display: block;
+  font: 15px system-ui;
+  letter-spacing: normal;
+  color: #d3e6dc;
+  margin: -8px 0 16px;
+}
+#primary-goal h2:focus-visible { outline-color: white; }
+#primary-goal .guide-actions { gap: 8px; }
+.today-action {
   margin-top: 24px;
-  padding-top: 22px;
+  padding-top: 18px;
   border-top: 1px solid #ffffff40;
 }
-#next { flex: 1 1 230px; }
-#next .row { border: none; padding: 0; font-size: clamp(18px, 2vw, 24px); font-weight: 550; }
-#next small { font: 16px system-ui; color: #d3e6dc; }
-.today button { font-size: 15px; border-radius: 24px; }
+.today-action > div:first-child { flex: 1 1 230px; }
+.today-action .eyebrow { color: #d3e6dc; font-size: 12px; margin-bottom: 4px; }
+#next .row, #then .row { border: none; padding: 0; }
+#next .row { font-size: clamp(18px, 2vw, 23px); font-weight: 550; }
+#next small, #then small {
+  display: block;
+  margin: 3px 0 0;
+  font: 16px system-ui;
+  color: #d3e6dc;
+}
+#then { margin-top: 12px; color: #d3e6dc; }
+.today button { min-height: 44px; font-size: 15px; border-radius: 24px; }
 .today button:focus-visible { outline-color: white; }
 #next-focus button { background: #fffefa; margin: 0; }
+#see-plan { display: inline-flex; align-items: center; gap: 8px; }
+#see-plan svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+#edit-goal { background: transparent; color: white; text-decoration: underline; text-underline-offset: 4px; }
+#plan-error { color: #ffe2cc; }
 .destinations {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -435,23 +459,6 @@ nav [aria-current]:focus-visible { outline-color: #123f39; }
   background: transparent;
   color: #35554b;
   font-weight: normal;
-}
-#first-step {
-  border-left: 3px solid #87ac92;
-  padding-left: 12px;
-}
-#goal-next:not(:empty) {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 20px;
-}
-#goal-next #first-step {
-  flex: 1 1 230px;
-  margin: 0;
-  font-size: clamp(18px, 2vw, 24px);
-  font-weight: 550;
 }
 @media (max-width: 1100px) {
   #schedule-first .fields {
@@ -1651,8 +1658,8 @@ body:has(#search-dialog[open]) { overflow: hidden; }
 }
 #search-workspace { color: #d6fa89; font-weight: 600; font-size: 13px; }
 #search-title { font: 28px Georgia, serif; margin: 3px 0 0; }
-#search-close { color: white; background: #305953; width: 44px; height: 44px; padding: 0; font-size: 26px; }
-#search-close:focus-visible { outline-color: white; }
+#search-close, #plan-close { color: white; background: #305953; width: 44px; height: 44px; padding: 0; font-size: 26px; }
+#search-close:focus-visible, #plan-close:focus-visible { outline-color: white; }
 #global-query { margin: 18px var(--edge) 0; min-height: 46px; }
 #global-status, #search-keys {
   padding: 12px var(--edge);
@@ -1984,8 +1991,8 @@ body:has(:is(#milestone-dialog, #goal-dialog)[open]) { overflow: hidden; }
   border-radius: 10px;
   padding: 12px;
 }
-#goal-summary { margin-top: 20px; }
-#goal-summary .guide-bar { gap: 8px 18px; }
+#cycle-summary, #goal-summary, #no-goal { margin-top: 20px; }
+#cycle-summary .guide-bar { gap: 8px 18px; }
 #cycle { font: 26px Georgia, serif; color: #173c36; }
 #life-vision {
   margin: 20px 0 12px;
@@ -1996,23 +2003,22 @@ body:has(:is(#milestone-dialog, #goal-dialog)[open]) { overflow: hidden; }
 #life-vision[hidden], #vision-field[hidden] { display: none; }
 #life-vision > div, #other-goals article > div:first-child { flex: 1 1 310px; min-width: 0; }
 #vision-copy { margin: 6px 0 0; font: 21px/1.35 Georgia, serif; white-space: pre-line; max-width: 65ch; }
-#primary-goal {
+#goal-work-summary {
   background: #eaf2e4;
   border-radius: 14px;
   border-left: 5px solid #35715b;
   padding: 18px 20px 10px;
 }
-#primary-goal h2 span { color: #49685c; font: 15px system-ui; white-space: nowrap; }
-#primary-goal > .guide-actions { gap: 4px 18px; }
+#goal-work-summary > .guide-actions { gap: 4px 18px; }
 #other-goals article { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 16px 4px; border-bottom: 1px solid #dfe4dc; }
 #other-goals h3 { font: normal 22px Georgia, serif; margin: 4px 0; }
 #other-goals p, #goal-status { color: #42655a; font-size: 15px; }
 #goal-status:not(:empty) { display: inline-block; margin: 12px 10px 0 0; }
-#goal-summary button, #goal-summary summary { min-height: 44px; }
-#goal-summary summary { padding: 12px 0; }
-#goal-summary .goal-links summary { font-size: 14px; font-weight: 500; }
-#goal-summary .goal-links button, #archived-goals button { display: block; max-width: 100%; text-align: left; }
-#goal-summary .choose-goal { font-size: 14px; padding: 10px 14px; }
+#cycle-summary button, #cycle-summary summary { min-height: 44px; }
+#cycle-summary summary { padding: 12px 0; }
+#cycle-summary .goal-links summary { font-size: 14px; font-weight: 500; }
+#cycle-summary .goal-links button, #archived-goals button { display: block; max-width: 100%; text-align: left; }
+#cycle-summary .choose-goal { font-size: 14px; padding: 10px 14px; }
 #goal-fields > label, #goal-work > label { display: block; font-size: 14px; font-weight: 600; margin-top: 12px; }
 #goal-fields label > input:not([type=checkbox]) { min-height: 44px; font: 16px system-ui; }
 #goal-save { background: #184a40; color: white; }
@@ -2029,14 +2035,93 @@ body:has(:is(#milestone-dialog, #goal-dialog)[open]) { overflow: hidden; }
 #schedule-first legend { padding: 0 6px; font-weight: 600; }
 #schedule-first > label { display: block; }
 #goal #goal-only { margin-inline: 10px; }
-#goal-summary :is(h2,h3) { scroll-margin-block: 12px; }
+#cycle-summary :is(h2,h3) { scroll-margin-block: 12px; }
 #goal-message:not(:empty) { color: #923514; margin-top: 12px; }
 #goal-anchor:empty { display: none; }
 #goal-anchor { color: #42655a; font-size: 14px; }
 #milestones { padding-top: 4px; }
 #milestones .milestone-head { margin-top: 12px; }
 @media (max-width: 520px) {
-  #life-vision, #primary-goal { padding: 16px 14px 8px; }
+  #life-vision, #goal-work-summary { padding: 16px 14px 8px; }
   #other-goals .guide-actions { gap: 8px; }
-  #goal-summary .choose-goal { padding-inline: 10px; }
+  #cycle-summary .choose-goal { padding-inline: 10px; }
+}
+
+/* Goal plan */
+body:has(#goal-plan[open]) { overflow: hidden; }
+#goal-plan {
+  --edge: clamp(16px, 3vw, 28px);
+  width: min(940px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+  color: #173c36;
+  overflow-wrap: anywhere;
+}
+#goal-plan::backdrop { background: #092d28a3; backdrop-filter: blur(4px); }
+#goal-plan .search-head { gap: 12px; align-items: flex-start; }
+#goal-plan .eyebrow { color: #d6fa89; margin: 0 0 4px; }
+#plan-objective { font: clamp(22px, 3vw, 30px)/1.18 Georgia, serif; margin: 0; }
+#plan-close { flex: none; }
+.plan-body { padding: 0 var(--edge) var(--edge); }
+#plan-scope, #plan-notice, #plan-empty, .plan-layout > div + div, #plan-days {
+  font-size: 14px;
+  color: #49635c;
+}
+#plan-notice:not(:empty), #plan-empty:not(:empty) {
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff1dc;
+}
+.plan-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: var(--edge); }
+.plan-layout > div + div { padding: 16px; background: #f3f6ed; border-radius: 14px; align-self: start; }
+.plan-layout h3 { font-size: 16px; color: #173c36; margin: 18px 0 6px; }
+#plan-jump-label { font-weight: 600; }
+#plan-jump { min-height: 44px; }
+.plan-layout #plan-range { font: 22px Georgia, serif; margin: 0; }
+.plan-controls, .plan-controls > div { display: flex; gap: 5px; align-items: center; }
+.plan-controls { justify-content: space-between; flex-wrap: wrap; margin-bottom: 10px; }
+.plan-layout button { padding: 8px 10px; min-width: 44px; min-height: 44px; font-size: 14px; }
+.plan-controls button { background: #edf2eb; }
+.plan-controls button[aria-label] { font: 24px/1 system-ui; }
+#plan-days > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid #e3e9e2;
+  padding: 5px 0;
+}
+#plan-days time { padding: 4px; border-radius: 10px; font-size: 13px; text-align: center; }
+#plan-days b { display: block; font-size: 14px; }
+#plan-days [aria-current] { background: #173c36; color: white; }
+#plan-days button, #plan-unscheduled button, #plan-elements button {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  background: white;
+  text-align: left;
+  padding-right: 28px;
+}
+#plan-days button { background: #e6f3e7; border-left: 4px solid #548365; }
+#plan-days button::after, #plan-unscheduled button::after, #plan-elements button::after {
+  content: "›";
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  font: 21px system-ui;
+}
+.plan-layout button span { display: block; font-size: 13px; font-weight: 500; color: #426055; }
+.plan-layout button:hover { box-shadow: inset 0 0 0 1px #43735f; }
+#plan-edit { background: #173c36; color: white; margin-top: 18px; width: 100%; }
+@media (max-width: 680px) {
+  .plan-layout { grid-template-columns: minmax(0, 1fr); }
+  #next small, #then small { font-size: 14px; }
+  .today-head { gap: 5px; }
+  .today time { font-size: 14px; }
+  #plan-days > div { grid-template-columns: 58px minmax(0, 1fr); }
 }
