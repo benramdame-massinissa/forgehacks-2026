@@ -454,15 +454,15 @@ nav [aria-current]:focus-visible { outline-color: #123f39; }
   font-weight: 550;
 }
 @media (max-width: 1100px) {
-  #onboarding .fields:last-of-type {
+  #schedule-first .fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 }
 
 @media (max-width: 540px) {
-  #onboarding .fields:last-of-type label:nth-child(-n+2) { grid-column: 1 / -1; }
-  #onboarding .fields:last-of-type { align-items: end; }
+  #schedule-first .fields label:nth-child(-n+2) { grid-column: 1 / -1; }
+  #schedule-first .fields { align-items: end; }
 }
 
 #focus-panel {
@@ -1311,7 +1311,7 @@ body:has(#book[open]) { overflow: hidden; }
 #save-guide, #saved-guide:not([hidden]) { display:block; margin-top: 16px; }
 #save-guide[hidden] { display:none; }
 #cycle { color:#49685c; margin: 4px 0; }
-#revision button { margin: 10px 6px 0 0; }
+
 @media(max-width: 760px) {
   #goal .fresh, .reading { --sun: 23px; --sky: #f9eedb; background-size: 100% 90px; background-repeat:no-repeat; background-position:bottom; background-color:#f9eedb; padding:18px 16px 76px; }
   #goal .fresh p, .reading > * { max-width:100%; }
@@ -1931,8 +1931,8 @@ body:has(#reminder-dialog[open]) { overflow: hidden; }
 #weekly-targets { padding-left: 20px; }
 #weekly-targets li { margin-bottom: 12px; }
 .planning .milestone-tag { background: #e6f4dd; overflow-wrap: anywhere; }
-body:has(#milestone-dialog[open]) { overflow: hidden; }
-#milestone-dialog {
+body:has(:is(#milestone-dialog, #goal-dialog)[open]) { overflow: hidden; }
+:is(#milestone-dialog, #goal-dialog) {
   width: min(580px, 94vw);
   max-width: none;
   max-height: 92dvh;
@@ -1944,17 +1944,17 @@ body:has(#milestone-dialog[open]) { overflow: hidden; }
   overflow-wrap: anywhere;
   scroll-padding-bottom: 100px;
 }
-#milestone-dialog::backdrop { background: #092d28a3; backdrop-filter: blur(4px); }
-#milestone-heading { font: 28px Georgia, serif; }
-#milestone-form h3 { font-size: 17px; margin: 18px 0 0; }
-#milestone-form > label { display: block; font-size: 14px; font-weight: 600; margin-top: 12px; }
-#milestone-form > label input { min-height: 44px; font: 16px system-ui; }
-#milestone-form fieldset { margin: 14px 0; border: 1px solid #ccd7d3; border-radius: 12px; min-width: 0; padding: 6px 10px; }
-#milestone-form small[hidden] { display: none; }
+:is(#milestone-dialog, #goal-dialog)::backdrop { background: #092d28a3; backdrop-filter: blur(4px); }
+:is(#milestone-heading, #goal-heading) { font: 28px Georgia, serif; }
+:is(#milestone-form, #revision) h3 { font-size: 17px; margin: 18px 0 0; }
+:is(#milestone-form, #revision) > label { display: block; font-size: 14px; font-weight: 600; margin-top: 12px; }
+:is(#milestone-form, #revision) > label input { min-height: 44px; font: 16px system-ui; }
+:is(#milestone-form, #revision) fieldset { margin: 14px 0; border: 1px solid #ccd7d3; border-radius: 12px; min-width: 0; padding: 6px 10px; }
+:is(#milestone-form, #revision) small[hidden] { display: none; }
 #para section .milestone-tag { padding: 2px 0; overflow-wrap: anywhere; }
-#milestone-form legend { font-size: 14px; font-weight: bold; }
-#milestone-form fieldset div { max-height: 160px; overflow-y: auto; }
-#milestone-form fieldset label:not([hidden]) {
+:is(#milestone-form, #revision) legend { font-size: 14px; font-weight: bold; }
+:is(#milestone-form, #revision) fieldset div { max-height: 160px; overflow-y: auto; }
+:is(#milestone-form, #revision) fieldset label:not([hidden]) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1962,15 +1962,81 @@ body:has(#milestone-dialog[open]) { overflow: hidden; }
   font-size: 14px;
   cursor: pointer;
 }
-#milestone-form fieldset input { flex: none; margin: 4px; }
-#milestone-form fieldset label:has(:checked) { background: #eff6e7; border-radius: 8px; }
+:is(#milestone-form, #revision) fieldset input { flex: none; margin: 4px; }
+:is(#milestone-form, #revision) fieldset label:has(:checked) { background: #eff6e7; border-radius: 8px; }
 .milestone-footer { position: sticky; bottom: 0; background: white; border-top: 1px solid #dae2dc; padding: 14px 0; }
-#milestone-error:not(:empty) { color: #923514; margin-bottom: 12px; }
+:is(#milestone-error, #goal-error):not(:empty) { color: #923514; margin-bottom: 12px; }
 .milestone-footer button { min-height: 44px; font-size: 14px; padding: 10px 12px; }
-#milestone-cancel, #milestone-delete { background: white; }
+#milestone-cancel, #milestone-delete, #cancel-edit { background: white; }
 #milestone-delete { margin-left: auto; color: #923514; }
 @media (max-width: 520px) {
   #milestone-list article { padding: 12px; gap: 6px; }
   .milestone-footer .guide-actions { gap: 4px; }
   .milestone-footer button { padding-inline: 8px; }
+}
+
+/* The vision frames the whole cycle. Keep the priority and its actions together. */
+#goal textarea, #vision {
+  resize: vertical;
+  font: 16px/1.45 system-ui;
+  color: #173c36;
+  border: 1px solid #ccd7d3;
+  border-radius: 10px;
+  padding: 12px;
+}
+#goal-summary { margin-top: 20px; }
+#goal-summary .guide-bar { gap: 8px 18px; }
+#cycle { font: 26px Georgia, serif; color: #173c36; }
+#life-vision {
+  margin: 20px 0 12px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #f8edda, #f8e6c6);
+}
+#life-vision[hidden], #vision-field[hidden] { display: none; }
+#life-vision > div, #other-goals article > div:first-child { flex: 1 1 310px; min-width: 0; }
+#vision-copy { margin: 6px 0 0; font: 21px/1.35 Georgia, serif; white-space: pre-line; max-width: 65ch; }
+#primary-goal {
+  background: #eaf2e4;
+  border-radius: 14px;
+  border-left: 5px solid #35715b;
+  padding: 18px 20px 10px;
+}
+#primary-goal h2 span { color: #49685c; font: 15px system-ui; white-space: nowrap; }
+#primary-goal > .guide-actions { gap: 4px 18px; }
+#other-goals article { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 16px 4px; border-bottom: 1px solid #dfe4dc; }
+#other-goals h3 { font: normal 22px Georgia, serif; margin: 4px 0; }
+#other-goals p, #goal-status { color: #42655a; font-size: 15px; }
+#goal-status:not(:empty) { display: inline-block; margin: 12px 10px 0 0; }
+#goal-summary button, #goal-summary summary { min-height: 44px; }
+#goal-summary summary { padding: 12px 0; }
+#goal-summary .goal-links summary { font-size: 14px; font-weight: 500; }
+#goal-summary .goal-links button, #archived-goals button { display: block; max-width: 100%; text-align: left; }
+#goal-summary .choose-goal { font-size: 14px; padding: 10px 14px; }
+#goal-fields > label, #goal-work > label { display: block; font-size: 14px; font-weight: 600; margin-top: 12px; }
+#goal-fields label > input:not([type=checkbox]) { min-height: 44px; font: 16px system-ui; }
+#goal-save { background: #184a40; color: white; }
+#goal-work { margin: 14px 0; }
+#goal-work summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+#schedule-first {
+  min-width: 0;
+  margin: 20px 0 10px;
+  padding: 14px;
+  border: 1px solid #d5dfd1;
+  background: #f3f6ed;
+  border-radius: 12px;
+}
+#schedule-first legend { padding: 0 6px; font-weight: 600; }
+#schedule-first > label { display: block; }
+#goal #goal-only { margin-inline: 10px; }
+#goal-summary :is(h2,h3) { scroll-margin-block: 12px; }
+#goal-message:not(:empty) { color: #923514; margin-top: 12px; }
+#goal-anchor:empty { display: none; }
+#goal-anchor { color: #42655a; font-size: 14px; }
+#milestones { padding-top: 4px; }
+#milestones .milestone-head { margin-top: 12px; }
+@media (max-width: 520px) {
+  #life-vision, #primary-goal { padding: 16px 14px 8px; }
+  #other-goals .guide-actions { gap: 8px; }
+  #goal-summary .choose-goal { padding-inline: 10px; }
 }

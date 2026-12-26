@@ -1,4 +1,4 @@
-import { checkMilestones } from "./milestones.js";
+import { checkGoals } from "./goals.js";
 import { checkReminders, reconcileReminders } from "./reminders.js";
 import { checkFamilies } from "./subtasks.js";
 import { tagIndex } from "./tags.js";
@@ -21,7 +21,7 @@ export function save(state, storage = localStorage) {
   tagIndex(state);
   checkFamilies(state);
   checkReminders(state);
-  checkMilestones(state);
+  checkGoals(state);
   storage.setItem(key, JSON.stringify(state));
   return state;
 }
@@ -36,7 +36,7 @@ export function load(storage = localStorage, initialize = true) {
       state.elements = structuredClone(elements);
       if (initialize && !inDemo) save(state, storage);
     }
-    checkMilestones(state);
+    checkGoals(state);
     // Upgrade focus lazily so rejected actions never need a migration write.
     return { ...state, focus: normalizeFocus(state.focus) };
   }
@@ -68,7 +68,7 @@ export function updatePlanner(change, storage = localStorage) {
   tagIndex(state);
   checkFamilies(state);
   checkReminders(state);
-  checkMilestones(state);
+  checkGoals(state);
   const next = reconcileReminders(state, change(state));
   if (readCurrent(storage) !== raw) throw Error("Planner changed. Try again.");
   if (next !== state) save(next, storage);

@@ -1,8 +1,10 @@
+import { goals } from "./goals.js";
 import { exportFile, importFile, maxBytes, parseWorkspace } from "./backup.js";
 import { inDemo, readCurrent, replaceCurrent, VerificationError } from "./storage.js";
 import { day } from "./domain.js";
 
 function counts(data) {
+  const allGoals = goals(data);
   return {
     "PARA elements": data.elements.length,
     "Notes": data.notes?.length ?? 0,
@@ -15,8 +17,10 @@ function counts(data) {
     "Calendar blocks": data.blocks.length,
     "Focus sessions": data.focus?.sessions.length ?? 0,
     "Active timers": Number(!!data.focus?.active),
-    "Goals": Number(!!data.goal),
-    "Milestones": data.goal?.milestones?.length ?? 0,
+    "Cycle vision": Number(!!data.cycle?.vision),
+    "Goals": allGoals.length,
+    "Archived goals": allGoals.filter(g => g.archived).length,
+    "Milestones": allGoals.reduce((n, g) => n + (g.milestones?.length ?? 0), 0),
     "Field guides": Number(!!data.guide),
   };
 }
@@ -39,7 +43,7 @@ export function backupPanel($, refresh) {
       const json = exportFile(previous ? snapshot.before : readCurrent(), workspace);
       const link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-      link.download = "sophia-" + workspace + (previous ? "-previous-" : "-") + day() + ".json";
+      link.download = "sophia-" + workspace + (previous ? "-previous-" : "-") + day() + "-" + crypto.randomUUID().slice(0, 8) + ".json";
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 30000);
       error.textContent = "";
@@ -67,7 +71,7 @@ export function backupPanel($, refresh) {
     const rows = $("backup-rows");
     rows.replaceChildren();
     for (const [label, count] of Object.entries(current)) {
-      if (!count && !incoming[label] && ["Milestones", "Reminders", "Subtasks included", "Archived families"].includes(label)) continue;
+      if (!count && !incoming[label] && ["Cycle vision", "Archived goals", "Milestones", "Reminders", "Subtasks included", "Archived families"].includes(label)) continue;
       const row = rows.insertRow();
       const heading = document.createElement("th");
       heading.scope = "row";

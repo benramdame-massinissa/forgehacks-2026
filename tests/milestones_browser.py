@@ -54,6 +54,7 @@ def exercise(browser, width):
     old.pop("focus")
     p.evaluate("s => localStorage['sophia.v1'] = JSON.stringify(s)", old)
     p.reload()
+    act("#milestones > summary")
     act("#milestone-add")
     expect(p.locator("#milestone-title")).to_be_focused()
     p.fill("#milestone-title", "Test")
@@ -111,6 +112,7 @@ def exercise(browser, width):
     p.reload()
     expect(undo).to_be_hidden()
     expect(status).to_have_text("1 of 2 complete")
+    act("#milestones > summary")
     act(toggle)
     act(first + "summary")
     act(first + "details button:first-of-type")
@@ -203,6 +205,7 @@ def exercise(browser, width):
     act("#backup-cancel")
     assert raw() == saved
     expect(undo).to_be_hidden()
+    act("#milestones > summary")
     act(edit)
     p.once("dialog", lambda d: d.dismiss())
     act("#milestone-delete")
@@ -219,6 +222,7 @@ def exercise(browser, width):
     act("#backup-confirm")
     act("#backup-cancel")
     assert raw() == saved
+    act("#milestones > summary")
     act(edit)
     p.fill("#milestone-title", "Obsolete title")
     other = state()
@@ -251,6 +255,7 @@ def exercise(browser, width):
     with p.expect_navigation():
         act("#switch-workspace")
     expect(status).to_have_text("1 of 3 complete")
+    act("#milestones > summary")
     act(toggle)
     expect(status).to_have_text("0 of 3 complete")
     assert raw() == personal_copy

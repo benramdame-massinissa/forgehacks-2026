@@ -8,9 +8,20 @@ Each approved action creates one linked task and reserves time for it. Focus rec
 
 **Hackathon scope.** The PARA method, the “second brain” concept and Massi and Jabran’s early product ideas all predate the hackathon. The initial commit (`5c30606`) contained only a README describing the project. During the hackathon, the team implemented the planner and its tests in this repository across US-1 through US-18. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
 
+## A 12-week cycle with several goals · US-32
+
+On **Home**, describe the life you want to build in **My vision**. For example, “I want time to run with friends while I build a design practice.” Choose a measurable first priority such as “Publish three case studies” and optionally name its life area. **Save goal only** starts the cycle without scheduling anything. To reserve time for a first action too, fill in the scheduling fields and choose **Confirm**.
+
+- Use **Add goal** for another outcome, such as “Run 5 km in under 30 minutes.” All goals share the same 84 local calendar days. Adding a goal, editing a vision or switching priorities keeps the original deadline, even after the cycle ends.
+- Choose **Make primary** on the goal you want to prioritize. The previous goal keeps its first action, links and optional milestones. To archive the primary goal, choose another priority first. **Archive** keeps all work intact. Undo the change before another edit or reload, or use **Archived goals** to restore it later.
+- **Edit goal** or **Edit** opens the outcome and life area. Expand **Link existing work** to select saved tasks, subtasks, individual repeat occurrences or PARA elements. Each selection is independent. A goal's original scheduled first action stays linked. A PARA link adds no tasks. Opening the linked counts takes you to the individual items. The counts reflect actual task completion, including archived links. No action here changes a task, calendar reservation, reminder or Focus history.
+- **Primary goal milestones** is optional. Make a different goal primary to manage its milestones. The weekly milestone list follows the primary goal.
+
+The existing `sophia.v1` and `sophia.demo.v1` workspaces keep separate cycles. The `goal` slot is always the primary. A legacy single goal uses its first action ID for stable identity. Its dates and links stay intact, with no cycle migration write on read. The optional `cycle` record stores the shared dates, vision and `otherGoals`, including archived goals. Backup previews count all goals and their milestones. Older v1 files still import, and exports have distinct filenames. Review the replacement and download a copy before importing. Rollback is available until the next edit, reload or workspace switch. Use one editing tab at a time.
+
 ## Goal milestones · US-30
 
-On **Home**, confirm your 12-week goal and choose **Add milestone**. Give the step a title and a due date. Use **Find work** to select saved tasks, subtasks or PARA elements. Each selection is independent. A PARA link adds no tasks automatically. Open a milestone’s counts to jump to the linked work in Todo or P.A.R.A. Fresh Demo workspaces include three examples.
+On **Home**, expand **Primary goal milestones** and choose **Add milestone**. Give the step a title and a due date. Use **Find work** to select saved tasks, subtasks or PARA elements. Each selection is independent. A PARA link adds no tasks automatically. Open a milestone’s counts to jump to the linked work in Todo or P.A.R.A. Fresh Demo workspaces include three examples.
 
 - **Dates** follow the device’s local calendar. The goal starts 84 calendar days before its saved deadline. Before the start, Home shows the start date. Days 1–7 are week 1, and days 78–84 are week 12. The next date is the deadline and shows **Due today**. Later dates show **Cycle ended**. Milestones can be due from the start through the deadline, inclusive. You can still record late completion.
 - **Progress** counts explicitly completed milestones. With none saved, Home says **No milestones yet**. A task counts once per milestone, including a subtask or a specific repeat occurrence. Later occurrences start without the link. Archived tasks and elements stay in the totals and are identified separately. Restore them to add new links. Completing work never changes milestone status automatically.
@@ -173,7 +184,7 @@ For another run, use a new profile. Repeating an approved suggestion from the sa
 
 ## Try it
 
-Home brings together the local date, next scheduled action, 12-week goal and focus reviews. **Quick capture** resumes the capture field or edited proposal in Todo. It sends nothing and creates nothing. The three shortcuts show unfinished tasks, today’s scheduled blocks and active PARA elements. The Calendar shortcut returns to today. The four top links (Home, Todo, Calendar and P.A.R.A) stay visible and remember the selected calendar day. Use the links or browser Back and Forward to switch sections. Guided capture drafts and proposal edits stay in memory while navigating. Leaving Tasks closes the quick editor. Reload keeps saved data and the selected section, and discards unvalidated drafts.
+Home brings together the local date, next scheduled action, 12-week cycle and focus reviews. **Quick capture** resumes the capture field or edited proposal in Todo. It sends nothing and creates nothing. The three shortcuts show unfinished tasks, today’s scheduled blocks and active PARA elements. The Calendar shortcut returns to today. The four top links (Home, Todo, Calendar and P.A.R.A) stay visible and remember the selected calendar day. Use the links or browser Back and Forward to switch sections. Guided capture drafts and proposal edits stay in memory while navigating. Leaving Tasks closes the quick editor. Reload keeps saved data and the selected section, and discards unvalidated drafts.
 
 **Calendar** shows scheduled blocks in local time. Choose Month, Week (Monday–Sunday) or Day. Use the arrows, Today or the date picker to move around. The PARA filter includes historical links. Browsing, changing views and filtering stay in memory. Period totals reflect the filter, while conflict checks always include all blocks.
 
@@ -280,8 +291,8 @@ Run `node --test` for US-1 regression and mocked HTTP tests. For browser tests i
 ### First visit (US-5)
 
 For a demo, open Home in a fresh browser profile so your existing planner stays intact.
-The example tasks are part of normal planner initialization. Enter a 12-week goal and
-choose a first action. Adjust the suggested opening if needed. Confirm saves the goal
+The example tasks are part of normal planner initialization. Enter a primary goal and
+choose **Save goal only**, or add a first action within the cycle. Adjust the suggested opening if needed. Confirm saves the goal
 and one scheduled task locally in a single write. No proposal service is contacted.
 The target date is 84 local calendar days from confirmation. Check the task in Tasks
 to clear its Home highlight while keeping the goal.
@@ -298,7 +309,7 @@ The guide adds a local `sophia.v1.guide` record only on opt-in. The selected les
 
 **Save guide to PARA** previews the destination. Confirm to create the **Sophia guide** Resource and seven editable notes once in this browser. Normal notebook and archive rules apply. Edits, deletions and archiving are respected. Saving cannot be repeated to recreate missing notes.
 
-**Edit goal → Confirm update** changes only the wording. Home calculates the cycle week and days left from the original 84-day deadline in local calendar days. There is no estimate of work completed. Legacy goals without an end date have no countdown. **Plan next action** opens Todo and **Review week** opens the local focus journal. Weekly commitments are ordinary tasks you choose yourself.
+**Edit goal → Confirm update** saves the wording, life area and selected links. Home calculates the cycle week and days left from the original 84-day deadline in local calendar days. There is no estimate of work completed. Legacy goals without an end date have no countdown. **Plan next action** opens Todo and **Review week** opens the local focus journal. Weekly commitments are ordinary tasks you choose yourself.
 
 ## US-18 · File a saved note
 

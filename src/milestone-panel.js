@@ -24,14 +24,9 @@ function status(m, today) {
   return m.due < today ? "Overdue" : m.due === today ? "Due today" : "Open";
 }
 
-export function milestonePanel($, read, commit, reveal) {
-  const panel = $("milestones"), list = $("milestone-list"), add = $("milestone-add");
-  const dialog = $("milestone-dialog"), form = $("milestone-form"), error = $("milestone-error");
-  const title = $("milestone-title"), due = $("milestone-due"), search = $("milestone-search");
-  const tasks = $("milestone-tasks"), elements = $("milestone-elements");
-  const message = $("milestone-status"), undo = $("milestone-undo");
-  const review = $("weekly-milestones"), targets = $("weekly-targets");
-  let draft, receipt, rendered, renderedDay;
+export function workPicker($, prefix) {
+  const search = $(prefix + "-search");
+  const tasks = $(prefix + "-tasks"), elements = $(prefix + "-elements");
 
   function selected(box) {
     return [...box.querySelectorAll("input:checked")].map(input => input.value);
@@ -47,7 +42,7 @@ export function milestonePanel($, read, commit, reveal) {
       }
       box.lastElementChild.hidden = !!visible;
       const task = box === tasks;
-      $(task ? "milestone-task-count" : "milestone-element-count").textContent =
+      $(prefix + (task ? "-task-count" : "-element-count")).textContent =
         (task ? "Tasks" : "PARA elements") + " · " + selected(box).length + " selected";
     }
   }
@@ -73,25 +68,46 @@ export function milestonePanel($, read, commit, reveal) {
     if (event.key === "Enter") event.preventDefault();
   };
 
+  function populate(state, m) {
+    const tree = taskTree(state);
+    search.value = "";
+    choices(tasks, state.tasks.filter(t => t.id !== m?.firstTaskId), m?.taskIds, tree.archived, t =>
+      tree.title(t) + (t.done ? " · Done" : "") + (t.deadline ? " · " + format(t.deadline) : ""));
+    choices(elements, state.elements, m?.elementIds, archivedElement, e =>
+      e.name + " · " + (archivedElement(e) ? "Archived" : e.group));
+    refreshChoices();
+  }
+  return {
+    populate,
+    selection: () => ({ taskIds: selected(tasks), elementIds: selected(elements) }),
+    clear() { tasks.replaceChildren(); elements.replaceChildren(); },
+  };
+}
+
+export function milestonePanel($, read, commit, reveal) {
+  const panel = $("milestones"), list = $("milestone-list"), add = $("milestone-add");
+  const dialog = $("milestone-dialog"), form = $("milestone-form"), error = $("milestone-error");
+  const title = $("milestone-title"), due = $("milestone-due");
+  const picker = workPicker($, "milestone");
+  const message = $("milestone-status"), undo = $("milestone-undo");
+  const review = $("weekly-milestones"), targets = $("weekly-targets");
+  let draft, receipt, rendered, renderedDay;
+
   function open(m) {
-    const state = read(), tree = taskTree(state);
+    const state = read();
     const { start, end } = goalWindow(state.goal.endDate);
     draft = { id: m?.id, expected: JSON.stringify(state) };
     $("milestone-heading").textContent = m ? "Edit milestone" : "Add milestone";
     $("milestone-delete").hidden = !m;
     $("milestone-save").disabled = $("milestone-delete").disabled = false;
-    error.textContent = search.value = "";
+    error.textContent = "";
     title.value = m?.title ?? "";
     due.min = start;
     due.max = end;
     const today = day();
     due.value = m?.due ?? (today < start ? start : today > end ? end : today);
     $("milestone-range").textContent = "Goal dates · " + format(start) + " – " + format(end);
-    choices(tasks, state.tasks, m?.taskIds, tree.archived, t =>
-      tree.title(t) + (t.done ? " · Done" : "") + (t.deadline ? " · " + format(t.deadline) : ""));
-    choices(elements, state.elements, m?.elementIds, archivedElement, e =>
-      e.name + " · " + (archivedElement(e) ? "Archived" : e.group));
-    refreshChoices();
+    picker.populate(state, m);
     dialog.showModal();
     dialog.scrollTop = 0;
     title.focus();
@@ -101,8 +117,7 @@ export function milestonePanel($, read, commit, reveal) {
   dialog.onclose = () => {
     if (dialog.open) return;
     draft = null;
-    tasks.replaceChildren();
-    elements.replaceChildren();
+    picker.clear();
   };
   window.addEventListener("hashchange", () => dialog.close());
 
@@ -122,7 +137,7 @@ export function milestonePanel($, read, commit, reveal) {
     event.preventDefault();
     if (!dialog.open || !draft) return;
     const id = draft.id ?? crypto.randomUUID();
-    const values = { title: title.value, due: due.value, taskIds: selected(tasks), elementIds: selected(elements) };
+    const values = { title: title.value, due: due.value, ...picker.selection() };
     save(() => (draft.id ? editMilestone : addMilestone)(read(), id, values), id);
   };
 
@@ -145,6 +160,7 @@ export function milestonePanel($, read, commit, reveal) {
   function reset() {
     dialog.close();
     changedElsewhere();
+    panel.open = false;
     list.replaceChildren();
     targets.replaceChildren();
   }
@@ -220,6 +236,7 @@ export function milestonePanel($, read, commit, reveal) {
     panel.hidden = review.hidden = !goalWindow(state.goal?.endDate);
     if (panel.hidden) return;
     const { rows, completed, tree } = milestoneProgress(state);
+    review.hidden = !rows.length;
     const summary = rows.length ? completed + " of " + rows.length + " complete" : "No milestones yet";
     $("milestone-progress").textContent = summary;
     const expanded = new Set([...list.querySelectorAll("details[open]")].map(d => d.closest("article").dataset.id));
