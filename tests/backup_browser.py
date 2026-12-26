@@ -40,7 +40,9 @@ def exercise(browser, width):
         else:
             expect(p.locator("#backup-title")).to_be_focused()
             expect(p.locator("#backup-review")).to_be_visible()
-            expect(p.locator("#backup-rows tr")).to_have_count(11)
+            expect(p.locator("#backup-rows tr")).to_have_count(14)
+            for label in ["Cycle vision", "Subtasks included", "Reminders"]:
+                expect(p.locator("#backup-rows")).to_contain_text(label)
             expect(p.locator("#backup-rows")).to_contain_text("Milestones")
 
     def shot(stage):
@@ -194,9 +196,9 @@ def exercise(browser, width):
         act("#backup-confirm")
         act("#backup-cancel")
         p.click('nav a[href="#/tasks"]')
-        p.fill("#task-search", "Record the library steps")
-        p.click('[data-id="steps"] input')
-        p.click('[data-id="steps"] input')
+        p.fill("#task-search", "Solve two conditional probability cards")
+        p.click('[data-id="cards"] input')
+        p.click('[data-id="cards"] input')
         assert raw(demo) == sample
         act("#backup-open")
         act("#backup-rollback")

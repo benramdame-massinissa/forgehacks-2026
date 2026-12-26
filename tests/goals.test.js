@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { addGoal, archiveGoal, choosePrimary, editGoal, goalId, goals, linkedTasks, setVision, workLabels } from "../src/goals.js";
 import { cycle } from "../src/milestones.js";
 import { confirmGoal, day, setArchived, startFocus, toggle } from "../src/domain.js";
-import { demoPlanner } from "../src/demo.js";
+import { legacyDemo } from "./fixtures/legacy-demo.js";
 import { exportFile, importFile } from "../src/backup.js";
 import { load, save, updatePlanner, starterPlanner, replaceCurrent } from "../src/storage.js";
 
 const start = new Date(2028, 1, 28, 23, 55);
 const draft = { objective: " Swim 500 m ", area: " Health ", taskIds: [], elementIds: [] };
-const legacy = () => demoPlanner(start);
+const legacy = () => legacyDemo(start);
 const sample = () => addGoal(legacy(), "swim", { ...draft, taskIds: ["mix"], elementIds: ["atlas"] });
 function store(raw) {
   return { getItem: () => raw, setItem: (_, next) => { raw = next; } };
