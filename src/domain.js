@@ -322,6 +322,7 @@ export function confirmGoal(state, objective, proposal, id, now = new Date()) {
     throw Error("Choose an active PARA element.");
   const scheduled = validate(state, proposal, id);
   const { date, start } = proposal.slot;
+  if (date > day(now, 84)) throw Error("Choose a first action within the 12-week cycle.");
   if (day(new Date(date + "T12:00")) !== date || date < day(now) ||
       (date === day(now) && start <= now.getHours() * 60 + now.getMinutes()))
     throw Error("Choose a future date and time.");

@@ -37,3 +37,4 @@ python3 tests/subtasks_browser.py
 python3 tests/reminders_browser.py
 python3 tests/milestones_browser.py
 python3 tests/reminder_multitab_browser.py
+python3 tests/goals_browser.py

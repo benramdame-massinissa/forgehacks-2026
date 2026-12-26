@@ -1,4 +1,4 @@
-import { checkMilestones } from "./milestones.js";
+import { checkGoals } from "./goals.js";
 import { checkReminders } from "./reminders.js";
 import { checkFamilies } from "./subtasks.js";
 import { tagIndex } from "./tags.js";
@@ -77,7 +77,7 @@ function checkFocus(focus, tasks) {
 }
 
 export function validateWorkspace(data) {
-  fields(data, "workspace", ["reminders", "tags", "elements", "tasks", "notes", "blocks", "focus", "onboarding", "goal", "guide"]);
+  fields(data, "workspace", ["reminders", "tags", "elements", "tasks", "notes", "blocks", "focus", "onboarding", "goal", "cycle", "guide"]);
   const { elements, notes = [], tasks, blocks, focus, goal, guide, onboarding } = data;
   check([elements, notes, tasks, blocks].every(Array.isArray), "Expected lists of PARA elements, tasks, notes and blocks.");
   const owners = new Map(), sources = new Map(), work = new Map(), blockIds = new Map();
@@ -133,12 +133,7 @@ export function validateWorkspace(data) {
       "Overlapping Calendar blocks.");
   });
   if ("focus" in data) checkFocus(focus, work);
-  if ("goal" in data) {
-    fields(goal, "goal", ["objective", "firstTaskId", "endDate", "milestones"]);
-    check(text(goal.objective) && validDeadline(goal.endDate) && work.has(goal.firstTaskId) && !work.get(goal.firstTaskId).parentId,
-      "Invalid goal, end date or first task link.");
-  }
-  checkMilestones(data);
+  checkGoals(data, true);
   if ("onboarding" in data)
     check(onboarding === (goal ? "confirmed" : "dismissed"), "Invalid onboarding status or missing goal.");
   if ("guide" in data) {

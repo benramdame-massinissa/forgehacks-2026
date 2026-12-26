@@ -1,4 +1,4 @@
-import { milestoneLinks } from "./milestones.js";
+import { workLabels } from "./goals.js";
 import { archiveFamily, progressLabel, taskTree } from "./subtasks.js";
 import { filterControls, matchesFilters } from "./filters.js";
 import { fold, tagIndex, tagNames } from "./tags.js";
@@ -300,7 +300,7 @@ export function taskWorkspace(read, commit, startButton) {
     if (panel.childElementCount) item.append(panel);
   }
 
-  function row(task, block, element, names, tree, milestones) {
+  function row(task, block, element, names, tree, labels) {
     const item = node("div", "row", "");
     item.dataset.id = task.id;
     const check = document.createElement("input");
@@ -338,7 +338,7 @@ export function taskWorkspace(read, commit, startButton) {
     const when = block ? (block.date === today ? "Today" : format(block.date)) + " · " + clock(block.start) : "Unscheduled";
     meta.append(node("span", "when", when), node("span", "length", task.duration + " min"), category);
     const flags = badges(task, block?.date, today);
-    for (const title of milestones ?? []) flags.append(node("span", "milestone-tag", "Milestone · " + title));
+    for (const title of labels ?? []) flags.append(node("span", "milestone-tag", title));
     const heading = node("span", "task-heading", "");
     if (task.parentId) {
       const root = tree.root(task);
@@ -378,7 +378,7 @@ export function taskWorkspace(read, commit, startButton) {
     const elements = new Map(state.elements.filter(Boolean).map(e => [e.id, e]));
     const query = fold(search.value);
     const index = tagIndex(state), tree = taskTree(state);
-    const goals = milestoneLinks(state, "taskIds");
+    const goals = workLabels(state, "taskIds");
     const selected = filters.read();
     filter.classList.toggle("filtered", !!filter.value);
     const active = !!query || !!filter.value || !!Object.keys(selected).length;

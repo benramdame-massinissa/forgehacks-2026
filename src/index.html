@@ -169,6 +169,36 @@
       <button id="series-undo" hidden>Undo completion</button>
       <button id="series-dismiss" aria-label="Dismiss recurrence message">×</button>
     </div>
+    <dialog id="goal-dialog" aria-labelledby="goal-heading">
+      <form id="revision" autocomplete="off">
+        <h2 id="goal-heading"></h2>
+        <small id="goal-range"></small>
+        <label id="vision-field">What kind of life are you building?
+          <textarea id="vision" rows="4" maxlength="600" placeholder="I want a week with room for creative work, friends and time outdoors."></textarea>
+        </label>
+        <div id="goal-fields">
+          <label>What will you achieve?
+            <input id="revised" placeholder="Run 5 km without stopping" required>
+          </label>
+          <label>Life area (optional)<input id="goal-area" maxlength="60" placeholder="Health"></label>
+          <p id="goal-anchor"></p>
+          <details id="goal-work">
+            <summary>Link existing work (optional)</summary>
+            <small>Choose tasks and PARA elements separately. Linking leaves dates and schedules untouched.</small>
+            <label>Find work<input type="search" id="goal-search" placeholder="Task or PARA name"></label>
+            <fieldset><legend id="goal-task-count"></legend><div id="goal-tasks"></div></fieldset>
+            <fieldset><legend id="goal-element-count"></legend><div id="goal-elements"></div></fieldset>
+          </details>
+        </div>
+        <div class="milestone-footer">
+          <div role="alert" id="goal-error"></div>
+          <div class="guide-actions">
+            <button id="goal-save">Save goal</button>
+            <button class="quiet" type="button" id="cancel-edit">Cancel</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
     <dialog id="milestone-dialog" aria-labelledby="milestone-heading">
       <form id="milestone-form" autocomplete="off">
         <h2 id="milestone-heading"></h2>
@@ -266,45 +296,67 @@
         <div id="setup">
         <form id="onboarding" hidden autocomplete="off">
           <span class="eyebrow">Your next 12 weeks</span>
-          <h2>What would make you proud?</h2>
-          <small>Choose a result you can see. Then name the smallest step you can take this week.</small>
+          <h2>What kind of life are you building?</h2>
+          <label>My vision (optional)
+            <textarea id="first-vision" rows="2" maxlength="600" placeholder="I want to grow as a designer and still have energy to run with friends."></textarea>
+          </label>
+          <h3>Choose your first priority</h3>
+          <small>Start with one measurable result. You can add goals in other areas and change your priority anytime.</small>
           <div class="fields">
-            <label>What will you achieve?<input id="objective" required placeholder="Finish my portfolio" /></label>
+            <label>What will you achieve?<input id="objective" required placeholder="Publish three case studies" /></label>
+            <label>Life area (optional)<input id="first-area" maxlength="60" placeholder="Creative work"></label>
+          </div>
+          <fieldset id="schedule-first">
+            <legend>Schedule a first action (optional)</legend>
             <label>First action<input id="first-action" required placeholder="Choose three projects" /></label>
-          </div>
-          <div class="fields">
-            <label>PARA element<select id="first-element" required></select></label>
-            <label>Minutes<input id="first-duration" type="number" min="5" max="180" value="25" required /></label>
-            <label>Date<input id="first-date" type="date" required /></label>
-            <label>Start (08:00–20:00)<input id="first-start" type="time" required /></label>
-          </div>
-          <small id="element-note"></small>
-          <small>Confirm to save your goal and schedule one task in this time block.</small>
+            <div class="fields">
+              <label>PARA element<select id="first-element" required></select></label>
+              <label>Minutes<input id="first-duration" type="number" min="5" max="180" value="25" required /></label>
+              <label>Date<input id="first-date" type="date" required /></label>
+              <label>Start (08:00–20:00)<input id="first-start" type="time" required /></label>
+            </div>
+            <small id="element-note"></small>
+          </fieldset>
+          <small>Confirm to save your primary goal and reserve this time, or save just the goal.</small>
           <button>Confirm</button>
+          <button type="button" class="quiet" id="goal-only">Save goal only</button>
           <button id="skip" type="button">Skip for now</button>
           <button id="opening" type="button" hidden></button>
         </form>
         <a id="reopen" href="#/home" hidden>Set your 12-week goal</a>
         </div>
         <div id="goal-summary" hidden>
-          <span class="eyebrow">12-week goal</span>
-          <h2></h2>
-          <p id="cycle"></p>
-          <div class="guide-actions">
-            <button id="edit-goal" class="quiet">Edit goal</button>
-            <a href="#/tasks">Plan next action</a>
-            <button id="review-week" class="quiet">Review week</button>
+          <div class="guide-bar">
+            <div>
+              <span class="eyebrow">My 12-week cycle</span>
+              <p id="cycle"></p>
+              <small id="cycle-dates"></small>
+            </div>
+            <button id="goal-add" aria-haspopup="dialog">＋ Add goal</button>
           </div>
-          <form id="revision" hidden>
-            <label>Revised outcome<input required id="revised"></label>
-            <small>Only the wording changes. Your deadline, tasks and history stay the same.</small>
-            <button>Confirm update</button>
-            <button class="quiet" type="button" id="cancel-edit">Cancel</button>
-          </form>
-          <p id="first-step"></p>
-          <div id="first-focus"></div>
+          <div id="life-vision" class="guide-bar">
+            <div><span class="eyebrow">My vision</span><p id="vision-copy"></p></div>
+            <button id="edit-vision" class="quiet" aria-haspopup="dialog">Edit vision</button>
+          </div>
+          <div id="primary-goal">
+            <span class="eyebrow" id="primary-area">Primary goal</span>
+            <h2 tabindex="-1"></h2>
+            <div id="primary-links"></div>
+            <div class="guide-actions">
+              <button id="edit-goal" class="quiet" aria-haspopup="dialog">Edit goal</button>
+              <a href="#/tasks">Plan next action</a>
+              <button id="review-week" class="quiet">Review week</button>
+            </div>
+            <p id="first-step"></p>
+            <div id="first-focus"></div>
+          </div>
+          <div id="other-goals"></div>
+          <details id="archived-goals" hidden><summary></summary><div></div></details>
+          <div role="status" id="goal-status"></div>
+          <button id="goal-undo" class="quiet" hidden>Undo archive</button>
         </div>
-        <div id="milestones" hidden>
+        <details id="milestones" hidden>
+          <summary>Primary goal milestones (optional)</summary>
           <div class="milestone-head">
             <div>
               <h3>Milestones</h3>
@@ -315,7 +367,7 @@
           <div id="milestone-status" role="status"></div>
           <button id="milestone-undo" class="quiet" hidden>Undo completion</button>
           <div id="milestone-list"></div>
-        </div>
+        </details>
         <div role="alert" id="goal-message"></div>
       </div>
 
@@ -329,7 +381,7 @@
           <p id="weekly-total"></p>
           <ul id="weekly-days"></ul>
           <div id="weekly-milestones" hidden>
-            <h3>Goal milestones</h3>
+            <h3>Primary goal milestones</h3>
             <p id="weekly-progress"></p>
             <ul id="weekly-targets"></ul>
           </div>

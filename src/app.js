@@ -1,12 +1,13 @@
 import { milestonePanel } from "./milestone-panel.js";
-import { milestoneLinks } from "./milestones.js";
+import { goalPanel } from "./goal-panel.js";
+import { addGoal, setVision, workLabels } from "./goals.js";
 import { reminderPanel } from "./reminder-panel.js";
 import { reconcileReminders } from "./reminders.js";
 import { taskTree } from "./subtasks.js";
 import { searchPanel } from "./search-panel.js";
 import { backupPanel } from "./backup-panel.js";
 import { dayPanel } from "./day-panel.js";
-import { lessons, guideChange, dailyLesson, cycle, reviseGoal, saveGuide, resourceId } from "./guide.js";
+import { lessons, guideChange, dailyLesson, cycle, saveGuide, resourceId } from "./guide.js";
 import { notebook } from "./notebook.js";
 import { planningPanel } from "./replan-panel.js";
 import { updatePlanner } from "./storage.js";
@@ -210,25 +211,6 @@ function commit(change, date, feedback = message, expected) {
 
 const nameForTask = (t, tree = taskTree(state)) => tree.title(t) + (t.example ? " · Example" : "");
 
-let originalGoal;
-$("edit-goal").onclick = () => {
-  originalGoal = state.goal;
-  $("revised").value = originalGoal.objective;
-  $("revision").hidden = false;
-  $("edit-goal").hidden = true;
-  $("revised").focus();
-};
-$("cancel-edit").onclick = () => {
-  $("revision").hidden = true;
-  $("edit-goal").hidden = false;
-  $("goal-message").textContent = "";
-  $("edit-goal").focus();
-};
-$("revision").onsubmit = event => {
-  event.preventDefault();
-  if (commit(() => reviseGoal(state, $("revised").value, originalGoal), null, $("goal-message")))
-    $("cancel-edit").click();
-};
 $("review-week").onclick = () => {
   $("weekly-review").open = true;
   $("weekly-review").querySelector("summary").focus();
@@ -359,11 +341,19 @@ function renderGoal() {
     populateElements();
     suggestFirst();
   }
-  if (confirmed) {
-    const { objective, endDate } = state.goal;
-    $("goal-summary").querySelector("h2").textContent = objective + (endDate ? " · By " + endDate : "");
-  }
+  cyclePanel.render();
 }
+
+$("goal-only").onclick = () => {
+  const objective = $("objective").value, vision = $("first-vision").value;
+  if (!objective.trim()) {
+    $("goal-message").textContent = "Enter a measurable goal.";
+    return $("objective").focus();
+  }
+  if (commit(() => addGoal(state, crypto.randomUUID(), {
+    objective, vision, area: $("first-area").value, taskIds: [], elementIds: [],
+  }), null, $("goal-message"), JSON.stringify(state))) $("edit-goal").focus();
+};
 
 $("first-element").onchange = () => { $("element-note").textContent = ""; };
 $("first-duration").oninput = suggestFirst;
@@ -390,7 +380,12 @@ $("onboarding").onsubmit = (event) => {
   };
   $("opening").hidden = true;
   const saved = commit(() => {
-    return confirmGoal(state, $("objective").value, proposal, crypto.randomUUID());
+    const next = confirmGoal(state, $("objective").value, proposal, crypto.randomUUID());
+    const vision = $("first-vision").value.trim();
+    const area = $("first-area").value.trim();
+    if (!vision && !area) return next;
+    const updated = setVision(next, vision);
+    return { ...updated, goal: { ...updated.goal, area } };
   }, proposal.slot.date, $("goal-message"));
   if (!saved && !$("onboarding").hidden) {
     populateElements(proposal.elementId, true);
@@ -497,13 +492,15 @@ const workspace = taskWorkspace(() => state, commit, startButton);
 const calendar = calendarWorkspace(() => state, workspace.open, applyUpdate);
 
 const reminders = reminderPanel($, applyUpdate);
-const milestones = milestonePanel($, () => state, commit, (type, row) => {
+function revealWork(type, row) {
   if (type === "para" && !editor.hidden) {
     visitSection("para");
     return spotlight($("edit-name"));
   }
   reveal({ type, row }, readCurrent());
-});
+}
+const milestones = milestonePanel($, () => state, commit, revealWork);
+const cyclePanel = goalPanel($, () => state, commit, revealWork);
 
 function render() {
   reminders.refresh();
@@ -550,7 +547,7 @@ function renderSnapshot() {
   const combined = first && next && first.id === next.taskId;
   const status = next?.ongoing ? "In progress" : "Next action";
   // Show a goal action once, before any following block.
-  const destination = $(combined ? "goal-next" : "goal-summary");
+  const destination = $(combined ? "goal-next" : "primary-goal");
   if ($("first-step").parentElement !== destination)
     destination.append($("first-step"), $("first-focus"));
   $("first-step").hidden = !first;
@@ -712,7 +709,7 @@ function renderCatalog() {
   const expanded = new Set(Array.from($("para").querySelectorAll("details[open]"),
     (details) => details.dataset.element));
   const links = new Map(), tree = taskTree(state);
-  const goals = milestoneLinks(state, "elementIds");
+  const goals = workLabels(state, "elementIds");
   for (const task of state.tasks) {
     if (!links.has(task.elementId)) links.set(task.elementId, []);
     links.get(task.elementId).push(task);
@@ -752,7 +749,7 @@ function renderCatalog() {
       for (const title of goals.get(element.id) ?? []) {
         const link = document.createElement("small");
         link.className = "milestone-tag";
-        link.textContent = "Milestone · " + title;
+        link.textContent = title;
         name.append(link);
       }
       const tasks = links.get(element.id) ?? [];
@@ -793,6 +790,7 @@ window.addEventListener("storage", (event) => {
   if (event.key !== key && event.key !== null) return;
   invalidateBackup();
   milestones.changedElsewhere();
+  cyclePanel.reset();
   try {
     state = load(localStorage, false);
     render();
@@ -1017,8 +1015,8 @@ const invalidateBackup = backupPanel($, saved => {
   clearDayPlan();
   $("cancel").click();
   $("raw").value = "";
-  $("revision").hidden = true;
-  $("edit-goal").hidden = false;
+  $("goal-dialog").close();
+  cyclePanel.reset();
   reopened = false;
   $("onboarding").reset();
   $("onboarding").hidden = true;
