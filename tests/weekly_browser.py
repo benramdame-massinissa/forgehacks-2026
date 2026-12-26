@@ -7,7 +7,7 @@ def exercise(browser, width):
     page.set_default_timeout(5000)
     page.clock.install(time="2026-07-06T06:58:00Z")
     page.clock.pause_at("2026-07-06T06:59:00Z")
-    page.goto("http://127.0.0.1:8080/#/home")
+    page.goto("http://127.0.0.1:8080/#/review")
     state = page.evaluate("JSON.parse(localStorage['sophia.v1'])")
     session = dict(id="one", taskId="a", plannedMinutes=25, outcome="completed",
                    startedAt="2026-07-06T06:57:55.000Z", endedAt="2026-07-06T06:59:00.000Z",

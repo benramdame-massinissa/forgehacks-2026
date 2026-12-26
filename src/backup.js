@@ -76,8 +76,8 @@ function checkFocus(focus, tasks) {
     "Invalid Focus time, outcome or duration.");
 }
 
-export function validateWorkspace(data) {
-  fields(data, "workspace", ["reminders", "tags", "elements", "tasks", "notes", "blocks", "focus", "onboarding", "goal", "cycle", "guide"]);
+export function validateWorkspace(data, { localReview = false } = {}) {
+  fields(data, "workspace", ["reviews", "reminders", "tags", "elements", "tasks", "notes", "blocks", "focus", "onboarding", "goal", "cycle", "guide"]);
   const { elements, notes = [], tasks, blocks, focus, goal, guide, onboarding } = data;
   check([elements, notes, tasks, blocks].every(Array.isArray), "Expected lists of PARA elements, tasks, notes and blocks.");
   const owners = new Map(), sources = new Map(), work = new Map(), blockIds = new Map();
@@ -132,8 +132,27 @@ export function validateWorkspace(data) {
     check(prev?.date !== b.date || prev.start + work.get(prev.taskId).duration <= b.start,
       "Overlapping Calendar blocks.");
   });
+  if ("reviews" in data) {
+    check(Array.isArray(data.reviews), "Invalid review history.");
+    for (const review of data.reviews) {
+      fields(review, "review", ["kind", "date", "items"]);
+      check(["day", "week", "month"].includes(review.kind) && validDeadline(review.date) &&
+        Array.isArray(review.items), "Invalid review date or type.");
+      // Receipts describe historical choices. A note can subsequently be deleted.
+      for (const item of review.items) {
+        fields(item, "review item", ["text", "taskId", "noteId", "revision"]);
+        const id = v => typeof v === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(v);
+        check(text(item.text) && (!("taskId" in item) || id(item.taskId)) &&
+          ("noteId" in item || "revision" in item ? review.kind === "week" &&
+            !("taskId" in item) && id(item.noteId) && timestamp(item.revision) : true),
+        "Invalid review item.");
+      }
+    }
+  }
   if ("focus" in data) checkFocus(focus, work);
-  checkGoals(data, true);
+  // Legacy local goals may have no deadline. Keep the stricter file contract
+  // on both export and import without inventing a date during a review.
+  checkGoals(data, !(localReview && goal && !("endDate" in goal)));
   if ("onboarding" in data)
     check(onboarding === (goal ? "confirmed" : "dismissed"), "Invalid onboarding status or missing goal.");
   if ("guide" in data) {

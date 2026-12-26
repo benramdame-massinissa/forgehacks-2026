@@ -8,6 +8,23 @@ Each approved action creates one linked task and reserves time for it. Focus rec
 
 **Hackathon scope.** The PARA method, the “second brain” concept and Massi and Jabran’s early product ideas all predate the hackathon. The initial commit (`5c30606`) contained only a README describing the project. During the hackathon, the team implemented the planner and its tests in this repository across US-1 through US-18. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
 
+## Review · US-35
+
+Open **Review** in the top navigation. Each ritual uses this workspace’s saved records and the local calendar. Today’s Focus history and the Monday–Sunday summary sit below the rituals. **Review week** on Home and the Field Guide’s final lesson still open the weekly Focus facts and primary milestones.
+
+- **Plan the day** shows today’s bookings and all open tasks in active PARA elements. Choose up to three priorities. Unscheduled work gets a proposed opening between 08:00 and 20:00 when it fits. Edit a start or leave it blank. A booking on another day stays there unless you enter a replacement time. Existing bookings and other proposed times count toward conflicts. The dated result links to Todo and current Calendar reservations.
+- **Weekly review** begins with the unsubmitted Todo Capture in this tab. Open it in Todo, leave it alone or confirm discarding the text and any edited proposal. Discard takes effect immediately and cannot be undone. Reloading closes unvalidated Capture text. Look back over the 14 days through yesterday for follow-ups, then ahead through today and the next 13 days for preparation. Marking a booking adds a reference in the result. It creates no tasks.
+- **Sort loose notes** uses active notebook notes with no linked tasks, prior filing or confirmed decision on this revision. It excludes Someday / Maybe. Choose a PARA destination, keep a note where it is or leave it for later. **Next card** stays in the stack. **Continue** leaves the remaining cards alone. Then choose from work due or booked next Monday through Sunday and all unscheduled open tasks in active notebooks. Keep a task as planned, set a deadline next week or defer its deadline past that week. Calendar blocks stay put. Deadline reminders follow the new dates. Edit recurring or active Focus tasks in Todo.
+- **Monthly light** shows active goals, Projects and Areas. Choose at most one finished Project without open tasks to archive. Restore it later from PARA. To stage ideas, create a Resource named **Someday / Maybe** in PARA and save notes there. Promote a note by moving it into an existing active Project or leave it in place. Choose which active goal Home should show, or skip to keep the current one.
+
+**Skip step** clears that step’s choices. **Back** lets you revise them. **Pause & save draft** saves the current step and selections separately for this tab and workspace. Resume after reloading on the same local day before changing the workspace. Date or workspace changes require a fresh review. Drafts are excluded from exports and cleared on replacement or Demo reset.
+
+**Preview** shows the proposed result. **Confirm & save** rechecks the workspace, date and times, then saves the entire batch and one dated receipt together. **Undo review** on the result restores the preceding workspace if still unchanged. Use one editing tab at a time. Browser storage has no cross-tab lock. Saved reviews are part of the optional v1 `reviews` history and travel with export, import and rollback. Receipt wording stays as saved. As before, an older local goal with no deadline can stay in use but cannot be exported. Links open surviving work at its current location.
+
+**Short Demo walkthrough.** On a fresh student sample, choose **Weekly review**. Continue past the empty Capture, mark the library tour for follow-up and the probability trees for preparation. File **Library printing** in Probability and Statistics. Defer the office hours deadline, preview the choices and confirm. The library tour predates the goal cycle. Monthly light can archive Library orientation and promote the revision circle idea. Older sample workspaces keep their own records unless you choose **Reload sample**.
+
+Run `TZ=America/New_York node --test tests/rituals.test.js` and, with the local server running, `python3 tests/rituals_browser.py`. The latter times automated interaction from the loaded Review page to the saved weekly result, excluding setup, reading and narration. Set `RITUAL_SHOTS` to a private folder outside the repository to keep synthetic screenshots.
+
 ## Your primary goal and its plan · US-33
 
 **Home** puts your chosen result and deadline at the top. For example, “Get 16/20 on the Probability and Statistics exam.” Choose **Set a primary goal** to get started. **Make primary** changes the outcome shown on Home without moving any work.
@@ -107,7 +124,7 @@ Choose **Search** in the header or press **Alt+K** (also Ctrl/Cmd+K). Search loo
 
 Use **↑** and **↓** to move, **Enter** to open or **Esc** to return. You can also tap a result. Each group initially shows up to five results and its total. Exact titles come first, then title prefixes, other title matches and finally details or note text. Ties follow saved order. Narrow your query or choose **Show all** to see more. Opening a result reveals its Todo row, notebook page, PARA card or dated Calendar entry, clearing filters as needed. Searching and opening results do not save anything. If the workspace changes, type again to refresh.
 
-Choose **＋ Capture** or press **Alt+C** from Home, Todo, Calendar or P.A.R.A. This opens guided capture in Todo. A fresh quick capture uses **Offline demo · Rules only**. Existing text and edited proposals resume in place. Enter a thought, choose **Propose**, review or edit the action, element and time, then choose **Validate** to save. Opening capture never submits a request. The shortcuts leave text fields and open dialogs alone. Finish a PARA edit before opening another element or note.
+Choose **＋ Capture** or press **Alt+C** from Home, Calendar, Todo, P.A.R.A or Review. This opens guided capture in Todo. A fresh quick capture uses **Offline demo · Rules only**. Existing text and edited proposals resume in place. Enter a thought, choose **Propose**, review or edit the action, element and time, then choose **Validate** to save. Opening capture never submits a request. The shortcuts leave text fields and open dialogs alone. Finish a PARA edit before opening another element or note.
 
 Run `node --test tests/search.test.js` and, with the local server running, `python3 tests/search_browser.py`. Set `SEARCH_SHOTS` to an output directory for synthetic screenshots. The Chromium test covers 1280, 768 and 375 px. At 1280 px it extends the legacy Demo fixture after one validated capture to 509 tasks, 255 notes, 55 elements and 307 blocks, checks the data with the backup validator, and reloads. It measures opening the dialog separately. After one warm-up pass it repeats five searches five times, reporting the median and nearest-rank p95 from input dispatch through synchronous layout with `performance.now()`. This excludes typing, painting and startup. Results depend on the machine and load.
 
@@ -161,7 +178,7 @@ Maya is a fictional student. Her primary goal is **Get 16/20 on the Probability 
 
 1. Choose **See the plan** on Home. Open a timed session in Calendar or the unscheduled office hours task in Todo. Use **Jump to a scheduled day** to see later practice and the exam.
 2. Under **Linked P.A.R.A**, open **Practice questions** and its note. Try both cards, then check the worked answers. Return to Home and choose **Start focus session**. Completing the cards moves the answer check from **Then** to the next action.
-3. Try **Plan my day** in Todo, check the two local reminders or look at the unplanned **Library printing** note in **Everyday spending**. Home shows the cycle vision, all four goals, milestones and Focus reviews.
+3. Try **Plan my day** in Todo, check the two local reminders or look at the unplanned **Library printing** note in **Everyday spending**. Home shows the cycle vision, all four goals and milestones. Open Review for Focus history.
 
 Dates are set on first opening or confirmed **Reload sample**. The example cycle starts with a completed 25-minute session at 08:00 local time. If you open before 08:25, that session is at 17:00 the previous day and belongs to that day’s review. From 17:00 on, the cards and answer check move to tomorrow morning. Reopening keeps the saved dates and edits, including older demos.
 
@@ -196,7 +213,7 @@ Keep these references for the ecology thesis.
 3. **Filing · 25 seconds.** Choose **File note**. “Sophia suggests Reading list. I decide where the note lives.” Show **Confirm move**, then **Undo move** before closing the receipt. Choose **Close**. The note is back in Classes.
 4. **Plan · 30 seconds.** Choose **Plan from note → Preview offline**. “The bullet becomes a proposed action. I can still edit it.” Point out the scheduled day, start and 30 minutes. Choose **Approve** once, then **Close** and **← PARA** to leave both dialogs.
 5. **Verify · 20 seconds.** In **Todo**, find **Review the North Sea field guide**. Open **Calendar** and select the proposed day in the date picker if needed. Show the matching agenda entry. Late in the day the next opening may be tomorrow.
-6. **Focus and review · 25 seconds.** Return to **Todo** and start **Focus** on that action (triangle on phones). End the demonstration session with **Completed — mark task done**. On **Home**, show **Today's focus review** and expand **This week’s focus review**. “The log records actual elapsed time. The 30 minutes were the plan.”
+6. **Focus and review · 25 seconds.** Return to **Todo** and start **Focus** on that action (triangle on phones). End the demonstration session with **Completed — mark task done**. In **Review**, show **Today's focus review** and expand **This week’s focus review**. “The log records actual elapsed time. The 30 minutes were the plan.”
 
 For another run, use a new profile. Repeating an approved suggestion from the same note revision is suppressed. Keep the bullet on its own line. If you miss the undo receipt, open the moved note in Reading list and file it back to Classes manually.
 
@@ -204,7 +221,7 @@ For another run, use a new profile. Repeating an approved suggestion from the sa
 
 ## Try it
 
-Home brings together the local date, primary goal, calendar, 12-week cycle and focus reviews. **Quick capture** resumes the capture field or edited proposal in Todo. It sends nothing and creates nothing. The Calendar, Todo and P.A.R.A shortcuts show today’s scheduled blocks, unfinished tasks and active PARA elements. The Calendar shortcut returns to today. The four top links (Home, Todo, Calendar and P.A.R.A) stay visible and remember the selected calendar day. Use the links or browser Back and Forward to switch sections. Guided capture drafts and proposal edits stay in memory while navigating. Leaving Tasks closes the quick editor. Reload keeps saved data and the selected section, and discards unvalidated drafts.
+Home brings together the local date, primary goal, calendar and 12-week cycle. **Quick capture** resumes the capture field or edited proposal in Todo. It sends nothing and creates nothing. The Calendar, Todo and P.A.R.A shortcuts show today’s scheduled blocks, unfinished tasks and active PARA elements. The Calendar shortcut returns to today. The five top links (Home, Calendar, Todo, P.A.R.A and Review) stay visible and remember the selected calendar day. Use the links or browser Back and Forward to switch sections. Guided capture drafts and proposal edits stay in memory while navigating. Leaving Tasks closes the quick editor. Reload keeps saved data and the selected section, and discards unvalidated drafts.
 
 **Calendar** shows scheduled blocks in local time. Choose Month, Week (Monday–Sunday) or Day. Use the arrows, Today or the date picker to move around. The PARA filter includes historical links. Browsing, changing views and filtering stay in memory. Period totals reflect the filter, while conflict checks always include all blocks.
 
@@ -290,9 +307,9 @@ Proposing saves nothing. Validate reloads the latest localStorage state and chec
 
 ## Focus
 
-**Today’s focus review** on Home lists sessions by local end date, newest first. It shows current task titles, outcomes, actual elapsed time and local end times. Totals include all three outcomes and exclude active focus. This read-only view refreshes on finish, each minute and when the page becomes visible.
+**Today’s focus review** in Review lists sessions by local end date, newest first. It shows current task titles, outcomes, actual elapsed time and local end times. Totals include all three outcomes and exclude active focus. This read-only view refreshes on finish, each minute and when the page becomes visible.
 
-**This week’s focus review** expands on Home to show Monday through Sunday, including empty days. Each day and the week show completed, deferred and abandoned counts plus actual focus time to the second. Sessions count on their local end date. The view refreshes with today’s review and stores nothing.
+**This week’s focus review** expands in Review to show Monday through Sunday, including empty days. Each day and the week show completed, deferred and abandoned counts plus actual focus time to the second. Sessions count on their local end date. The view refreshes with today’s review and stores nothing.
 
 Choose **Start focus session** on Home or **Focus** beside a pending task in Todo. Return to Home to see elapsed and planned time. Reloading keeps the start time. When the planned time ends, the timer shows the overrun until you choose an outcome. **Completed — mark task done** also checks off the task. **Deferred** and **Abandoned** leave the plan unchanged. All three keep scheduled blocks intact.
 
@@ -329,7 +346,7 @@ The guide adds a local `sophia.v1.guide` record only on opt-in. The selected les
 
 **Save guide to PARA** previews the destination. Confirm to create the **Sophia guide** Resource and seven editable notes once in this browser. Normal notebook and archive rules apply. Edits, deletions and archiving are respected. Saving cannot be repeated to recreate missing notes.
 
-**Edit goal → Confirm update** saves the wording, life area and selected links. Home calculates the cycle week and days left from the original 84-day deadline in local calendar days. There is no estimate of work completed. Legacy goals without an end date have no countdown. **Plan next action** opens Todo and **Review week** opens the local focus journal. Weekly commitments are ordinary tasks you choose yourself.
+**Edit goal → Confirm update** saves the wording, life area and selected links. Home calculates the cycle week and days left from the original 84-day deadline in local calendar days. There is no estimate of work completed. Legacy goals without an end date have no countdown. **Plan next action** opens Todo and **Review week** opens the weekly Focus summary in Review. Weekly commitments are ordinary tasks you choose yourself.
 
 ## US-18 · File a saved note
 

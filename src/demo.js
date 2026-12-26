@@ -22,23 +22,25 @@ export function demoPlanner(now = new Date()) {
     { id: "running", group: "Areas", name: "Running with friends" },
     { id: "money", group: "Areas", name: "Everyday spending" },
     { id: "practice", group: "Resources", name: "Practice questions" },
+    { id: "orientation", group: "Projects", name: "Library orientation" },
+    { id: "maybe", group: "Resources", name: "Someday / Maybe" },
     { id: "survey", group: "Projects", name: "Commute survey", archived: true },
   ];
   const tags = [{ id: "exam", name: "Exam prep" }, { id: "errands", name: "Errands" }];
   const tasks = [], notes = [], blocks = [];
 
-  function note(elementId, id, title, body, actions = []) {
+  function note(elementId, id, title, body, actions = [], createdAt = timestamp) {
     const lines = [body];
     const tagsForNote = ["stats", "economics", "practice"].includes(elementId) ? { tagIds: ["exam"] } : {};
-    for (const [taskId, action, duration, priority, due] of actions) {
+    for (const [taskId, action, duration, priority, due, done = false] of actions) {
       lines.push("- " + action);
       tasks.push({
-        ...tagsForNote, id: taskId, elementId, action, duration, priority, deadline: date(due), done: false, example: true,
-        sourceNoteId: id, sourceRevision: timestamp, sourceAction: action.toLowerCase(),
+        ...tagsForNote, id: taskId, elementId, action, duration, priority, deadline: date(due), done, example: true,
+        sourceNoteId: id, sourceRevision: createdAt, sourceAction: action.toLowerCase(),
       });
     }
     notes.push({ ...tagsForNote, id, elementId, title, body: lines.join("\n"),
-      createdAt: timestamp, updatedAt: timestamp });
+      createdAt, updatedAt: createdAt });
   }
 
   note("stats", "conditional", "Which group goes in the denominator?",
@@ -86,6 +88,12 @@ export function demoPlanner(now = new Date()) {
     ]);
   note("survey", "sampling", "Sampling lesson from last term",
     "Polling at the bike racks misses people who never cycle. Next time, draw a sample from the class list before asking about transport.");
+  note("maybe", "tutor", "Host a revision circle",
+    "Invite two classmates to swap exam questions and take turns explaining the solutions.");
+  note("orientation", "visit", "Library tour",
+    "The quiet floor has study desks. The ground floor has printers.", [
+      ["tour", "Take the library tour", 30, "low", 0, true],
+    ], new Date(date(-4) + "T12:00").getTime());
   // A loose capture to sort at the weekly check-in. No approved task yet.
   note("money", "capture", "Library printing",
     "Can I print practice papers on campus for less than at the copy shop?\n\n- Check the library printing allowance");
@@ -100,6 +108,7 @@ export function demoPlanner(now = new Date()) {
   function book(taskId, offset, start) {
     blocks.push({ taskId, date: date(offset), start: minutes(start) });
   }
+  book("tour", -3, "11:00");
   book("outline", firstDay, outlineTime);
   // Keep the first two open sessions in order even for late-night openings.
   const hour = [10, 14, 17].find(h => h * 60 > minute);

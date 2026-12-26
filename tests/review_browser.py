@@ -7,7 +7,7 @@ def exercise(browser, width):
     page.set_default_timeout(5000)
     page.clock.install(time="2026-07-01T07:59:00Z")
     page.clock.pause_at("2026-07-01T08:00:00Z")
-    page.goto("http://127.0.0.1:8080/#/home")
+    page.goto("http://127.0.0.1:8080/#/review")
     total = page.locator("#focus-total")
     rows = page.locator("#focus-history li")
     empty = "No focus sessions finished today yet."

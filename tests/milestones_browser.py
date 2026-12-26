@@ -173,6 +173,7 @@ def exercise(browser, width):
     expect(weekly.locator("button, input, a")).to_have_count(0)
     expect(weekly.locator("li")).to_have_count(2)
     shot("review", "#weekly-review")
+    act('nav a[href="#/home"]')
     assert saved == raw()
     # Local Sunday to Monday boundary, followed by the spring clock change.
     for instant, expected in [
