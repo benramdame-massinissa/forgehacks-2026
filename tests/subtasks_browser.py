@@ -200,6 +200,9 @@ def exercise(browser, width):
         act("#back-focus")
         act(f'[data-outcome="{outcome}"]')
         act(todo)
+        # Progress can match in the hidden Todo section before hashchange.
+        # Wait for navigation to finish before sending Space to the next task.
+        expect(p.locator("#tasks h1")).to_be_focused()
         progress(int(outcome == "completed"))
     assert [s["taskId"] for s in state()["focus"]["sessions"]] == [first, first]
     if width == 375:
