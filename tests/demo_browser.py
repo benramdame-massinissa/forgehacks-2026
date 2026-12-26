@@ -26,6 +26,9 @@ def exercise(browser, width):
         with p.expect_navigation():
             p.press("#switch-workspace", "Enter")
         expect(p.locator("#workspace-name")).to_have_text(name + " workspace")
+        # Personal is also the static HTML label. Wait for app.js to bind the
+        # controls and select Home before a second keyboard switch.
+        expect(p.locator('nav a[href="#/home"]')).to_have_attribute("aria-current", "page")
         assert raw("sophia.v1") == personal
 
     assert raw() is None
@@ -106,6 +109,8 @@ def exercise(browser, width):
         p.once("dialog", lambda d: d.accept())
         with p.expect_navigation():
             p.click("#" + button)
+        expect(p.locator("#workspace-name")).to_have_text("Demo workspace")
+        expect(p.locator('nav a[href="#/home"]')).to_have_attribute("aria-current", "page")
         assert raw("sophia.v1") == personal
         if button == "empty-demo":
             assert not any(json.loads(raw())[k] for k in ["tasks", "notes", "blocks", "elements"])
