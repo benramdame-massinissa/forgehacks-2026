@@ -27,7 +27,9 @@ def exercise(browser, width):
 
     check("Home", False)
     initial = stored()
-    expect(page.locator("nav a svg")).to_have_count(4)
+    expect(page.locator("nav a svg")).to_have_count(5)
+    go("Review")
+    go("Home")
     for route, label, count in [
         ("tasks", "Tasks", "2 open tasks"),
         ("calendar", "Calendar", "2 blocks today"),

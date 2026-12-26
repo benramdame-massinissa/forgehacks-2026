@@ -108,7 +108,7 @@ function calendar(input) {
   return { now, state };
 }
 
-const files = new Set(["/index.html", "/style.css", "/app.js", "/goals.js", "/goal-panel.js", "/goal-plan.js", "/milestones.js", "/milestone-panel.js", "/reminders.js", "/reminder-panel.js", "/reminder-alerts.js", "/tags.js", "/tag-panel.js", "/filters.js", "/search.js", "/search-panel.js", "/backup.js", "/backup-panel.js", "/guide.js", "/domain.js",
+const files = new Set(["/index.html", "/style.css", "/app.js", "/rituals.js", "/ritual-panel.js", "/goals.js", "/goal-panel.js", "/goal-plan.js", "/milestones.js", "/milestone-panel.js", "/reminders.js", "/reminder-panel.js", "/reminder-alerts.js", "/tags.js", "/tag-panel.js", "/filters.js", "/search.js", "/search-panel.js", "/backup.js", "/backup-panel.js", "/guide.js", "/domain.js",
   "/proposal.js", "/server-proposal.js", "/storage.js", "/demo.js", "/day-plan.js", "/day-panel.js", "/tasks.js", "/subtasks.js", "/replan.js", "/replan-panel.js", "/calendar.js", "/adjust.js", "/notes.js", "/notebook.js", "/note-plan.js", "/plan-panel.js", "/filing.js", "/filing-panel.js"]);
 
 export function planner(options) {

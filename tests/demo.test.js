@@ -47,7 +47,10 @@ for (const date of ["2026-03-08", "2026-12-31", "2028-02-29", "2028-11-05"]) {
       for (const offset of [0, 1]) assert.ok(schedule(state, day(now, offset)).length);
       for (const block of blocks) {
         const task = tasks.find(t => t.id === block.taskId);
-        assert.ok(block.date >= cycle.startDate && block.date <= task.deadline);
+        if (task.id === "tour") {
+          assert.equal(block.date, day(now, -3));
+          assert.ok(task.done && new Date(task.sourceRevision) <= new Date(block.date + "T11:00"));
+        } else assert.ok(block.date >= cycle.startDate && block.date <= task.deadline);
         assert.ok(fits(schedule(state, block.date, task.id), block.start, task.duration));
         if (task.id.endsWith("-exam")) {
           assert.ok(block.date >= day(now, 70));

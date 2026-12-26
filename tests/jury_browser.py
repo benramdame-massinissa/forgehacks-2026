@@ -64,7 +64,7 @@ def exercise(browser, width):
     go("tasks")
     row.locator(".start-task").click()
     p.click('[data-outcome="completed"]')
-    go("home")
+    go("review")
     expect(p.locator("#focus-history")).to_contain_text(action)
     p.click("#weekly-review summary")
     assert read()["focus"]["sessions"][-1]["taskId"] == task["id"]

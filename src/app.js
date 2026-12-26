@@ -1,3 +1,4 @@
+import { ritualPanel } from "./ritual-panel.js";
 import { milestonePanel } from "./milestone-panel.js";
 import { goalPlanPanel } from "./goal-plan.js";
 import { goalPanel } from "./goal-panel.js";
@@ -66,6 +67,7 @@ if (inDemo) {
     if (!confirm(action + "? This discards demo edits only. Personal data stays unchanged.")) return;
     try {
       localStorage.setItem(demoKey, JSON.stringify(build()));
+      rituals.reset();
       restart();
     } catch {
       $("workspace-error").textContent = "Cannot reset demo. Check browser storage.";
@@ -213,6 +215,8 @@ function commit(change, date, feedback = message, expected) {
 const nameForTask = (t, tree = taskTree(state)) => tree.title(t) + (t.example ? " · Example" : "");
 
 $("review-week").onclick = () => {
+  visitSection("review");
+  $("focus-review").hidden = false;
   $("weekly-review").open = true;
   $("weekly-review").querySelector("summary").focus();
 };
@@ -779,6 +783,7 @@ render();
 window.addEventListener("storage", (event) => {
   if (event.key !== key && event.key !== null) return;
   refreshPlanner();
+  if (!$("rituals").hidden) rituals.enter();
 });
 
 function refreshPlanner() {
@@ -795,7 +800,9 @@ function refreshPlanner() {
   }
 }
 
+const rituals = ritualPanel($, revealWork, quickCapture, refreshPlanner);
 const sections = new Map([
+  ["#/review", $("rituals")],
   ["#/home", $("home")],
   ["#/tasks", $("tasks")],
   ["#/calendar", $("day")],
@@ -809,6 +816,7 @@ function navigate(focus) {
   }
   const route = sections.has(location.hash) ? location.hash : "#/home";
   for (const [hash, section] of sections) section.hidden = hash !== route;
+  if (route === "#/review") rituals.enter();
   if (route === "#/calendar") calendar.render();
   for (const link of document.querySelectorAll("nav a")) {
     if (link.hash === route) link.setAttribute("aria-current", "page");
@@ -873,6 +881,7 @@ function refreshAtMinute() {
   setTimeout(() => {
     workspace.refreshDay();
     calendar.tick();
+    rituals.tick();
     renderSnapshot();
     renderFocusReview();
     refreshAtMinute();
@@ -884,6 +893,7 @@ document.addEventListener("visibilitychange", () => {
     updateTimer();
     workspace.refreshDay();
     calendar.tick();
+    rituals.tick();
     renderSnapshot();
     renderFocusReview();
   }
@@ -1008,6 +1018,7 @@ const invalidateBackup = backupPanel($, saved => {
   $("replan").open = false;
   $("replan-receipt").hidden = true;
   clearDayPlan();
+  rituals.reset();
   $("cancel").click();
   $("raw").value = "";
   $("goal-dialog").close();

@@ -156,7 +156,7 @@ nav svg, .destinations svg {
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-nav a:hover { background: #e4e9dc; }
+nav a:not([aria-current]):hover { background: #e4e9dc; }
 nav [aria-current] { color: white; background: #123f39; }
 nav [aria-current] svg { color: #d6fa89; }
 nav [aria-current]:focus-visible { outline-color: #123f39; }
@@ -260,15 +260,11 @@ nav [aria-current]:focus-visible { outline-color: #123f39; }
   border-width: 1.5px 1.5px 0 0;
   transform: rotate(45deg);
 }
-#home #goal, #home #focus-review {
+#home #goal {
   padding: clamp(18px, 2.4vw, 30px);
   margin: 0;
   background: #fffefa;
-  border-radius: 18px 18px 0 0;
-}
-#home #focus-review {
-  border-radius: 0 0 18px 18px;
-  border-top: 1px solid #dfe4dc;
+  border-radius: 18px;
 }
 #home h2 { font: normal 26px Georgia, serif; }
 #home label { font-size: 14px; font-weight: 550; }
@@ -2124,4 +2120,132 @@ body:has(#goal-plan[open]) { overflow: hidden; }
   .today-head { gap: 5px; }
   .today time { font-size: 14px; }
   #plan-days > div { grid-template-columns: 58px minmax(0, 1fr); }
+}
+
+/* Review follows the same paper, deep green and serif palette as Home. */
+#rituals { overflow-wrap: anywhere; }
+#ritual-body { scroll-margin-top: 12px; }
+@media (min-width: 951px) { html:has(#rituals:not([hidden])) { scroll-padding-top: 142px; } }
+html:has(#rituals:not([hidden])) { scroll-padding-bottom: 90px; }
+.ritual-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.ritual-tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-height: 286px;
+  padding: clamp(20px, 2.4vw, 32px);
+  border-radius: 22px;
+  font-weight: 450;
+}
+.ritual-tile.day { background: #e4f3bc; }
+.ritual-tile.week { background: #123f39; color: white; }
+.ritual-tile.month { background: #e2e8f4; color: #233e61; }
+.ritual-tile::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -56px;
+  bottom: -96px;
+  width: 215px;
+  height: 215px;
+  opacity: .42;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 11px, currentColor 12px 13px);
+}
+.ritual-tile.day::after { background: #f2b549; right: -26px; bottom: -128px; }
+.ritual-tile.month::after { background: transparent; box-shadow: inset 39px -12px #899dcc; }
+.ritual-tile strong { font: 32px/1.1 Georgia, serif; margin: 22px 0 12px; }
+.ritual-tile span:first-child, .ritual-date { font-size: 14px; font-weight: 600; }
+.ritual-tile b { margin-top: auto; padding-top: 26px; }
+.ritual-tile:hover b { text-decoration: underline; }
+#rituals button:focus-visible, #rituals summary:focus-visible { outline: 3px solid #3475a5; outline-offset: 3px; }
+#rituals h2 { font: normal clamp(26px, 3vw, 36px)/1.2 Georgia, serif; }
+#rituals h3 { margin: 24px 0 10px; font-size: 20px; }
+.ritual-history, #focus-review { padding: clamp(18px, 3vw, 32px); margin-top: 20px; background: #fffefa; border-radius: 20px; }
+#focus-review h2, #rituals .ritual-history h2 { font-size: 23px; }
+.ritual-history summary { cursor: pointer; padding: 12px 0; font-weight: 550; }
+.ritual-step { max-width: 820px; margin: auto; padding: clamp(18px, 3vw, 38px); }
+.ritual-step.month { max-width: 920px; background: #fcfdff; }
+.ritual-step.month .ritual-line { padding-block: 18px; }
+.ritual-step progress {
+  appearance: none;
+  border: none;
+  border-radius: 3px;
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin: 12px 0 26px;
+  overflow: hidden;
+}
+.ritual-step progress::-webkit-progress-bar { background: #e8eee8; }
+.ritual-step progress::-webkit-progress-value { background: #327564; }
+.ritual-step.day progress::-webkit-progress-value { background: #8da73a; }
+.ritual-step.month progress::-webkit-progress-value { background: #697ca5; }
+.ritual-actions, .ritual-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.ritual-actions { margin: 10px 0; }
+.ritual-actions > *, .ritual-line > * { min-width: 0; max-width: 100%; }
+.ritual-actions .eyebrow { margin-right: auto; }
+.ritual-line {
+  border-top: 1px solid #dfe7df;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+.ritual-line > div:first-child { flex: 1 1 15rem; }
+.ritual-line .ritual-actions { margin: 0; }
+.ritual-step small, .ritual-history small { font-size: 14px; }
+.ritual-step label { font-size: 14px; font-weight: 600; }
+.ritual-step input, .ritual-step select { font: 16px system-ui; max-width: 100%; }
+.ritual-step blockquote, .ritual-empty {
+  margin: 18px 0;
+  white-space: pre-wrap;
+  padding: 22px;
+  border-radius: 16px;
+  background: #f4f6ed;
+}
+.ritual-step blockquote { font: 19px/1.5 Georgia, serif; }
+#rituals .secondary, #rituals .text-link, #rituals .primary { font-size: 15px; padding: 10px 14px; min-height: 44px; }
+#rituals .secondary { background: #ebf1ec; }
+#rituals .text-link { background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+#rituals .secondary[aria-pressed=true] { color: white; background: #19584b; }
+#rituals .secondary[aria-pressed=true]::before { content: "✓ "; }
+#rituals button:not(.ritual-tile):hover { box-shadow: inset 0 0 0 2px #87aa93; }
+.ritual-controls {
+  position: sticky;
+  bottom: 0;
+  padding: 14px 0;
+  background: inherit;
+  border-top: 1px solid #dfe7df;
+  justify-content: flex-end;
+  margin-bottom: 0;
+}
+.ritual-controls button:first-child:nth-last-child(3) { margin-right: auto; }
+#ritual-alert:empty { margin: 0; }
+#ritual-alert:not(:empty) { max-width: 820px; margin: 12px auto; padding: 16px; background: #fce8de; border-radius: 12px; }
+@media (max-width: 900px) {
+  .ritual-shelf { grid-template-columns: 1fr; gap: 12px; }
+  .ritual-tile { min-height: 0; padding: 18px 22px; }
+  .ritual-tile strong { margin: 7px 0; font-size: 27px; }
+  .ritual-tile b { padding-top: 12px; }
+  .ritual-tile::after { bottom: -151px; }
+  .ritual-tile.day::after { bottom: -164px; }
+}
+@media (max-width: 540px) {
+  #rituals .ritual-controls button { font-size: 14px; padding-inline: 9px; }
+  #rituals .ritual-actions { gap: 5px; }
+  .ritual-step > .ritual-actions .eyebrow { flex-basis: 100%; }
+  .ritual-line > div:first-child { flex-basis: 100%; }
 }

@@ -53,6 +53,7 @@ def exercise(browser, width):
     p.click("#chapters button:nth-child(7)")
     p.click("#try")
     expect(p.locator("#weekly-review")).to_have_attribute("open", "")
+    p.click('nav a[href="#/home"]')
     p.click("#pause")
     p.click("#skip")
     p.reload()
