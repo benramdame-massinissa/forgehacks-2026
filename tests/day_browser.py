@@ -32,6 +32,7 @@ def exercise(browser, width):
     with p.expect_navigation():
         p.click("#switch-workspace")
     p.click('nav a[href="#/tasks"]')
+    expect(p.locator("#tasks h1")).to_be_focused()
     if width == 375:
         p.tap("#day-plan > summary")
     else:

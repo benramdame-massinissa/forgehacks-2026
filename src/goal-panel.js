@@ -166,7 +166,9 @@ export function goalPanel($, read, commit, reveal) {
     $("edit-vision").textContent = cycle?.vision ? "Edit vision" : "Add vision";
     $("primary-area").textContent = "Primary goal" + (goal.area ? " · " + goal.area : "");
     primary.textContent = goal.objective;
-    if (window) primary.append(node("span", " · By " + goal.endDate));
+    $("primary-due").hidden = !window;
+    $("primary-due").dateTime = window ? goal.endDate : "";
+    $("primary-due").textContent = window ? "By " + format(goal.endDate) : "";
     $("primary-links").replaceChildren(links(goal, tree, elements));
     others.replaceChildren();
     if (!active.length && window)

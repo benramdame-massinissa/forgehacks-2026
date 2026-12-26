@@ -73,7 +73,7 @@ def exercise(browser, width):
         assert state[key][:2] == legacy[key] and len(state[key]) == 3
     page.get_by_role("link", name="Home").click()
     page.get_by_role("heading", name="Home", exact=True).wait_for()
-    assert page.inner_text("#next").splitlines() == ["Next action · Draft plan", "18:30"]
+    assert page.inner_text("#next").splitlines() == ["Draft plan", "18:30"]
     assert page.locator("#todo .row").count() == page.locator("#calendar .agenda-event").count() == 3
 
     state["tasks"].append({"id": "future", "action": "Call coach", "elementId": "missing",
@@ -93,7 +93,7 @@ def exercise(browser, width):
     page.get_by_label("Complete Draft plan").check()
     page.get_by_role("link", name="Home").click()
     page.get_by_role("heading", name="Home", exact=True).wait_for()
-    assert page.inner_text("#next").splitlines() == ["Next action · Call coach", "2026-07-02 · 08:00"]
+    assert page.inner_text("#next").splitlines() == ["Call coach", "2026-07-02 · 08:00"]
     page.locator("nav").get_by_role("link", name="Todo").click()
     page.get_by_role("heading", name="Tasks", exact=True).wait_for()
     page.get_by_label("Complete Call coach").check()

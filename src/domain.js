@@ -297,18 +297,18 @@ export function snapshot(state, now = new Date()) {
   const minute = now.getHours() * 60 + now.getMinutes();
   const tree = taskTree(state);
   const pending = new Map(state.tasks.filter((t) => !t.done && !tree.archived(t)).map((t) => [t.id, t]));
-  const first = state.blocks
+  const upcoming = state.blocks
     .filter((b) => pending.has(b.taskId) &&
       (b.date > today || (b.date === today && b.start + pending.get(b.taskId).duration > minute)))
     .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start ||
-      (a.taskId < b.taskId ? -1 : a.taskId > b.taskId ? 1 : 0))[0];
-  const next = first ? {
-    ...first,
-    task: pending.get(first.taskId),
-    today: first.date === today,
-    ongoing: first.date === today && first.start <= minute,
+      (a.taskId < b.taskId ? -1 : a.taskId > b.taskId ? 1 : 0));
+  const describe = block => block ? {
+    ...block,
+    task: pending.get(block.taskId),
+    today: block.date === today,
+    ongoing: block.date === today && block.start <= minute,
   } : null;
-  return { zones, next };
+  return { zones, next: describe(upcoming[0]), following: describe(upcoming[1]) };
 }
 
 export function goalElements(state) {

@@ -222,17 +222,75 @@
         </div>
       </form>
     </dialog>
+    <dialog id="goal-plan" aria-labelledby="plan-objective" aria-describedby="plan-scope">
+      <div class="search-head">
+        <div>
+          <span class="eyebrow">Primary goal plan</span>
+          <h2 id="plan-objective"></h2>
+        </div>
+        <button id="plan-close" aria-label="Close goal plan" autofocus>×</button>
+      </div>
+      <div class="plan-body">
+        <p id="plan-scope">Only work linked directly to this goal. Times come from your Calendar.</p>
+        <div id="plan-notice" role="status"></div>
+        <div class="plan-layout">
+          <div>
+            <div class="plan-controls">
+              <h3 id="plan-range" aria-live="polite"></h3>
+              <div>
+                <button id="plan-prev" aria-label="Previous week">‹</button>
+                <button id="plan-today">This week</button>
+                <button id="plan-next" aria-label="Next week">›</button>
+              </div>
+            </div>
+            <div id="plan-empty"></div>
+            <div id="plan-days"></div>
+          </div>
+          <div>
+            <label id="plan-jump-label">Jump to a scheduled day
+              <select id="plan-jump"></select>
+            </label>
+            <h3>Unscheduled</h3>
+            <div id="plan-unscheduled"></div>
+            <h3>Linked P.A.R.A</h3>
+            <div id="plan-elements"></div>
+            <button id="plan-edit" aria-haspopup="dialog">Edit goal links</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
     <section id="home">
       <div class="today">
         <div class="today-head">
           <h1 tabindex="-1">Home</h1>
+          <time id="today-date"></time>
         </div>
-        <time id="today-date"></time>
-        <div id="goal-next"></div>
+        <div id="no-goal">
+          <p>What measurable result would make the next 12 weeks worthwhile?</p>
+          <button id="choose-outcome">Set a primary goal</button>
+        </div>
+        <div id="goal-summary" hidden>
+          <div id="primary-goal">
+            <span class="eyebrow" id="primary-area">Primary goal</span>
+            <h2 tabindex="-1"></h2>
+            <time id="primary-due"></time>
+            <div class="guide-actions">
+              <button id="see-plan" aria-haspopup="dialog">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#date-icon"/></svg>See the plan
+              </button>
+              <button id="edit-goal" aria-haspopup="dialog">Edit goal</button>
+            </div>
+          </div>
+        </div>
+        <div id="plan-error" role="alert"></div>
         <div class="today-action">
-          <div id="next"></div>
+          <div>
+            <span class="eyebrow">Full calendar</span>
+            <div id="next"></div>
+          </div>
           <div id="next-focus"></div>
         </div>
+        <div id="then" hidden></div>
       </div>
       <div id="focus-panel" hidden>
         <h2 tabindex="-1" id="focus-title"></h2>
@@ -245,14 +303,14 @@
       </div>
       <div role="alert" id="focus-message"></div>
       <div class="destinations">
-        <a href="#/tasks" id="hub-tasks">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#check"/></svg>
-          <strong>Todo</strong>
-          <span></span>
-        </a>
         <a href="#/calendar" id="hub-calendar">
           <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#date-icon"/></svg>
           <strong>Calendar</strong>
+          <span></span>
+        </a>
+        <a href="#/tasks" id="hub-tasks">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#check"/></svg>
+          <strong>Todo</strong>
           <span></span>
         </a>
         <a href="#/para" id="hub-para">
@@ -325,7 +383,7 @@
         </form>
         <a id="reopen" href="#/home" hidden>Set your 12-week goal</a>
         </div>
-        <div id="goal-summary" hidden>
+        <div id="cycle-summary" hidden>
           <div class="guide-bar">
             <div>
               <span class="eyebrow">My 12-week cycle</span>
@@ -338,17 +396,13 @@
             <div><span class="eyebrow">My vision</span><p id="vision-copy"></p></div>
             <button id="edit-vision" class="quiet" aria-haspopup="dialog">Edit vision</button>
           </div>
-          <div id="primary-goal">
-            <span class="eyebrow" id="primary-area">Primary goal</span>
-            <h2 tabindex="-1"></h2>
+          <div id="goal-work-summary">
+            <span class="eyebrow">Primary goal links</span>
             <div id="primary-links"></div>
             <div class="guide-actions">
-              <button id="edit-goal" class="quiet" aria-haspopup="dialog">Edit goal</button>
               <a href="#/tasks">Plan next action</a>
               <button id="review-week" class="quiet">Review week</button>
             </div>
-            <p id="first-step"></p>
-            <div id="first-focus"></div>
           </div>
           <div id="other-goals"></div>
           <details id="archived-goals" hidden><summary></summary><div></div></details>

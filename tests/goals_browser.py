@@ -32,7 +32,7 @@ def exercise(browser, width):
 
     def shot(stage, target="#goal-summary"):
         assert p.evaluate("""() => document.documentElement.scrollWidth <= innerWidth &&
-            [...document.querySelectorAll('#goal-summary, #goal-dialog, #goal-summary button, #goal-dialog button')]
+            [...document.querySelectorAll('#goal-summary, #cycle-summary, #goal-dialog, #goal-summary button, #cycle-summary button, #goal-dialog button')]
             .every(b => b.scrollWidth <= b.clientWidth + 1 && (!b.matches('button') ||
               !b.offsetHeight || b.offsetHeight >= 44))"""), stage
         if folder := os.getenv("GOAL_SHOTS"):

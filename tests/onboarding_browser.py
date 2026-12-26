@@ -67,13 +67,14 @@ def exercise(browser, width):
     assert saved["onboarding"] == "confirmed"
     page.reload()
     expect(form).to_be_hidden()
-    expect(page.locator("#first-step")).to_contain_text("Read sources")
+    expect(page.locator("#then")).to_contain_text("Read sources")
     expect(page.locator("#next")).to_contain_text("volleyball")
     go("Tasks")
     page.get_by_label("Complete Read sources").check()
     go("Home")
-    expect(page.locator("#first-step")).to_be_hidden()
-    expect(page.locator("#goal-summary")).to_contain_text("Write my thesis · By 2026-03-26")
+    expect(page.locator(".today")).not_to_contain_text("Read sources")
+    expect(page.locator("#primary-goal h2")).to_have_text("Write my thesis")
+    expect(page.locator("#primary-due")).to_have_text("By 26 Mar 2026")
     expect(page.locator("#next")).to_contain_text("volleyball")
     assert stored()["goal"] == saved["goal"] and not calls
     def reload_with(state):
@@ -82,8 +83,13 @@ def exercise(browser, width):
 
     saved["goal"]["firstTaskId"] = "missing"
     reload_with(saved)
-    expect(page.locator("#first-step")).to_be_hidden()
-    expect(page.locator("#goal-summary")).to_contain_text("Write my thesis · By 2026-03-26")
+    expect(page.locator("#then")).to_contain_text("Read sources")
+    page.click("#see-plan")
+    expect(page.locator("#goal-plan")).not_to_contain_text("Read sources")
+    expect(page.locator("#plan-empty")).to_contain_text("No tasks linked")
+    page.click("#plan-close")
+    expect(page.locator("#primary-goal h2")).to_have_text("Write my thesis")
+    expect(page.locator("#primary-due")).to_have_text("By 26 Mar 2026")
     initial["elements"][0]["archived"] = True
     reload_with(initial)
     expect(page.locator("#first-element")).to_have_value("study")

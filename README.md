@@ -8,6 +8,18 @@ Each approved action creates one linked task and reserves time for it. Focus rec
 
 **Hackathon scope.** The PARA method, the “second brain” concept and Massi and Jabran’s early product ideas all predate the hackathon. The initial commit (`5c30606`) contained only a README describing the project. During the hackathon, the team implemented the planner and its tests in this repository across US-1 through US-18. Sophia uses the standard Node.js runtime and browser storage. The offline fallback uses deterministic local rules. Provider tests used mocks and missing credentials. Live OpenAI calls remain unverified.
 
+## Your primary goal and its plan · US-33
+
+**Home** puts your chosen result and deadline at the top. For example, “Get 16/20 on the Probability and Statistics exam.” Choose **Set a primary goal** to get started. **Make primary** changes the outcome shown on Home without moving any work.
+
+Choose **See the plan** to browse the primary goal’s Monday–Sunday schedule in local time. If this week has no linked sessions, the plan opens on the next scheduled date or, if all dates are past, the last one. Use the arrows, **This week** or **Jump to a scheduled day** to move around.
+
+- Open a timed session to find its block in Calendar. Completed and archived work keeps its labels and reservations.
+- **Unscheduled** lists linked tasks with no Calendar block on any date. A deadline alone doesn't reserve time. Open a task in Todo to plan it.
+- **Linked P.A.R.A** opens the selected elements. **Edit goal links** lets you choose individual items. The plan includes the original first action and direct links only. It doesn't expand milestones, task families, repeat series or PARA membership.
+
+Browsing the plan saves nothing. **Full calendar** on Home shows upcoming work across the workspace, including tasks outside the goal. **Start focus session** starts the displayed task. **Then** shows the following task and its start time when available.
+
 ## A 12-week cycle with several goals · US-32
 
 On **Home**, describe the life you want to build in **My vision**. For example, “I want time to run with friends while I build a design practice.” Choose a measurable first priority such as “Publish three case studies” and optionally name its life area. **Save goal only** starts the cycle without scheduling anything. To reserve time for a first action too, fill in the scheduling fields and choose **Confirm**.
@@ -184,7 +196,7 @@ For another run, use a new profile. Repeating an approved suggestion from the sa
 
 ## Try it
 
-Home brings together the local date, next scheduled action, 12-week cycle and focus reviews. **Quick capture** resumes the capture field or edited proposal in Todo. It sends nothing and creates nothing. The three shortcuts show unfinished tasks, today’s scheduled blocks and active PARA elements. The Calendar shortcut returns to today. The four top links (Home, Todo, Calendar and P.A.R.A) stay visible and remember the selected calendar day. Use the links or browser Back and Forward to switch sections. Guided capture drafts and proposal edits stay in memory while navigating. Leaving Tasks closes the quick editor. Reload keeps saved data and the selected section, and discards unvalidated drafts.
+Home brings together the local date, primary goal, calendar, 12-week cycle and focus reviews. **Quick capture** resumes the capture field or edited proposal in Todo. It sends nothing and creates nothing. The Calendar, Todo and P.A.R.A shortcuts show today’s scheduled blocks, unfinished tasks and active PARA elements. The Calendar shortcut returns to today. The four top links (Home, Todo, Calendar and P.A.R.A) stay visible and remember the selected calendar day. Use the links or browser Back and Forward to switch sections. Guided capture drafts and proposal edits stay in memory while navigating. Leaving Tasks closes the quick editor. Reload keeps saved data and the selected section, and discards unvalidated drafts.
 
 **Calendar** shows scheduled blocks in local time. Choose Month, Week (Monday–Sunday) or Day. Use the arrows, Today or the date picker to move around. The PARA filter includes historical links. Browsing, changing views and filtering stay in memory. Period totals reflect the filter, while conflict checks always include all blocks.
 
@@ -258,7 +270,7 @@ Approved tasks retain `sourceNoteId`, `sourceRevision` and `sourceAction` (the n
 
 ## Home snapshot
 
-Next action prioritizes an incomplete block in progress (start inclusive, end exclusive), then the earliest future incomplete block across all days. Ongoing work is labeled “In progress”. Today shows local start time alone. Other days include the local date. Finished time slots are skipped even when unchecked. Equal starts use ascending task ID in JavaScript string order, independent of storage order. The snapshot refreshes on changes, minute boundaries and return to the tab.
+The full calendar preview prioritizes an incomplete block in progress (start inclusive, end exclusive), then the earliest future incomplete block across all days. Ongoing work is labeled “In progress”. Today shows local start time alone. Other days include the local date. Finished time slots are skipped even when unchecked. Equal starts use ascending task ID in JavaScript string order, independent of storage order. The snapshot refreshes on changes, minute boundaries and return to the tab.
 
 ## Contract and persistence
 
@@ -274,7 +286,7 @@ Proposing saves nothing. Validate reloads the latest localStorage state and chec
 
 **This week’s focus review** expands on Home to show Monday through Sunday, including empty days. Each day and the week show completed, deferred and abandoned counts plus actual focus time to the second. Sessions count on their local end date. The view refreshes with today’s review and stores nothing.
 
-Choose **Start focus** beside the next Home action or a pending task in Tasks. Return to Home to see elapsed and planned time. Reloading keeps the start time. When the planned time ends, the timer shows the overrun until you choose an outcome. **Completed — mark task done** also checks off the task. **Deferred** and **Abandoned** leave the plan unchanged. All three keep scheduled blocks intact.
+Choose **Start focus session** on Home or **Focus** beside a pending task in Todo. Return to Home to see elapsed and planned time. Reloading keeps the start time. When the planned time ends, the timer shows the overrun until you choose an outcome. **Completed — mark task done** also checks off the task. **Deferred** and **Abandoned** leave the plan unchanged. All three keep scheduled blocks intact.
 
 The local `sophia.v1` record gains `focus.active` and an append-only `focus.sessions` journal. Missing focus data defaults to idle. Invalid sessions and duplicate IDs are filtered in memory until the next save. Time comes from the device clock and negative elapsed time counts as zero. Use one tab at a time.
 
@@ -294,8 +306,8 @@ For a demo, open Home in a fresh browser profile so your existing planner stays 
 The example tasks are part of normal planner initialization. Enter a primary goal and
 choose **Save goal only**, or add a first action within the cycle. Adjust the suggested opening if needed. Confirm saves the goal
 and one scheduled task locally in a single write. No proposal service is contacted.
-The target date is 84 local calendar days from confirmation. Check the task in Tasks
-to clear its Home highlight while keeping the goal.
+The target date is 84 local calendar days from confirmation. Check the task in Todo
+to mark it done in the plan while keeping the goal.
 
 You can navigate freely. Reload discards an unfinished draft. Skip for now saves only
 the dismissal and leaves a Set your 12-week goal link on Home. Existing planners

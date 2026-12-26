@@ -69,7 +69,10 @@ def exercise(browser, width, url, configured):
 
     def cards(entries, first, following):
         seed([(task, title, today, start, 30, done) for task, title, start, done in entries])
-        for selector, expected in [("#first-step", first), ("#next", following)]:
+        expect(page.locator("#primary-goal h2")).to_contain_text("Read")
+        expect(page.locator(".today")).not_to_contain_text("First action")
+        expect(page.locator(".today")).not_to_contain_text("Next action")
+        for selector, expected in [("#next", first), ("#then", following)]:
             if expected:
                 expect(page.locator(selector)).to_be_visible()
                 assert page.inner_text(selector).splitlines() == expected
@@ -80,15 +83,14 @@ def exercise(browser, width, url, configured):
     first = ("a", "Draft", 600, False)
     later = ("b", "Draft", 660, False)
     ongoing = ("c", "Edit", 540, False)
-    combined = ["First action · Next action · Draft · 10:00"]
-    cards([first, ("x", "Skip", 630, True), later], combined, ["Then · Draft", "11:00"])
-    cards([first], combined, None)
-    cards([("a", "Draft", 600, True), later], None, ["Next action · Draft", "11:00"])
-    cards([first, ongoing], ["First action · Draft"], ["In progress · Edit", "09:00"])
-    cards([later, ("a", "Draft", 540, False)], ["First action · In progress · Draft · 09:00"],
+    current = ["Draft", "10:00"]
+    cards([first, ("x", "Skip", 630, True), later], current, ["Then · Draft", "11:00"])
+    cards([first], current, None)
+    cards([("a", "Draft", 600, True), later], ["Draft", "11:00"], None)
+    cards([first, ongoing], ["In progress · Edit", "09:00"], ["Then · Draft", "10:00"])
+    cards([later, ("a", "Draft", 540, False)], ["In progress · Draft", "09:00"],
           ["Then · Draft", "11:00"])
-    cards([("a", "Draft", 690, False), later], ["First action · Draft"],
-          ["Next action · Draft", "11:00"])
+    cards([("a", "Draft", 690, False), later], ["Draft", "11:00"], ["Then · Draft", "11:30"])
     page.close()
 
 
